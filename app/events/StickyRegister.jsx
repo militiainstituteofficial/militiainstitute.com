@@ -1,0 +1,38 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { PrimaryButton } from '@/app/events/ui';
+
+// Mobile register bar: shows once the hero CTA (#hero-cta) has scrolled out above, hides again while
+// the final panel (#final-cta) is in view. Lifts the floating WhatsApp button via --toast-h.
+export default function StickyRegister({ href, date }) {
+  const [past, setPast] = useState(false);
+  const [end, setEnd] = useState(false);
+  const show = past && !end;
+
+  useEffect(() => {
+    const hero = document.getElementById('hero-cta');
+    const fin = document.getElementById('final-cta');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.target === hero) setPast(!e.isIntersecting && e.boundingClientRect.top < 0);
+      else setEnd(e.isIntersecting);
+    }));
+    if (hero) io.observe(hero);
+    if (fin) io.observe(fin);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (show && matchMedia('(max-width: 767px)').matches) root.setProperty('--toast-h', '64px');
+    return () => root.removeProperty('--toast-h');
+  }, [show]);
+
+  return (
+    <div
+      className={`fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-4 border-t border-line bg-white px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lift md:hidden motion-safe:transition-[translate,visibility] motion-safe:duration-500 motion-safe:ease-out-expo ${show ? 'translate-y-0' : 'invisible translate-y-full'}`}
+    >
+      <p className="text-sm leading-5 font-semibold text-ink">{date}</p>
+      <PrimaryButton href={href} target="_blank" rel="noopener" className="h-11 px-5 text-sm" aria-label="Register on WhatsApp">Register</PrimaryButton>
+    </div>
+  );
+}
