@@ -36,7 +36,7 @@ You might wonder, “Can a local institute be that good?” Absolutely! Alappuzh
 
 ### 3. Growing Job Market
 
-The mobile repair sector is developing at a breakneck pace. It has become a common vice in society today for everyone to be glued to their smartphones. As a result, there is a great need for competent technicians. So in actuality, when you enrol yourself in [a mobile repairing course in Alappuzha](https://www.militiainstitute.com/courses), you are sort of immersing yourself in a world that is swimming with job offers. Take on freelance work, open your own repair business, or work for an organisation. There are so many choices.
+The mobile repair sector is developing at a breakneck pace. It has become a common vice in society today for everyone to be glued to their smartphones. As a result, there is a great need for competent technicians. So in actuality, when you enrol yourself in [a mobile repairing course in Alappuzha](/courses), you are sort of immersing yourself in a world that is swimming with job offers. Take on freelance work, open your own repair business, or work for an organisation. There are so many choices.
 
 ### 4. Affordable Learning
 
@@ -52,7 +52,7 @@ Going local means joining the community. Meet other students from Alappuzha. You
 
 ### 7. Real-World Experience
 
-A good [mobile phone technician course](https://www.militiainstitute.com/courses) focusses on hands-on experience. Work on real devices, learn to troubleshoot and get to grips with mobile tech. This practical experience is key. It prepares you for real-world problems. It’s not merely a business of repairing mobile phones; it entails learning about these phones.
+A good [mobile phone technician course](/courses) focusses on hands-on experience. Work on real devices, learn to troubleshoot and get to grips with mobile tech. This practical experience is key. It prepares you for real-world problems. It’s not merely a business of repairing mobile phones; it entails learning about these phones.
 
 ### 8. Career Opportunities
 

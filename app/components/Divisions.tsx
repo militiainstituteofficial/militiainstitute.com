@@ -15,7 +15,7 @@ export default function Divisions() {
             <div className="div-card__body">
               <h3>Our institution</h3>
               <p>A professional training facility that teaches you smartphone hardware, software and diagnostics — so you can start your career as a mobile technician.</p>
-              <a className="btn btn--sm" href="https://www.militiainstitute.com/courses">View courses <Icon name="arrow" /></a>
+              <a className="btn btn--sm" href="/courses">View courses <Icon name="arrow" /></a>
             </div>
           </article>
           <article className="card div-card reveal">

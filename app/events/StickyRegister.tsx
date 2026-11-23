@@ -4,7 +4,7 @@ import { PrimaryButton } from '@/app/events/ui';
 
 // Mobile register bar: shows once the hero CTA (#hero-cta) has scrolled out above, hides again while
 // the final panel (#final-cta) is in view. Lifts the floating WhatsApp button via --toast-h.
-export default function StickyRegister({ href, date }: { href: string; date: string }) {
+export default function StickyRegister({ href, date, label = 'Register' }: { href: string; date: string; label?: string }) {
   const [past, setPast] = useState(false);
   const [end, setEnd] = useState(false);
   const show = past && !end;
@@ -32,7 +32,7 @@ export default function StickyRegister({ href, date }: { href: string; date: str
       className={`fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-4 border-t border-line bg-white px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lift md:hidden motion-safe:transition-[translate,visibility] motion-safe:duration-500 motion-safe:ease-out-expo ${show ? 'translate-y-0' : 'invisible translate-y-full'}`}
     >
       <p className="text-sm leading-5 font-semibold text-ink">{date}</p>
-      <PrimaryButton href={href} target="_blank" rel="noopener" className="h-11 px-5 text-sm" aria-label="Register on WhatsApp">Register</PrimaryButton>
+      <PrimaryButton href={href} target="_blank" rel="noopener" className="h-11 px-5 text-sm" aria-label={`${label} on WhatsApp`}>{label}</PrimaryButton>
     </div>
   );
 }

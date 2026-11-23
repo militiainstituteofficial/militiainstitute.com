@@ -4,9 +4,8 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 
-// Links to militiainstitute.com become relative only when that route exists in this app;
-// the old site's /courses and /about pages are not rebuilt yet, so those stay absolute.
-const localRoute = /^\/(events|blog)(\/|$)/;
+// Links to militiainstitute.com become relative only when that route exists in this app.
+const localRoute = /^\/(events|blog|courses|about)(\/|$)/;
 
 function normalise(href: string, slugs: Set<string>): string {
   const m = href.match(/^https?:\/\/(?:www\.)?militiainstitute\.com(\/[^?#]*)?(.*)$/);

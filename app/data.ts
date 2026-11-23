@@ -45,15 +45,34 @@ export const org: Org = {
   instagram: 'https://www.instagram.com/militiasmartphoneinstitute',
   youtube: 'https://www.youtube.com/@militiasmartphoneinstitute',
 };
+// TODO postalCode (PIN) unknown: omitted. TODO geo coordinates and Google Business Profile unknown: omitted.
+// Shared by the home page (with @context) and /about (as mainEntity).
+export const orgNode = {
+  '@type': 'EducationalOrganization',
+  name: org.name,
+  url: org.url,
+  logo: org.logo,
+  image: org.image,
+  telephone: org.phones[0],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: org.streetAddress,
+    addressLocality: org.locality,
+    addressRegion: org.region,
+    addressCountry: org.country,
+  },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: org.days, opens: org.opens, closes: org.closes }],
+  sameAs: [org.instagram, org.youtube],
+};
 export const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 
+// Ordered by visitor intent: courses first (primary goal), then events, trust, repairs, reading, contact.
+// Home is reached via the logo.
 export const navLinks: NavItem[] = [
-  { label: 'Home', href: '/' },
-  { label: 'About us', href: `${SITE}/about` },
-  { label: 'Services', href: '/#services' },
-  { label: 'Institution', href: '/#divisions' },
-  { label: 'Courses', href: `${SITE}/courses` },
+  { label: 'Courses', href: '/courses' },
   { label: 'Events', href: '/events' },
+  { label: 'About us', href: '/about' },
+  { label: 'Repairs', href: '/#services' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/#contact' },
 ];
@@ -121,14 +140,14 @@ export const testimonials: Testimonial[] = [
 
 export const footerQuick: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About us', href: `${SITE}/about` },
+  { label: 'About us', href: '/about' },
   { label: 'Services', href: '/#services' },
   { label: 'Our institution', href: '/#divisions' },
   { label: 'Contact us', href: '/#contact' },
 ];
 
 export const footerExplore: NavItem[] = [
-  { label: 'Courses', href: `${SITE}/courses` },
+  { label: 'Courses', href: '/courses' },
   { label: 'Events', href: '/events' },
   { label: 'Gallery', href: '/#students' },
   { label: 'Testimonials', href: '/#testimonials' },

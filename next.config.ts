@@ -8,7 +8,8 @@ const slugs = fs.readdirSync(path.join(process.cwd(), 'content/blog')).filter((f
 
 const config: NextConfig = {
   images: { remotePatterns: [{ protocol: 'https', hostname: 'www.militiainstitute.com', pathname: '/images/**' }] },
-  redirects: async () => slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true })),
+  // The old course landing page had no per-course pages; it now maps to the courses index.
+  redirects: async () => [{ source: '/mobile-phone-technician-course-in-alappuzha-kerala', destination: '/courses', permanent: true }, ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }))],
 };
 
 export default config;

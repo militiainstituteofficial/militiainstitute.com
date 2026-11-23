@@ -11,7 +11,7 @@ export default function Hero() {
           <span className="hchip hchip--below" aria-hidden="true"><Image src="/assets/hero-lab.webp" alt="" width={1600} height={900} sizes="200px" loading="eager" /></span>
           <p className="lead fade-up">Learn chip-level smartphone repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
           <div className="hero__ctas fade-up">
-            <a className="btn btn--lg" href="https://www.militiainstitute.com/courses" data-magnetic>Explore courses <Icon name="arrow" /></a>
+            <a className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></a>
             <a className="tlink ulink hit" href="https://wa.me/919562660320" rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
           </div>
           <ul className="facts fade-up">

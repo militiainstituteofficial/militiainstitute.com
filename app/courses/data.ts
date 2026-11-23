@@ -1,0 +1,153 @@
+// Course data. Unknown facts stay in [brackets] until the client confirms them (see PRODUCT.md).
+// The live site lists only the three course names; per-level fees, durations, eligibility and syllabus are unknown.
+// To add a course: append an object to `courses` (spread `defaults`, set slug, name, level, summary, description,
+// modules, image, seoTitle and metaDescription).
+// feeInr / durationIso: set to a real value (INR number, ISO 8601 duration like 'P6M') to add `offers` /
+// `hasCourseInstance` to the JSON-LD. While null they stay out of it.
+
+export type CourseImage = { src: string; width: number; height: number; alt: string };
+export type Faq = { q: string; a: string };
+export type Module = { title: string; text: string };
+
+export type Course = {
+  slug: string;
+  name: string;
+  level: 1 | 2 | 3;
+  summary: string;
+  /** Body paragraphs. */
+  description: string[];
+  /** The syllabus list. */
+  modules: Module[];
+  outcomes: string[];
+  audience: string[];
+  eligibility: string;
+  duration: string;
+  durationIso: string | null;
+  fee: string;
+  feeInr: number | null;
+  /** Shown to readers; also the JSON-LD credential, since the certificate is confirmed as recognised. */
+  certificate: string;
+  certificateBody: string;
+  image: CourseImage;
+  faq: Faq[];
+  /** 50-60 characters, no brand (the layout template adds it). */
+  seoTitle: string;
+  /** Meta description, 120-155 characters, unique per course. */
+  metaDescription: string;
+};
+
+const img = {
+  lab: { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' },
+  board: { src: '/assets/hero-main.webp', width: 768, height: 512, alt: "Technician's gloved hand working a screwdriver on a phone's logic board" },
+  reception: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
+};
+
+export const pending = {
+  duration: '[Duration to be confirmed]',
+  fee: '[Fee to be confirmed]',
+  eligibility: '[Eligibility to be confirmed]',
+  syllabus: '[Syllabus for this level to be confirmed]',
+};
+
+// Syllabus topics shown on the live site (PRODUCT.md). They are not split by level there.
+export const syllabusTopics: { icon: string; title: string; text: string }[] = [
+  { icon: 'wrench', title: 'Repairs', text: 'Screen replacement, battery replacement and water-damage repair.' },
+  { icon: 'cpu', title: 'Disassembly', text: 'Taking devices apart and putting them back together, and handling replacement parts properly.' },
+  { icon: 'refresh', title: 'Software troubleshooting', text: 'Factory reset, malware and virus removal, software updates, and fixing slow, freezing or crashing phones.' },
+  { icon: 'phone2', title: 'iOS, Android and Windows', text: 'The operating systems and platforms used on smartphones, tablets and laptops.' },
+];
+
+// Shared by every course.
+const defaults = {
+  eligibility: pending.eligibility,
+  duration: pending.duration,
+  durationIso: null,
+  fee: pending.fee,
+  feeInr: null,
+  certificate: 'Recognised certificate',
+  certificateBody: '[Awarding body to be confirmed]',
+  audience: [
+    'Young people who want to start a career as a mobile technician',
+    'Technicians already working in the field who want to improve their skills',
+    'Entrepreneurs who plan to open their own shop: special training is offered, with help taking bank loans',
+  ],
+  outcomes: [
+    'Diagnose and repair a wide variety of mobile devices',
+    'Replace screens and batteries, and handle water-damage repairs',
+    'Troubleshoot software issues on iOS, Android and Windows devices',
+    'Serve customers with high-quality, efficient service',
+    'Placement assistance when you finish',
+  ],
+  faq: [
+    { q: 'How much does the course cost?', a: 'The fee is [to be confirmed]. Message us on WhatsApp or call and we will share the current fee for this course.' },
+    { q: 'How long is the course?', a: 'The duration is [to be confirmed]. Ask us on WhatsApp or by phone for the current batch details.' },
+    { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. The exact eligibility is [to be confirmed].' },
+    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The awarding body is [to be confirmed].' },
+    { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
+    { q: 'Is there placement help?', a: 'Yes, we offer placement assistance. We do not publish placement numbers until they are verified.' },
+    { q: 'I want to open my own shop. Can you help?', a: 'Yes. We offer special training for entrepreneurs, including help with taking bank loans.' },
+    { q: 'How do I apply?', a: 'Use the application page, or message us on WhatsApp and we will guide you. We are open Monday to Saturday, 9am to 10pm.' },
+  ] satisfies Faq[],
+};
+
+export const courses: Course[] = [
+  {
+    ...defaults,
+    slug: 'diploma-in-smart-phone-engineering',
+    name: 'Diploma in Smart Phone Engg',
+    level: 1,
+    summary: 'The first of three levels in smartphone engineering at Militia. Learn repair and software troubleshooting on real devices.',
+    description: [
+      'The Diploma in Smart Phone Engg is the first of Militia’s three diploma levels. Mobile technicians are in high demand as more people rely on their smartphones every day, and this course teaches the skills to repair and maintain them.',
+      'You learn to troubleshoot software and hardware issues, replace parts and look after customers. You work with real devices in a classroom setting, and the course suits complete beginners as well as technicians who want to improve.',
+    ],
+    modules: [
+      { title: 'Repairs', text: 'Screen replacement, battery replacement and water-damage repair.' },
+      { title: 'Disassembly', text: 'Disassembling and reassembling devices, and handling and storing replacement parts.' },
+      { title: 'Software troubleshooting', text: 'Resetting to factory settings, removing malware and viruses, updating software, and fixing slow performance, freezing and crashing.' },
+      { title: 'iOS, Android and Windows', text: 'The operating systems and platforms used on smartphones, tablets and laptops.' },
+      { title: 'Tools and equipment', text: 'Test equipment, soldering tools and diagnostic software.' },
+    ],
+    image: img.lab,
+    seoTitle: 'Diploma in Smart Phone Engg: Mobile Repair Course, Kerala',
+    metaDescription: 'Level 1 of 3 at Militia in Mavelikara, Alappuzha. Learn smartphone repair and software troubleshooting on real devices, with placement assistance.',
+  },
+  {
+    ...defaults,
+    slug: 'advanced-diploma-in-smart-phone-engineering',
+    name: 'Advanced Diploma in Smart Phone Engg',
+    level: 2,
+    summary: 'The second of three levels in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
+    description: [
+      'The Advanced Diploma in Smart Phone Engg is the second of Militia’s three diploma levels, taught in the same lab, attached to a working phone service centre in Mavelikara.',
+      'The live institute site does not yet describe what is taught at this level. [Syllabus and entry requirements to be confirmed.] Message us and we will tell you what the current batch covers.',
+    ],
+    modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
+    image: img.board,
+    seoTitle: 'Advanced Diploma in Smart Phone Engg: Level 2 Training',
+    metaDescription: 'Level 2 of 3 at Militia in Mavelikara, Alappuzha. Advanced smartphone engineering training in a lab with trainers from smartphone companies.',
+  },
+  {
+    ...defaults,
+    slug: 'master-diploma-in-smart-phone-engineering',
+    name: 'Master Diploma in Smart Phone Engg',
+    level: 3,
+    summary: 'The third and highest level in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
+    description: [
+      'The Master Diploma in Smart Phone Engg is the third and highest of Militia’s diploma levels, taught in a lab attached to a working phone service centre in Mavelikara.',
+      'The live institute site does not yet describe what is taught at this level. [Syllabus and entry requirements to be confirmed.] Message us and we will tell you what the current batch covers.',
+    ],
+    modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
+    image: img.reception,
+    seoTitle: 'Master Diploma in Smart Phone Engg: Level 3 Training',
+    metaDescription: 'Level 3 of 3 at Militia in Mavelikara, Alappuzha. The highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
+  },
+];
+
+export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
+export const nextLevel = (c: Course) => courses.find((x) => x.level === c.level + 1);
+
+const wa = (text: string) => `https://wa.me/919562660320?text=${encodeURIComponent(text)}`;
+export const enquiryHref = (c?: Course) =>
+  wa(c ? `Hi, I'd like to know about the ${c.name} course (fee, duration and next batch). Name: ` : "Hi, I'd like to know about your courses (fee, duration and next batch). Name: ");
+export const APPLY = 'https://www.militiainstitute.com/application';

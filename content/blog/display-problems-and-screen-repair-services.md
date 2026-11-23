@@ -49,7 +49,7 @@ Our technicians can handle all screen types, from LCD to OLED, and replace glass
 
 **Affordable Prices**: For all the repair services we render, we are aware that you need the best services at an affordable price, and that is why we promise competitive pricing.
 
-#### Get Started with Our [Mobile Phone Technician Course in Kerala](https://www.militiainstitute.com/courses)
+#### Get Started with Our [Mobile Phone Technician Course in Kerala](/courses)
 
 Do you want to know how to resolve problems with your smartphone yourself? Check out our mobile phone technician course in Kerala today! It does not matter if you want to acquire a new career or just improve your skills, our course will teach you everything you need to know to become a leading expert in fixing mobile phones. Join us now and take the first step into a successful career in mobile phone repair!
 
@@ -62,4 +62,4 @@ Poor network reception, Wi-Fi issues, or Bluetooth connectivity problems are not
 
 **Practical training:** Engage in intensive practical training in our cutting-edge labs, a skill of your choice that departs you for a real-world challenge.
 
-With our [best mobile technician course in Kerala](https://www.militiainstitute.com/courses), you will be able to manage all issues on the display screens of cell phones quickly and confidently. Whatever your objectives might be, whether you're looking for a career in mobile phone repair or simply want to be among the best in your DIY skills, we've got you covered. Enroll now and take your first step toward joining the certified technician community!
+With our [best mobile technician course in Kerala](/courses), you will be able to manage all issues on the display screens of cell phones quickly and confidently. Whatever your objectives might be, whether you're looking for a career in mobile phone repair or simply want to be among the best in your DIY skills, we've got you covered. Enroll now and take your first step toward joining the certified technician community!

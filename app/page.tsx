@@ -17,29 +17,11 @@ import Toast from '@/app/components/Toast';
 import RevealObserver from '@/app/components/RevealObserver';
 import Parallax from '@/app/components/Parallax';
 import Magnetic from '@/app/components/Magnetic';
-import { org } from '@/app/data';
+import { orgNode } from '@/app/data';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-// TODO postalCode (PIN) unknown: omitted. TODO geo coordinates and Google Business Profile unknown: omitted.
-const orgLd = {
-  '@context': 'https://schema.org',
-  '@type': 'EducationalOrganization',
-  name: org.name,
-  url: org.url,
-  logo: org.logo,
-  image: org.image,
-  telephone: org.phones[0],
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: org.streetAddress,
-    addressLocality: org.locality,
-    addressRegion: org.region,
-    addressCountry: org.country,
-  },
-  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: org.days, opens: org.opens, closes: org.closes }],
-  sameAs: [org.instagram, org.youtube],
-};
+const orgLd = { '@context': 'https://schema.org', ...orgNode };
 
 // Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialRail
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.

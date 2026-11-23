@@ -68,7 +68,7 @@ Here are additional tips to keep in mind as you embark on your mobile technician
 
 - **Maintain a Professional Demeanor: **Punctuality, a professional appearance, and a positive attitude will go a long way in establishing yourself as a reliable and trustworthy technician
 
-The world of mobile technology is ever-evolving, demanding technicians with a vast array of skills. But did you know that joining the militia's [best mobile technician course in Kerala](https://www.militiainstitute.com/mobile-phone-technician-course-in-alappuzha-kerala) can equip you with valuable attributes that go beyond training and directly translate into mobile technician success? Here's how:
+The world of mobile technology is ever-evolving, demanding technicians with a vast array of skills. But did you know that joining the militia's [best mobile technician course in Kerala](/courses) can equip you with valuable attributes that go beyond training and directly translate into mobile technician success? Here's how:
 
 - **Technical Aptitude:** The militia [mobile phone technician training Alappuzha](https://www.militiainstitute.com) provides hands-on experience with various tools and equipment. Whether it's assembling and maintaining firearms or operating complex communication systems, these experiences cultivate a strong technical aptitude. This translates well to troubleshooting mobile devices, understanding their intricate components, and performing repairs efficiently.
 
@@ -84,4 +84,4 @@ The world of mobile technology is ever-evolving, demanding technicians with a va
 
 **Time Management and Prioritization:** Mobile technicians often juggle multiple repairs simultaneously, needing to manage their time efficiently to meet deadlines and client expectations. The militia experience equips you with the skills to prioritize tasks, work methodically, and deliver results within set timeframes
 
-Joining the militia [mobile technician course in Alappuzha](https://www.militiainstitute.com/mobile-phone-technician-course-in-alappuzha-kerala) can be a rewarding experience that equips you with valuable skills that make you a more competent and well-rounded mobile technician. So, if you're looking to take your mobile technician career to the next level, consider exploring the opportunities that militia offers.
+Joining the militia [mobile technician course in Alappuzha](/courses) can be a rewarding experience that equips you with valuable skills that make you a more competent and well-rounded mobile technician. So, if you're looking to take your mobile technician career to the next level, consider exploring the opportunities that militia offers.
