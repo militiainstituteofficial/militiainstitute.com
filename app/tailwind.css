@@ -14,11 +14,13 @@
    turn class names like `container` into Tailwind utilities that override the home CSS. */
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./events";
+@source "./blog";
+@plugin "@tailwindcss/typography";
 
 /* One source of truth: colours, radii-free values and easing point at the custom properties in
    globals.css. `inline` keeps utilities as var(--p600) etc. instead of copying the value. */
 @theme inline {
-  --font-sans: 'Outfit', system-ui, sans-serif;
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
 
   --color-blue: var(--p600);
   --color-blue-deep: var(--p700);

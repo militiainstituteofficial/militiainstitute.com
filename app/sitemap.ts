@@ -1,0 +1,16 @@
+import type { MetadataRoute } from 'next';
+import { SITE } from '@/app/data';
+import { events } from '@/app/events/data';
+import { getAllPosts } from '@/app/lib/posts';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const posts = getAllPosts().filter((p) => !p.canonical);
+  return [
+    { url: SITE },
+    { url: `${SITE}/events` },
+    // No lastModified: an event's start date is not a modification time (and may be in the future).
+    ...events.map((e) => ({ url: `${SITE}/events/${e.slug}` })),
+    { url: `${SITE}/blog`, lastModified: posts[0]?.updated ?? posts[0]?.date },
+    ...posts.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: p.updated ?? p.date })),
+  ];
+}
