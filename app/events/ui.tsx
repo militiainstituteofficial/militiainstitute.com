@@ -6,7 +6,7 @@ import type { EventImage } from '@/app/events/data';
 
 const join = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-// Page-width wrapper: 1200px content, fluid gutters from the theme.
+// Page-width wrapper: full width, fluid gutters from the theme.
 export function Wrap({ className, ...props }: ComponentProps<'div'>) {
   return <div className={join('mx-auto w-full max-w-page px-gutter', className)} {...props} />;
 }

@@ -50,7 +50,7 @@
   --spacing-gutter: var(--gutter);
   --spacing-sec-top: var(--sec-top);
   --spacing-sec-bot: var(--sec-bot);
-  --container-page: calc(1200px + 2 * var(--gutter));
+  --container-page: 100%;
 
   --text-display: clamp(2.5rem, 5vw + 1rem, 4.25rem);
   --text-display--line-height: 1.06;

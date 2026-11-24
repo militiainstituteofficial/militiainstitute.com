@@ -7,8 +7,7 @@ export default function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
-          <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="hchip"><Image src="/assets/hero-lab.webp" alt="" width={1600} height={900} sizes="200px" loading="eager" /></span> <span className="accent">Technician</span> Course in Kerala</h1>
-          <span className="hchip hchip--below" aria-hidden="true"><Image src="/assets/hero-lab.webp" alt="" width={1600} height={900} sizes="200px" loading="eager" /></span>
+          <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="accent">Technician</span> Course in Kerala</h1>
           <p className="lead fade-up">Learn chip-level smartphone repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
           <div className="hero__ctas fade-up">
             <a className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></a>
