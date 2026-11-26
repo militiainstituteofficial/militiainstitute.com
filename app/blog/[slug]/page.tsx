@@ -95,12 +95,13 @@ export default async function PostPage({ params }: Props) {
         <Section className="pb-10 md:pb-12">
           <Wrap>
             <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
-              <ol className="flex flex-wrap items-center gap-x-2 text-sm leading-5 text-body">
-                <li><Link href="/" className="inline-flex min-h-11 items-center hover:text-blue-deep">Home</Link></li>
-                <li aria-hidden="true">›</li>
-                <li><Link href="/blog" className="inline-flex min-h-11 items-center hover:text-blue-deep">Blog</Link></li>
-                <li aria-hidden="true">›</li>
-                <li aria-current="page" className="text-ink">{post.title}</li>
+              {/* One line: the full title is the H1 just below, so the last crumb truncates instead of wrapping. */}
+              <ol className="m-0 flex min-w-0 list-none items-center gap-x-3 p-0 text-sm leading-5 text-body">
+                <li className="shrink-0"><Link href="/" className="inline-flex min-h-11 items-center hover:text-blue-deep">Home</Link></li>
+                <li aria-hidden="true" className="shrink-0">›</li>
+                <li className="shrink-0"><Link href="/blog" className="inline-flex min-h-11 items-center hover:text-blue-deep">Blog</Link></li>
+                <li aria-hidden="true" className="shrink-0">›</li>
+                <li aria-current="page" title={post.title} className="min-w-0 truncate text-ink">{post.title}</li>
               </ol>
             </nav>
             <div className="max-w-3xl">

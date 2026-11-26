@@ -1,16 +1,18 @@
 import { cache } from 'react';
 import { createClient } from '@/app/lib/supabase/server';
-import { pct, type Banner, type DeltaData, type OverviewData } from '@/app/admin/(panel)/_data/analytics';
+import { pct, type Banner, type DeltaData } from '@/app/admin/(panel)/_data/analytics';
 import { fmtDay, istDate, type ResolvedRange as R } from '@/app/admin/(panel)/_data/range';
 
 const db = cache(createClient);
 const num = (v: unknown) => Number(v ?? 0) || 0;
 
-async function rpc<T>(fn: string, from: string, to: string): Promise<T> {
+// cache(): sections that need the same RPC (Overview streams several) share one round trip per request.
+const rpcCached = cache(async (fn: string, from: string, to: string): Promise<unknown> => {
   const { data, error } = await (await db()).rpc(fn, { p_from: from, p_to: to });
   if (error) throw new Error(`${fn}: ${error.message}`);
-  return data as T;
-}
+  return data;
+});
+const rpc = <T>(fn: string, from: string, to: string) => rpcCached(fn, from, to) as Promise<T>;
 const cur = <T>(fn: string, r: R) => rpc<T>(fn, r.from, r.to);
 const prev = <T>(fn: string, r: R) => rpc<T>(fn, r.prevFrom, r.prevTo);
 
@@ -43,26 +45,15 @@ export type SourceRow = { name: string; visits: number; apps: number; enrolled: 
 
 const conv = (s: Summary) => (s.visitors ? (s.converted / s.visitors) * 100 : 0);
 
-export type OverviewResult = OverviewData & {
-  /** Phrase after "vs": "previous 30 days". */
-  vs: string;
-  /** No visits, applications or enquiries in the range. */
-  empty: boolean;
-  funnel: FunnelStep[];
-  sources: SourceRow[];
-};
+const summaries = (r: R) => Promise.all([cur<Summary>('analytics_summary', r), prev<Summary>('analytics_summary', r)]);
 
-/** OverviewData: visitors = sessions, unique = distinct visitor-days. Chart arrays are one point per day. */
-export async function getOverview(r: R): Promise<OverviewResult> {
-  const [s, p, days, f, src] = await Promise.all([
-    cur<Summary>('analytics_summary', r),
-    prev<Summary>('analytics_summary', r),
-    cur<Day[]>('analytics_daily', r),
-    cur<FunnelRaw>('analytics_funnel', r),
-    cur<SourcesRaw>('analytics_sources', r),
-  ]);
+/** KPI numbers and deltas (summary RPCs only). `empty` = no visits, applications or enquiries in the range. */
+export async function getOverviewKpis(r: R) {
+  const [s, p] = await summaries(r);
   const c = conv(s);
   return {
+    vs: r.vs,
+    empty: !s.visits && !s.applications && !s.enquiries,
     visitors: num(s.visits),
     unique: num(s.visitors),
     apps: num(s.applications),
@@ -78,15 +69,28 @@ export async function getOverview(r: R): Promise<OverviewResult> {
       calls: delta(s.calls, p.calls),
       conversion: deltaPts(c, conv(p)),
     },
+  };
+}
+export type OverviewKpis = Awaited<ReturnType<typeof getOverviewKpis>>;
+
+/** One point per day. */
+export async function getOverviewDaily(r: R) {
+  const days = await cur<Day[]>('analytics_daily', r);
+  return {
     chartVisitors: days.map((d) => num(d.visitors)),
     chartEnquiries: days.map((d) => num(d.enquiries)),
     chartApps: days.map((d) => num(d.applications)),
     labels: days.map((d) => fmtDay(d.day)),
-    vs: r.vs,
-    empty: !s.visits && !s.applications && !s.enquiries,
-    funnel: funnelSteps(f),
-    sources: sourceRows(src),
   };
+}
+export type OverviewDaily = Awaited<ReturnType<typeof getOverviewDaily>>;
+
+export async function getOverviewFunnel(r: R): Promise<FunnelStep[]> {
+  return funnelSteps(await cur<FunnelRaw>('analytics_funnel', r));
+}
+
+export async function getOverviewSources(r: R): Promise<SourceRow[]> {
+  return sourceRows(await cur<SourcesRaw>('analytics_sources', r));
 }
 
 /* ---------- Funnel ---------- */

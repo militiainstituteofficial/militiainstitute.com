@@ -62,8 +62,8 @@ export const getAllPosts = unstable_cache(
     if (error) throw new Error(`posts: ${error.message}`);
     return (data as Row[]).map(toPost);
   },
-  ['posts-all'],
-  { tags: [POSTS_TAG] },
+  ['posts-all-v2'], // bump to drop a cached copy after editing posts outside the admin
+  { tags: [POSTS_TAG], revalidate: 3600 }, // hourly, so direct database edits still show up
 );
 
 export async function getPost(slug: string): Promise<Post | undefined> {

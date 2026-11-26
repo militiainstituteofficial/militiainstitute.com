@@ -52,3 +52,7 @@ export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 // The audit log filters by the header range, so it keeps the range controls.
 export const MANAGE_HREFS = (NAV_GROUPS.find((g) => g.label === 'Manage site')?.items ?? []).map((i) => i.href).filter((h) => h !== '/admin/audit');
+
+/** Nav item a path belongs to: exact match, else the section it sits under ("/admin/blog/new" -> Blog). */
+export const navItemFor = (pathname: string) =>
+  NAV_ITEMS.find((i) => i.href === pathname) ?? NAV_ITEMS.find((i) => i.href !== '/admin' && pathname.startsWith(`${i.href}/`));

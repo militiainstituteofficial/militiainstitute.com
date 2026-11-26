@@ -5,6 +5,8 @@ import { MAX_BODY, parsePayload } from '@/app/lib/track/validate';
 
 // Always 204: bots and bad payloads learn nothing. The RPC runs after the response is sent.
 export async function POST(req: Request) {
+  // Off unless ANALYTICS_ENABLED=true (set on Vercel Production only), so dev and previews record nothing.
+  if (process.env.ANALYTICS_ENABLED !== 'true') return new Response(null, { status: 204 });
   try {
     const h = req.headers;
     const prefetch = h.get('purpose') === 'prefetch' || h.get('sec-purpose')?.includes('prefetch') || h.has('next-router-prefetch');

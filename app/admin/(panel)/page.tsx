@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import AdminPanelLoading from '@/app/admin/(panel)/loading';
 import OverviewSection from '@/app/admin/(panel)/_components/OverviewSection';
-import { getOverview } from '@/app/admin/(panel)/_data/queries';
+import { getOverviewKpis } from '@/app/admin/(panel)/_data/queries';
 import { resolveRange, type Params, type ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
 export const metadata: Metadata = { title: 'Overview' };
 
 async function Content({ r }: { r: ResolvedRange }) {
-  return <OverviewSection data={await getOverview(r)} range={r} />;
+  return <OverviewSection kpis={await getOverviewKpis(r)} range={r} />;
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {

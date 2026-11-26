@@ -1,6 +1,7 @@
 import { createClient } from '@/app/lib/supabase/server';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { resolveRange, rangeQuery, fmtDay, type Params } from '@/app/admin/(panel)/_data/range';
+import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
@@ -57,8 +58,6 @@ function sentence(e: Entry): string {
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Params> }) {
-  if (!(await requireAdmin())) return <EmptyState title="Only admins can see the audit log." hint="Ask an admin if you need access." />;
-
   const sp = await searchParams;
   const r = resolveRange(sp);
   const groupP = one(sp.group) ?? '';
@@ -75,7 +74,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   if (group === 'applications') q = q.like('action', 'lead.%');
   if (group === 'users') q = q.like('action', 'user.%');
   if (group === 'exports') q = q.eq('action', 'export.csv');
-  const { data, error } = await q;
+  // Auth check and query run together; nothing is rendered unless the caller is an admin.
+  const [me, { data, error }] = await Promise.all([requireAdmin(), q]);
+  if (!me) return <EmptyState title="Only admins can see the audit log." hint="Ask an admin if you need access." />;
 
   const all = (data ?? []) as Entry[];
   const actors = [...new Set(all.map((e) => e.actor_email).filter((a): a is string => !!a))].sort();
@@ -87,7 +88,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <FilterForm className="flex flex-wrap items-end gap-3">
         {rangeParams.map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
@@ -110,7 +111,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </select>
         </div>
         <button type="submit" className={BTN_SECONDARY}>Apply filters</button>
-      </form>
+      </FilterForm>
 
       <SectionCard id="audit-title" title="Audit log" description="Kept for 2 years. Entries can't be edited or deleted.">
         {error ? (

@@ -1,25 +1,26 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   MANAGE_HREFS,
-  NAV_ITEMS,
+  navItemFor,
   RANGES,
   type RangeKey,
 } from '@/app/admin/_components/nav';
 import { MobileNavButton } from '@/app/admin/(panel)/_components/AdminMobileNav';
 
 import { istToday, rangeQuery, resolveRange } from '@/app/admin/(panel)/_data/range';
+import { PendingBar, usePanelPending } from '@/app/admin/(panel)/_components/PanelPending';
 import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
 function useRange() {
   const pathname = usePathname();
-  const router = useRouter();
+  const { replace } = usePanelPending();
   const params = useSearchParams();
   const r = resolveRange(Object.fromEntries(params));
   function push(next: URLSearchParams) {
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    replace(`${pathname}?${next.toString()}`);
   }
   function setRange(key: RangeKey) {
     const next = new URLSearchParams(params.toString());
@@ -132,11 +133,12 @@ function MobileRangeRow() {
 
 export default function AdminHeader() {
   const pathname = usePathname();
-  const item = NAV_ITEMS.find((i) => i.href === pathname);
+  const item = navItemFor(pathname);
   const title = item?.title ?? 'Admin';
-  const isManage = MANAGE_HREFS.includes(pathname);
+  const isManage = MANAGE_HREFS.includes(item?.href ?? '');
   const showRange = !isManage && pathname !== '/admin/reports';
   const ref = useRef<HTMLElement>(null);
+  const { pending } = usePanelPending();
 
   // Expose the header height so sticky page toolbars can sit below it.
   useEffect(() => {
@@ -152,6 +154,7 @@ export default function AdminHeader() {
   return (
     <header
       ref={ref}
+      aria-busy={pending}
       className="sticky top-0 z-30 border-b border-line bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8"
     >
       <div className="flex h-16 items-center gap-3">
@@ -170,6 +173,7 @@ export default function AdminHeader() {
           <MobileRangeRow />
         </Suspense>
       )}
+      <PendingBar />
     </header>
   );
 }

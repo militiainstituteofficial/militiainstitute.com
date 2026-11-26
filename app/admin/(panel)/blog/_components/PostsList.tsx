@@ -8,7 +8,8 @@ import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
-import PostEditor, { CATEGORIES, type PostRow } from '@/app/admin/(panel)/blog/_components/PostEditor';
+import Link from 'next/link';
+import { CATEGORIES, type PostRow } from '@/app/admin/(panel)/blog/_components/PostEditor';
 import { deletePost } from '@/app/admin/(panel)/blog/actions';
 
 export type ListPost = PostRow & { day: string; words: number };
@@ -18,7 +19,6 @@ export default function PostsList({ posts }: { posts: ListPost[] }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [cat, setCat] = useState('all');
-  const slugs = posts.map((p) => p.slug);
 
   const q = search.trim().toLowerCase();
   const rows = posts.filter((p) => (status === 'all' || p.status === status) && (cat === 'all' || p.category === cat) && (!q || p.title.toLowerCase().includes(q) || p.slug.includes(q)));
@@ -32,7 +32,7 @@ export default function PostsList({ posts }: { posts: ListPost[] }) {
       key: 'actions', label: 'Actions', align: 'right',
       render: (p) => (
         <span className="inline-flex flex-wrap items-center justify-end">
-          {canEdit && <PostEditor post={p} slugs={slugs} className={LINK_BTN} />}
+          {canEdit && <Link href={`/admin/blog/${p.slug}/edit`} aria-label={`Edit ${p.title}`} className={LINK_BTN}>Edit</Link>}
           {p.status === 'published' && (
             <a href={`/blog/${p.slug}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.title} on site (opens in a new tab)`} className={LINK_BTN}>View on site</a>
           )}
@@ -78,7 +78,7 @@ export default function PostsList({ posts }: { posts: ListPost[] }) {
             </select>
           </div>
         </div>
-        {canEdit && <PostEditor slugs={slugs} label="New post" className={`${BTN_PRIMARY} shrink-0`} />}
+        {canEdit && <Link href="/admin/blog/new" className={`${BTN_PRIMARY} shrink-0`}>New post</Link>}
       </div>
       {rows.length === 0 ? (
         <EmptyState

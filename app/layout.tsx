@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body id="top">
-        <Analytics />
+        {process.env.ANALYTICS_ENABLED === 'true' && <Analytics />}
         {children}
       </body>
     </html>

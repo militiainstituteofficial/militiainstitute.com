@@ -1,5 +1,6 @@
 import { createClient } from '@/app/lib/supabase/server';
 import { resolveRange, rangeQuery, istDate, type Params } from '@/app/admin/(panel)/_data/range';
+import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
@@ -50,7 +51,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-5">
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <FilterForm className="flex flex-wrap items-end gap-3">
         {rangeParams.map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
@@ -72,7 +73,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           </select>
         </div>
         <button type="submit" className={BTN_SECONDARY}>Apply filters</button>
-      </form>
+      </FilterForm>
 
       <SectionCard id="leads-title" title="Applications and enquiries">
         {error ? (

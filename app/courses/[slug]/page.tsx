@@ -62,7 +62,7 @@ export default async function CoursePage({ params }: Props) {
         <section aria-labelledby="course-title" className="pt-6 pb-sec-top md:pt-10">
           <Wrap>
             <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
-              <ol className="flex flex-wrap items-center gap-x-2 text-sm leading-5 text-body">
+              <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 p-0 text-sm leading-5 text-body">
                 <li className="flex items-center gap-2"><Link href="/" className="inline-flex min-h-11 items-center hover:text-blue-deep">Home</Link><Icon name="arrow" className="text-base text-blue" /></li>
                 <li className="flex items-center gap-2"><Link href="/courses" className="inline-flex min-h-11 items-center hover:text-blue-deep">Courses</Link><Icon name="arrow" className="text-base text-blue" /></li>
                 <li aria-current="page" className="font-semibold text-ink">{c.name}</li>

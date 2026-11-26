@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_GROUPS } from '@/app/admin/_components/nav';
+import { NAV_GROUPS, navItemFor } from '@/app/admin/_components/nav';
 import NavIcon from '@/app/admin/(panel)/_components/NavIcon';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
@@ -23,7 +23,7 @@ export default function NavList({ onNavigate, label = 'Admin' }: { onNavigate?: 
           </h2>
           <ul aria-labelledby={headingId} className="space-y-0.5">
           {group.items.map((item) => {
-            const active = pathname === item.href;
+            const active = navItemFor(pathname)?.href === item.href;
             return (
               <li key={item.href}>
               <Link

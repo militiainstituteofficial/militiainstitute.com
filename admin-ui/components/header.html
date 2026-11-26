@@ -1,0 +1,33 @@
+﻿<!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm border-b border-whisper px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <div class="w-8 h-8 rounded-[8px] bg-navy text-white flex items-center justify-center font-bold text-xs shrink-0">
+            M
+          </div>
+          <h1 id="mobile-page-title" class="text-base font-bold text-ink leading-tight">Overview dashboard</h1>
+        </div>
+        <h1 id="page-title" class="hidden lg:block text-2xl font-bold text-ink tracking-tight">Overview dashboard</h1>
+
+        <span class="lg:hidden px-2 py-0.5 text-[11px] font-semibold rounded-[6px] bg-bluemist text-servicedeep inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-service live-dot"></span>
+          Live
+        </span>
+      </div>
+
+      <div id="analytics-controls" class="flex items-center justify-between sm:justify-end gap-2">
+        <div class="flex items-center rounded-[10px] bg-lab p-1 border border-whisper overflow-x-auto max-w-full" role="group" aria-label="Date range">
+          <button onclick="setRange('today')" data-range="today" class="range-btn min-h-[36px] px-2.5 sm:px-3 py-1 text-xs font-medium rounded-[8px] text-slatebody hover:text-ink transition-colors whitespace-nowrap">Today</button>
+          <button onclick="setRange('7d')" data-range="7d" class="range-btn min-h-[36px] px-2.5 sm:px-3 py-1 text-xs font-medium rounded-[8px] text-slatebody hover:text-ink transition-colors whitespace-nowrap">7 days</button>
+          <button onclick="setRange('30d')" data-range="30d" class="range-btn active bg-surface text-ink shadow-sm min-h-[36px] px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-[8px] transition-colors whitespace-nowrap">30 days</button>
+          <button onclick="setRange('month')" data-range="month" class="range-btn min-h-[36px] px-2.5 sm:px-3 py-1 text-xs font-medium rounded-[8px] text-slatebody hover:text-ink transition-colors whitespace-nowrap">This month</button>
+        </div>
+
+        <button onclick="showToast('Exported CSV for current period')" class="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-[10px] bg-service hover:bg-servicedeep text-white text-xs font-semibold transition-colors active:scale-[0.98] flex items-center gap-1.5 shrink-0" aria-label="Export CSV">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+      </div>
+    </header>

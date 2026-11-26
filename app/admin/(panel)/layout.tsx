@@ -2,18 +2,16 @@ import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { Toaster } from 'sileo';
 import { createClient } from '@/app/lib/supabase/server';
+import { getPanelUser } from '@/app/admin/(panel)/_data/auth';
 import AdminSidebar from '@/app/admin/(panel)/_components/AdminSidebar';
 import AdminHeader from '@/app/admin/(panel)/_components/AdminHeader';
 import AdminMobileNav, { AdminNavProvider } from '@/app/admin/(panel)/_components/AdminMobileNav';
+import { PanelMain, PendingProvider } from '@/app/admin/(panel)/_components/PanelPending';
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const { data: admin } = data?.claims
-    ? await supabase.from('admins').select('role').eq('user_id', data.claims.sub).maybeSingle()
-    : { data: null };
+  const admin = await getPanelUser();
   if (!admin) {
-    await supabase.auth.signOut();
+    await (await createClient()).auth.signOut();
     redirect('/admin/login?denied=1');
   }
 
@@ -27,16 +25,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           Skip to content
         </a>
         <Toaster position="bottom-right" />
-        <AdminSidebar email={String(data?.claims?.email ?? '')} role={admin.role} />
+        <AdminSidebar email={admin.email} role={admin.role} />
         <div className="flex-1 flex flex-col min-w-0">
-          <AdminHeader />
-          <main
-            id="admin-main"
-            tabIndex={-1}
-            className="flex-1 p-4 sm:p-6 lg:p-8 pb-8 max-w-[1320px] w-full mx-auto focus:outline-none"
-          >
-            {children}
-          </main>
+          <PendingProvider>
+            <AdminHeader />
+            <PanelMain>{children}</PanelMain>
+          </PendingProvider>
         </div>
         <AdminMobileNav />
       </div>

@@ -44,7 +44,7 @@ Let's now discuss the available training alternatives.
 
 in Kerala. When selecting a mobile technician course in Kerala, take into account the following factors:
 
-- **Institutional Standing: **Examine the institute's credentials, student testimonials, and performance history.
+- **Institutional Standing:** Examine the institute's credentials, student testimonials, and performance history.
 
 - **Curriculum of the Course:** Make sure the training includes the principles of mobile repair, with an emphasis on procedures at the chip level for iPhones. Hands-on, practical instruction is essential
 
