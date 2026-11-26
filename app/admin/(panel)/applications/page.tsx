@@ -21,7 +21,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   const supabase = await createClient();
   let q = supabase
     .from('leads')
-    .select('id, created_at, kind, name, phone, course, district, town, channel, status')
+    .select('id, created_at, kind, name, phone, course, district, town, message, notes, channel, status')
     .gte('created_at', `${r.from}T00:00:00+05:30`)
     .lt('created_at', `${nextDay(r.to)}T00:00:00+05:30`)
     .order('created_at', { ascending: false })
@@ -37,6 +37,10 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     name: l.name,
     phone: l.phone,
     course: l.course,
+    district: l.district ?? '',
+    town: l.town ?? '',
+    message: l.message ?? '',
+    notes: l.notes ?? '',
     place: [l.district, l.town].filter(Boolean).join(' / ') || '-',
     channel: l.channel,
     status: l.status,

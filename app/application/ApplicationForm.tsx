@@ -4,9 +4,9 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { submitLead, type FormState } from '@/app/application/actions';
 import { courses } from '@/app/courses/data';
+import { DISTRICTS } from '@/app/application/fields';
 import Icon from '@/app/components/Icon';
 
-const DISTRICTS = ['Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam', 'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod'];
 const WA = 'https://wa.me/919562660320';
 const input = 'block h-13 w-full rounded-btn border border-line bg-white px-4 text-base text-ink motion-safe:transition-colors hover:border-muted focus-visible:border-blue aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error aria-invalid:bg-error-bg';
 const legend = 'mb-5 text-xl font-semibold text-ink';

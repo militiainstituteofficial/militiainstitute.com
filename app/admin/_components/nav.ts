@@ -36,6 +36,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/blog', name: 'Blog', title: 'Blog manager', description: 'Write and publish posts.' },
       { href: '/admin/events', name: 'Events', title: 'Events manager', description: 'Schedule orientations and lab demos.' },
       { href: '/admin/gallery', name: 'Gallery', title: 'Gallery manager', description: 'Photos of the lab, batches and placements.' },
+      { href: '/admin/users', name: 'Users', title: 'Users', description: 'Who can sign in to this admin and what they can change.' },
+      { href: '/admin/audit', name: 'Audit log', title: 'Audit log', description: 'Who changed what in this admin, and when.' },
     ],
   },
   {
@@ -48,4 +50,5 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
-export const MANAGE_HREFS = (NAV_GROUPS.find((g) => g.label === 'Manage site')?.items ?? []).map((i) => i.href);
+// The audit log filters by the header range, so it keeps the range controls.
+export const MANAGE_HREFS = (NAV_GROUPS.find((g) => g.label === 'Manage site')?.items ?? []).map((i) => i.href).filter((h) => h !== '/admin/audit');

@@ -6,6 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, LINK_BTN } from '@/app/
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
+import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 
 type BlogPost = {
   title: string;
@@ -63,20 +64,6 @@ function ScheduledTag() {
 
 const TOOLBAR = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between`;
 const LIST_CARD = `${CARD} p-5 sm:p-6`;
-
-/** Inline two-step delete: no confirm() dialog. */
-function RowDelete({ name, onDelete }: { name: string; onDelete: () => void }) {
-  const [asking, setAsking] = useState(false);
-  if (!asking) {
-    return <button type="button" onClick={() => setAsking(true)} aria-label={`Delete ${name}`} className={LINK_BTN}>Delete</button>;
-  }
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1" role="group" aria-label={`Confirm delete ${name}`}>
-      <button type="button" onClick={onDelete} className={`${LINK_BTN} text-ink underline`}>Confirm delete</button>
-      <button type="button" onClick={() => setAsking(false)} className={LINK_BTN}>Cancel</button>
-    </span>
-  );
-}
 
 export function BlogSection() {
   const [posts, setPosts] = useState<BlogPost[]>(INITIAL_POSTS);
@@ -152,7 +139,7 @@ export function BlogSection() {
         render: (p) => (
           <span className="inline-flex items-center justify-end whitespace-nowrap">
             <button type="button" onClick={() => openEditor(p)} aria-label={`Edit ${p.title}`} className={LINK_BTN}>Edit</button>
-            <RowDelete name={p.title} onDelete={() => { setPosts((prev) => prev.filter((x) => x.slug !== p.slug)); sileo.success({ title: 'Post deleted' }); }} />
+            <ConfirmDelete what="post" triggerClassName={LINK_BTN} name={p.title} onConfirm={() => { setPosts((prev) => prev.filter((x) => x.slug !== p.slug)); sileo.success({ title: 'Post deleted' }); }} />
           </span>
         ),
       },
@@ -286,7 +273,7 @@ export function EventsSection() {
     { key: 'where', label: 'Time and location', render: (ev) => <span className="tabular-nums">{ev.where}</span> },
     {
       key: 'actions', label: 'Actions', align: 'right',
-      render: (ev) => <RowDelete name={ev.title} onDelete={() => { setEvents((prev) => prev.filter((x) => x.id !== ev.id)); sileo.success({ title: 'Event deleted' }); }} />,
+      render: (ev) => <ConfirmDelete what="event" triggerClassName={LINK_BTN} name={ev.title} onConfirm={() => { setEvents((prev) => prev.filter((x) => x.id !== ev.id)); sileo.success({ title: 'Event deleted' }); }} />,
     },
   ];
 
@@ -377,7 +364,7 @@ export function GallerySection() {
                   <p className="truncate text-sm font-semibold text-ink">{item.title}</p>
                   <p className="text-xs text-body">{item.cat}</p>
                 </div>
-                <RowDelete name={item.title} onDelete={() => { setItems((prev) => prev.filter((x) => x.id !== item.id)); sileo.success({ title: 'Photo deleted' }); }} />
+                <ConfirmDelete what="photo" triggerClassName={LINK_BTN} name={item.title} onConfirm={() => { setItems((prev) => prev.filter((x) => x.id !== item.id)); sileo.success({ title: 'Photo deleted' }); }} />
               </div>
             </li>
           ))}

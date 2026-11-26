@@ -28,6 +28,7 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
 export type Series = { name: string; values: number[]; tone: 'accent' | 'navy' | 'slate'; dash?: string };
 
 const STROKE = { accent: 'stroke-blue', navy: 'stroke-navy', slate: 'stroke-body' } as const;
+const DOT = { accent: 'bg-blue', navy: 'bg-navy', slate: 'bg-body' } as const;
 
 function niceMax(v: number) {
   if (v <= 0) return 1;
@@ -50,7 +51,13 @@ export function LineChart({ labels, series, summary }: { labels: string[]; serie
   const ticks = [max, max / 2, 0];
   const xPct = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 50);
   const fmt = (v: number) => v.toLocaleString('en-IN');
-  const step = Math.ceil(n / 4);
+  // At most m evenly spaced x labels, always including both ends: 3 on phones, 5 from sm up.
+  const pick = (m: number) => {
+    const k = Math.min(n, m);
+    return new Set(Array.from({ length: k }, (_, j) => (k > 1 ? Math.round((j * (n - 1)) / (k - 1)) : 0)));
+  };
+  const few = pick(3);
+  const more = pick(n <= 7 ? 7 : 5); // a week shows every day; longer ranges stay evenly spaced
 
   type Row = Record<string, string | number>;
   const rows: Row[] = labels.map((l, i) => {
@@ -109,16 +116,27 @@ export function LineChart({ labels, series, summary }: { labels: string[]; serie
               />
             ))}
           </svg>
+          {/* A single day (the "Today" range) has no line to draw, so mark the point. */}
+          {n === 1 &&
+            series.map((s) => (
+              <span
+                key={s.name}
+                aria-hidden="true"
+                className={`absolute left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full ${DOT[s.tone]}`}
+                style={{ bottom: `${(s.values[0] / max) * 100}%` }}
+              />
+            ))}
         </div>
 
         {/* X axis */}
         <div />
         <div aria-hidden="true" className="relative mt-2 h-4 text-xs tabular-nums text-body">
           {labels.map((l, i) => {
-            const edge = i === 0 ? 'translate-x-0' : i === n - 1 ? '-translate-x-full' : '-translate-x-1/2';
-            const mobile = i % step === 0 || i === n - 1 ? '' : 'hidden 2xl:block';
+            if (!more.has(i)) return null;
+            const edge = n === 1 ? '-translate-x-1/2' : i === 0 ? 'translate-x-0' : i === n - 1 ? '-translate-x-full' : '-translate-x-1/2';
+            const show = few.has(i) ? '' : 'hidden sm:block';
             return (
-              <span key={l} className={`absolute whitespace-nowrap ${edge} ${mobile}`} style={{ left: `${xPct(i)}%` }}>
+              <span key={l} className={`absolute whitespace-nowrap ${edge} ${show}`} style={{ left: `${xPct(i)}%` }}>
                 {l}
               </span>
             );

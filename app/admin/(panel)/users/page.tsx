@@ -1,0 +1,44 @@
+import { adminClient } from '@/app/lib/supabase/admin';
+import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { istDate } from '@/app/admin/(panel)/_data/range';
+import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
+import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
+import AddUserForm from '@/app/admin/(panel)/users/_components/AddUserForm';
+import UsersTable, { type UserRow } from '@/app/admin/(panel)/users/_components/UsersTable';
+
+export default async function UsersPage() {
+  const me = await requireAdmin();
+  if (!me) return <EmptyState title="Only admins can manage users." hint="Ask an admin if you need access changed." />;
+  if (!process.env.SUPABASE_SECRET_KEY)
+    return <EmptyState title="User management needs SUPABASE_SECRET_KEY on the server." hint="Add it to the server environment and restart." />;
+
+  const db = adminClient();
+  const [{ data: list, error }, { data: admins }] = await Promise.all([
+    db.auth.admin.listUsers({ perPage: 200 }),
+    db.from('admins').select('user_id, role'),
+  ]);
+  if (error) return <EmptyState title="Could not load users" hint="Reload the page to try again." />;
+
+  const roles = new Map((admins ?? []).map((a) => [a.user_id, a.role as 'admin' | 'viewer']));
+  const rows: UserRow[] = list.users
+    .map((u) => ({
+      id: u.id,
+      email: u.email ?? '(no email)',
+      role: roles.get(u.id) ?? ('none' as const),
+      lastSignIn: u.last_sign_in_at ? istDate(u.last_sign_in_at) : 'Never',
+      created: istDate(u.created_at),
+      isMe: u.id === me.userId,
+    }))
+    .sort((a, b) => a.email.localeCompare(b.email));
+
+  return (
+    <div className="space-y-5">
+      <SectionCard id="add-user-title" title="Add a user" description="They can sign in right away with the password you set.">
+        <AddUserForm />
+      </SectionCard>
+      <SectionCard id="users-title" title="Users">
+        <UsersTable rows={rows} />
+      </SectionCard>
+    </div>
+  );
+}

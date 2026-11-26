@@ -40,7 +40,7 @@ export default function OverviewSection({ data: d, range }: { data: OverviewResu
   const topSources = [...d.sources].sort((a, b) => b.apps - a.apps).slice(0, 5);
 
   const kpiHref: Record<string, string> = {
-    Visitors: '/admin/sources',
+    Visits: '/admin/sources',
     Applications: '/admin/funnel',
     Enquiries: '/admin/contact',
     'WhatsApp clicks': '/admin/contact',
@@ -48,7 +48,7 @@ export default function OverviewSection({ data: d, range }: { data: OverviewResu
     'Conversion rate': '/admin/funnel',
   };
   const kpiDown: [string, DeltaData][] = [
-    ['Visitors', d.delta.visitors],
+    ['Visits', d.delta.visitors],
     ['Applications', d.delta.apps],
     ['Enquiries', d.delta.enquiries],
     ['Conversion rate', d.delta.conversion],
@@ -79,7 +79,7 @@ export default function OverviewSection({ data: d, range }: { data: OverviewResu
           info="Unique visitors who applied or enquired"
           delta={delta(d.delta.conversion)}
         />
-        <KpiCard label="Visitors" value={fmt(d.visitors)} unit={`${fmt(d.unique)} unique`} delta={delta(d.delta.visitors)} spark={d.chartVisitors} />
+        <KpiCard label="Visits" value={fmt(d.visitors)} unit={`${fmt(d.unique)} unique visitors`} delta={delta(d.delta.visitors)} spark={d.chartVisitors} />
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">

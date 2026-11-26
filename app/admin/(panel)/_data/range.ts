@@ -30,7 +30,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 export const istToday = () => iso(Date.now() + 19800000);
 export const istDate = (timestamp: string) => iso(Date.parse(timestamp) + 19800000);
 export const fmtDay = (d: string) => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
-const fmtSpan = (a: string, b: string) => (a === b ? fmtDay(a) : `${fmtDay(a)} – ${fmtDay(b)}`);
+// Add the year only when the span crosses one, so "Nov 26, 2025 – Nov 26, 2026" isn't read as a single day.
+const fmtSpan = (a: string, b: string) => {
+  if (a === b) return fmtDay(a);
+  const y = a.slice(0, 4) !== b.slice(0, 4);
+  return y ? `${fmtDay(a)}, ${a.slice(0, 4)} – ${fmtDay(b)}, ${b.slice(0, 4)}` : `${fmtDay(a)} – ${fmtDay(b)}`;
+};
 
 const MAX_DAYS = 366;
 

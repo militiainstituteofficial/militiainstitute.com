@@ -1,4 +1,5 @@
 import { createClient } from '@/app/lib/supabase/server';
+import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { resolveRange } from '@/app/admin/(panel)/_data/range';
 
 // report -> analytics RPC (applications reads the leads table; RLS limits both to admins).
@@ -72,6 +73,11 @@ export async function GET(req: Request) {
   } else {
     return new Response('Unknown report', { status: 400 });
   }
+
+  await logAudit(
+    { userId: String(auth.claims.sub), email: String(auth.claims.email ?? '') },
+    { action: 'export.csv', targetType: 'report', targetId: report, targetLabel: report, details: { from: r.from, to: r.to } },
+  );
 
   const csv = blocks(data).filter((b) => b.length).map((b) => b.join('\r\n')).join('\r\n\r\n');
   return new Response(`﻿${csv}\r\n`, {
