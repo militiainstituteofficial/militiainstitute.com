@@ -10,15 +10,14 @@ import TypeBadge from '@/app/events/TypeBadge';
 import { PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
 import { upcoming } from '@/app/events/data';
 import { SITE, org, tel } from '@/app/data';
-import { formatDate, getAllPosts, getPost, getRelated, postPath } from '@/app/lib/posts';
+import { formatDate, getAllPosts, getPost, getRelated, isUnoptimized, postPath } from '@/app/lib/posts';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export const generateStaticParams = () => getAllPosts().map((p) => ({ slug: p.slug }));
+export const generateStaticParams = async () => (await getAllPosts()).map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getPost((await params).slug);
+  const post = await getPost((await params).slug);
   if (!post) return {};
   const url = postPath(post);
   return {
@@ -48,7 +47,7 @@ function headings(md: string): [number, string][] {
 }
 
 export default async function PostPage({ params }: Props) {
-  const post = getPost((await params).slug);
+  const post = await getPost((await params).slug);
   if (!post) notFound();
 
   const hs = headings(post.content);
@@ -59,7 +58,8 @@ export default async function PostPage({ params }: Props) {
 
   const url = `${SITE}${postPath(post)}`;
   const modified = post.updated ?? post.date;
-  const related = getRelated(post.slug);
+  const related = await getRelated(post.slug);
+  const allSlugs = new Set((await getAllPosts()).map((p) => p.slug));
   const hasEvents = upcoming().length > 0;
   const waHref = `https://wa.me/919562660320?text=${encodeURIComponent(`Hi, I read "${post.title}" and want to know about the mobile technician course.`)}`;
 
@@ -112,7 +112,7 @@ export default async function PostPage({ params }: Props) {
               </p>
             </div>
             <div className="relative mt-10 aspect-video overflow-hidden rounded-photo bg-navy md:max-w-4xl">
-              <Image src={post.coverImage} alt={post.coverAlt} fill priority sizes="(max-width: 896px) 100vw, 896px" className="object-cover" />
+              <Image src={post.coverImage} alt={post.coverAlt} fill priority unoptimized={isUnoptimized(post.coverImage)} sizes="(max-width: 896px) 100vw, 896px" className="object-cover" />
             </div>
           </Wrap>
         </Section>
@@ -129,7 +129,7 @@ export default async function PostPage({ params }: Props) {
                 </ol>
               </nav>
             )}
-            <Prose content={post.content} minLevel={minLevel} slugs={new Set(getAllPosts().map((p) => p.slug))} />
+            <Prose content={post.content} minLevel={minLevel} slugs={allSlugs} />
           </div>
         </Wrap>
       </article>

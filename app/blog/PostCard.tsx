@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import TypeBadge from '@/app/events/TypeBadge';
-import { formatDate, type Post } from '@/app/lib/posts';
+import { formatDate, isUnoptimized, type Post } from '@/app/lib/posts';
 
 // Selectable card. One link only: the title link stretches over the whole card (after:absolute inset-0).
 // Cover sizes are unknown, so the image fills a 16:9 box.
@@ -14,6 +14,7 @@ export default function PostCard({ post, featured = false }: { post: Post; featu
             src={post.coverImage}
             alt={post.coverAlt}
             fill
+            unoptimized={isUnoptimized(post.coverImage)}
             priority={featured}
             sizes={featured ? '(max-width: 768px) 100vw, 700px' : '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 380px'}
             className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out-expo motion-safe:group-hover:scale-105"

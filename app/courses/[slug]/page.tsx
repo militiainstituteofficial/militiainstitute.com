@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Posts in category "Courses" first, then the most recent others; duplicates (canonical set) are skipped.
-function relatedPosts(): Post[] {
-  const all = getAllPosts().filter((p) => !p.canonical);
+async function relatedPosts(): Promise<Post[]> {
+  const all = (await getAllPosts()).filter((p) => !p.canonical);
   return [...all.filter((p) => p.category === 'Courses'), ...all.filter((p) => p.category !== 'Courses')].slice(0, 3);
 }
 
@@ -47,7 +47,7 @@ export default async function CoursePage({ params }: Props) {
   const c = getCourse((await params).slug);
   if (!c) notFound();
   const next = nextLevel(c);
-  const posts = relatedPosts();
+  const posts = await relatedPosts();
   const wa = enquiryHref(c);
   const path = `/courses/${c.slug}`;
   return (

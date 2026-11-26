@@ -4,8 +4,8 @@ import { courses } from '@/app/courses/data';
 import { events } from '@/app/events/data';
 import { getAllPosts } from '@/app/lib/posts';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllPosts().filter((p) => !p.canonical);
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = (await getAllPosts()).filter((p) => !p.canonical);
   return [
     { url: SITE },
     { url: `${SITE}/courses` },

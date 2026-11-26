@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 };
 
 // ponytail: no pagination, tag or category pages: under 20 posts. Add when the list outgrows one page.
-export default function BlogIndex() {
-  const [latest, ...rest] = getAllPosts();
+export default async function BlogIndex() {
+  const [latest, ...rest] = await getAllPosts();
   return (
     <Shell>
       <Section aria-labelledby="blog-title">
@@ -31,7 +31,7 @@ export default function BlogIndex() {
           <h1 id="blog-title" className="text-display text-balance text-ink">Learn mobile repair</h1>
           <p className="mt-5 max-w-prose text-lead text-body">Repair guides, technician careers and course advice from working technicians in Mavelikara.</p>
           <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <PostCard post={latest} featured />
+            {latest && <PostCard post={latest} featured />}
             {rest.map((p) => <PostCard key={p.slug} post={p} />)}
           </ul>
         </Wrap>

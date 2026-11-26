@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import matter from 'gray-matter';
+import { unstable_cache } from 'next/cache';
+import { anon } from '@/app/lib/supabase/anon';
 
 export type Category = 'Careers' | 'Courses' | 'Repair guides';
 
@@ -22,57 +21,67 @@ export type Post = {
   content: string;
   words: number;
   readingMinutes: number;
+  status: 'draft' | 'published';
 };
 
-const dir = path.join(process.cwd(), 'content/blog');
+/** Cache tag for every post read; call revalidateTag(POSTS_TAG) (and revalidatePath for /blog, /blog/[slug], /sitemap.xml, /courses/[slug]) after edits. */
+export const POSTS_TAG = 'posts';
 
-// ponytail: read and parsed once per build process; re-read on every request only matters in dev.
-let cache: Post[] | undefined;
+type Row = {
+  slug: string; title: string; seo_title: string; description: string; date: string; updated: string | null;
+  author: string; category: Category; cover_image: string; cover_alt: string; canonical: string | null;
+  needs_rewrite: boolean; content: string; status: 'draft' | 'published';
+};
 
-function load(): Post[] {
-  const posts = fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .map((f): Post => {
-      const { data, content } = matter(fs.readFileSync(path.join(dir, f), 'utf8'));
-      const words = content.split(/\s+/).filter(Boolean).length;
-      return {
-        slug: data.slug,
-        title: data.title,
-        seoTitle: data.seoTitle,
-        description: data.description,
-        date: data.date,
-        updated: data.updated,
-        author: data.author,
-        category: data.category,
-        coverImage: data.coverImage,
-        coverAlt: data.coverAlt,
-        canonical: data.canonical,
-        needsRewrite: data.needsRewrite,
-        content,
-        words,
-        readingMinutes: Math.max(1, Math.ceil(words / 200)),
-      };
-    });
-  return posts.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-}
+const toPost = (r: Row): Post => {
+  const words = r.content.split(/\s+/).filter(Boolean).length;
+  return {
+    slug: r.slug,
+    title: r.title,
+    seoTitle: r.seo_title,
+    description: r.description,
+    date: r.date,
+    updated: r.updated ?? undefined,
+    author: r.author,
+    category: r.category,
+    coverImage: r.cover_image,
+    coverAlt: r.cover_alt,
+    canonical: r.canonical ?? undefined,
+    needsRewrite: r.needs_rewrite,
+    content: r.content,
+    words,
+    readingMinutes: Math.max(1, Math.ceil(words / 200)),
+    status: r.status,
+  };
+};
 
-export function getAllPosts(): Post[] {
-  return (cache ??= load());
-}
+// ponytail: one cached query for the whole (small) table; getPost/getRelated filter in memory. Split per slug if posts reach hundreds.
+export const getAllPosts = unstable_cache(
+  async (): Promise<Post[]> => {
+    const { data, error } = await anon.from('posts').select('*').eq('status', 'published').order('date', { ascending: false });
+    if (error) throw new Error(`posts: ${error.message}`);
+    return (data as Row[]).map(toPost);
+  },
+  ['posts-all'],
+  { tags: [POSTS_TAG] },
+);
 
-export function getPost(slug: string): Post | undefined {
-  return getAllPosts().find((p) => p.slug === slug);
+export async function getPost(slug: string): Promise<Post | undefined> {
+  return (await getAllPosts()).find((p) => p.slug === slug);
 }
 
 /** Same category first, then most recent. */
-export function getRelated(slug: string, n = 3): Post[] {
-  const me = getPost(slug);
-  return getAllPosts()
+export async function getRelated(slug: string, n = 3): Promise<Post[]> {
+  const all = await getAllPosts();
+  const me = all.find((p) => p.slug === slug);
+  return all
     .filter((p) => p.slug !== slug)
     .sort((a, b) => Number(b.category === me?.category) - Number(a.category === me?.category))
     .slice(0, n);
 }
+
+/** next/image optimizes only local paths and www.militiainstitute.com/images; any other https link must be unoptimized. */
+export const isUnoptimized = (src: string) => !(/^\/(?!\/)/.test(src) || src.startsWith('https://www.militiainstitute.com/images/'));
 
 export const postPath = (p: Post) => p.canonical ?? `/blog/${p.slug}`;
 
