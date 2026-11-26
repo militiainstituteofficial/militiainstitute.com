@@ -1,0 +1,59 @@
+export type RangeKey = 'today' | '7d' | '30d' | 'month';
+
+export const RANGES: { key: RangeKey; label: string }[] = [
+  { key: 'today', label: 'Today' },
+  { key: '7d', label: '7 days' },
+  { key: '30d', label: '30 days' },
+  { key: 'month', label: 'This month' },
+];
+
+// Single parser for the `?range=` query param; anything unknown falls back to 30d.
+export function parseRange(v: string | null | undefined): RangeKey {
+  return v === 'today' || v === '7d' || v === 'month' ? v : '30d';
+}
+
+// Pages whose mock data only exists for the last 30 days.
+export const RANGE_DATA_30D_ONLY = [
+  '/admin/funnel',
+  '/admin/sources',
+  '/admin/banners',
+  '/admin/contact',
+  '/admin/content',
+  '/admin/devices',
+];
+
+export type NavItem = { href: string; name: string; title: string; description: string };
+export type NavGroup = { label: string; items: NavItem[] };
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Analytics',
+    items: [
+      { href: '/admin', name: 'Overview', title: 'Overview dashboard', description: 'Are visits turning into applications and enquiries?' },
+      { href: '/admin/funnel', name: 'Admissions funnel', title: 'Admissions funnel', description: 'Where prospective students drop off before enrolling.' },
+      { href: '/admin/sources', name: 'Lead sources', title: 'Lead sources', description: 'Which channels bring applicants, not just visits.' },
+      { href: '/admin/banners', name: 'Banners & popups', title: 'Banners & popups', description: 'Which banners and popups led to applications.' },
+      { href: '/admin/contact', name: 'Contact actions', title: 'Contact actions', description: 'How people prefer to reach the institute.' },
+      { href: '/admin/content', name: 'Content performance', title: 'Content performance', description: 'Which pages and posts lead to enquiries.' },
+      { href: '/admin/devices', name: 'Devices & technical', title: 'Devices & technical', description: 'Whether the site works well on phones.' },
+    ],
+  },
+  {
+    label: 'Manage site',
+    items: [
+      { href: '/admin/blog', name: 'Blog', title: 'Blog manager', description: 'Write and publish posts.' },
+      { href: '/admin/events', name: 'Events', title: 'Events manager', description: 'Schedule orientations and lab demos.' },
+      { href: '/admin/gallery', name: 'Gallery', title: 'Gallery manager', description: 'Photos of the lab, batches and placements.' },
+    ],
+  },
+  {
+    label: 'Share',
+    items: [
+      { href: '/admin/reports', name: 'Reports & alerts', title: 'Reports & alerts', description: 'Share results without opening the dashboard.' },
+    ],
+  },
+];
+
+export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+export const MANAGE_HREFS = (NAV_GROUPS.find((g) => g.label === 'Manage site')?.items ?? []).map((i) => i.href);
