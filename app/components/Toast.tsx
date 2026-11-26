@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import Icon from '@/app/components/Icon';
 import { cx, EVT, store } from '@/app/lib/dom';
 import useOverlay from '@/app/lib/useOverlay';
+import { track } from '@/app/lib/track/client';
 
 // Client: corner toast. Shown on the EVT.toast event (sent by Popup); auto-hides after 12s,
 // pausing while hovered or focused. Dismissing stores a session flag.
@@ -17,7 +18,7 @@ export default function Toast() {
 
   const hideToast = (dismissed: boolean) => {
     clearTimeout(timer.current);
-    if (dismissed) store('session', 'militia-toast', '1');
+    if (dismissed) { store('session', 'militia-toast', '1'); track('banner_close', { banner: 'corner-toast' }); }
     hide();
   };
   const startTimer = () => {
@@ -42,6 +43,7 @@ export default function Toast() {
     showRef.current = () => {
       if (store('session', 'militia-toast') === '1' || isWanted()) return;
       show();
+      track('banner_view', { banner: 'corner-toast' });
       remaining.current = 12000;
       startTimer();
     };
@@ -65,6 +67,8 @@ export default function Toast() {
 
   return (
     <aside
+      data-place="toast"
+      data-banner="corner-toast"
       className={cx('toast', toast.open && 'is-open')}
       id="toast"
       aria-label="New batch"
@@ -83,7 +87,7 @@ export default function Toast() {
       <h2>New batch starting soon</h2>
       <p>Admissions are open for the Diploma, Advanced and Master Diploma courses.</p>
       <div className="toast__btns">
-        <a className="btn btn--sm" href="https://www.militiainstitute.com/application">Apply now <Icon name="arrow" /></a>
+        <a className="btn btn--sm" href="/application">Apply now <Icon name="arrow" /></a>
         <a className="toast__call ulink hit" href="tel:+919562660320">Call +91 95626 60320</a>
       </div>
     </aside>

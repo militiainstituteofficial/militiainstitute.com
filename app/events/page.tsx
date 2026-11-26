@@ -84,7 +84,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <a className="skip" href="#main">Skip to content</a>
       <Topbar />
       <Nav />
-      <main id="main">
+      <main id="main" data-place="event">
         <section aria-labelledby="events-title" className="pt-10 pb-8 md:pt-16">
           <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
             <h1 id="events-title" className="split text-h2 text-balance text-ink md:col-span-6">Events at Militia</h1>

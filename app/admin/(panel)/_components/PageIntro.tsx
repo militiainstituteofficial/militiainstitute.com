@@ -2,13 +2,13 @@
 
 import { Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { MANAGE_HREFS, NAV_ITEMS, RANGE_DATA_30D_ONLY, parseRange } from '@/app/admin/_components/nav';
+import { MANAGE_HREFS, NAV_ITEMS } from '@/app/admin/_components/nav';
 import { Compare } from '@/app/admin/(panel)/_components/AdminHeader';
+import { resolveRange } from '@/app/admin/(panel)/_data/range';
 
 // Page description and the compared date ranges: kept out of the sticky header so it stays one 64px bar.
-function RangeLine({ pathname }: { pathname: string }) {
-  const range = parseRange(useSearchParams().get('range'));
-  return <Compare range={range} only30={RANGE_DATA_30D_ONLY.includes(pathname)} />;
+function RangeLine() {
+  return <Compare text={resolveRange(Object.fromEntries(useSearchParams())).compareText} />;
 }
 
 export default function PageIntro() {
@@ -21,7 +21,7 @@ export default function PageIntro() {
       <p className="text-sm text-body">{item.description}</p>
       {showRange && (
         <Suspense fallback={null}>
-          <RangeLine pathname={pathname} />
+          <RangeLine />
         </Suspense>
       )}
     </div>

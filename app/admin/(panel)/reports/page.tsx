@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { ReportsSection } from '@/app/admin/(panel)/_components/Phase2Sections';
+import { resolveRange, type Params } from '@/app/admin/(panel)/_data/range';
 
 export const metadata: Metadata = { title: 'Reports & alerts' };
 
-export default function Page() {
-  return (
-    <ReportsSection />
-  );
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  return <ReportsSection range={resolveRange(await searchParams)} />;
 }

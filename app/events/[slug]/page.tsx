@@ -80,7 +80,7 @@ export default async function EventPage({ params }: Props) {
       <a className="skip" href="#main">Skip to content</a>
       <Topbar />
       <Nav />
-      <main id="main">
+      <main id="main" data-place="event">
         {/* Hero: asymmetric split, copy left, photo right */}
         <section aria-labelledby="event-title" className="pt-6 pb-sec-top md:pt-10">
           <Wrap>

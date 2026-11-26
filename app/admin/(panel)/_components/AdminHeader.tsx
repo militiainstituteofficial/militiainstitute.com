@@ -2,31 +2,59 @@
 
 import { Suspense, useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { sileo } from 'sileo';
 import {
   MANAGE_HREFS,
   NAV_ITEMS,
   RANGES,
-  parseRange,
   type RangeKey,
 } from '@/app/admin/_components/nav';
 import { MobileNavButton } from '@/app/admin/(panel)/_components/AdminMobileNav';
 
-import { COMPARE, RANGE_LABEL } from '@/app/admin/(panel)/_data/analytics';
-import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
+import { istToday, rangeQuery, resolveRange } from '@/app/admin/(panel)/_data/range';
 import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
 function useRange() {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
-  const range = parseRange(params.get('range'));
-  function setRange(r: RangeKey) {
-    const next = new URLSearchParams(params.toString());
-    next.set('range', r);
+  const r = resolveRange(Object.fromEntries(params));
+  function push(next: URLSearchParams) {
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }
-  return { pathname, range, setRange };
+  function setRange(key: RangeKey) {
+    const next = new URLSearchParams(params.toString());
+    next.set('range', key);
+    if (key === 'custom') {
+      next.set('from', r.from);
+      next.set('to', r.to);
+    } else {
+      next.delete('from');
+      next.delete('to');
+    }
+    push(next);
+  }
+  function setDate(name: 'from' | 'to', value: string) {
+    if (!value) return;
+    const next = new URLSearchParams(params.toString());
+    next.set('range', 'custom');
+    next.set('from', r.from);
+    next.set('to', r.to);
+    next.set(name, value);
+    push(next);
+  }
+  return { pathname, r, range: r.key, setRange, setDate };
+}
+
+const DATE_INPUT = `min-h-[36px] rounded-btn border border-line bg-white px-2 text-xs tabular-nums text-ink ${FOCUS}`;
+
+function CustomDates({ r, setDate, className }: { r: { from: string; to: string }; setDate: (n: 'from' | 'to', v: string) => void; className: string }) {
+  return (
+    <div className={`items-center gap-2 ${className}`}>
+      <input type="date" aria-label="From date" value={r.from} max={istToday()} onChange={(e) => setDate('from', e.target.value)} className={DATE_INPUT} />
+      <span aria-hidden="true" className="text-xs text-body">to</span>
+      <input type="date" aria-label="To date" value={r.to} max={istToday()} onChange={(e) => setDate('to', e.target.value)} className={DATE_INPUT} />
+    </div>
+  );
 }
 
 function RangeGroup({ range, setRange, className }: { range: RangeKey; setRange: (r: RangeKey) => void; className: string }) {
@@ -54,22 +82,17 @@ function RangeGroup({ range, setRange, className }: { range: RangeKey; setRange:
   );
 }
 
-export function Compare({ range, only30 }: { range: RangeKey; only30: boolean }) {
-  return (
-    <p className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-body">
-      <span>{COMPARE[range]}</span>
-      {only30 && range !== '30d' && (
-        <StatusTag tone="neutral">Showing last 30 days</StatusTag>
-      )}
-    </p>
-  );
+export function Compare({ text }: { text: string }) {
+  return <p className="text-xs tabular-nums text-body">{text}</p>;
 }
 
-function ExportButton({ range, className }: { range: RangeKey; className: string }) {
+function ExportButton({ className }: { className: string }) {
+  const { pathname, r } = useRange();
+  const report = pathname === '/admin' ? 'overview' : pathname.split('/').pop();
   return (
-    <button
-      type="button"
-      onClick={() => sileo.success({ title: "CSV export isn't connected yet", description: `Nothing was downloaded for ${RANGE_LABEL[range]}.` })}
+    <a
+      href={`/admin/export?report=${report}&${rangeQuery(r)}`}
+      download
       className={`${BTN_SECONDARY} ${className}`}
     >
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -77,30 +100,32 @@ function ExportButton({ range, className }: { range: RangeKey; className: string
       </svg>
       <span className="sm:hidden">CSV</span>
       <span className="hidden sm:inline">Export CSV</span>
-    </button>
+    </a>
   );
 }
 
 // Right side of the title row: export on small screens, range + compare + export on lg.
 function TitleRowControls() {
-  const { range, setRange } = useRange();
+  const { r, range, setRange, setDate } = useRange();
   return (
     <>
       <div className="hidden items-center gap-3 lg:flex">
         <RangeGroup range={range} setRange={setRange} className="flex items-center" />
-        <ExportButton range={range} className="inline-flex" />
+        {range === 'custom' && <CustomDates r={r} setDate={setDate} className="flex" />}
+        <ExportButton className="inline-flex" />
       </div>
-      <ExportButton range={range} className="inline-flex lg:hidden" />
+      <ExportButton className="inline-flex lg:hidden" />
     </>
   );
 }
 
 // Second sticky row, below lg only.
 function MobileRangeRow() {
-  const { range, setRange } = useRange();
+  const { r, range, setRange, setDate } = useRange();
   return (
-    <div className="pb-3 lg:hidden">
-      <RangeGroup range={range} setRange={setRange} className="grid grid-cols-4" />
+    <div className="space-y-2 pb-3 lg:hidden">
+      <RangeGroup range={range} setRange={setRange} className="grid grid-cols-5" />
+      {range === 'custom' && <CustomDates r={r} setDate={setDate} className="flex" />}
     </div>
   );
 }

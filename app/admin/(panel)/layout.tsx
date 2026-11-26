@@ -1,12 +1,24 @@
 import type { ReactNode } from 'react';
+import { redirect } from 'next/navigation';
 import { Toaster } from 'sileo';
+import { createClient } from '@/app/lib/supabase/server';
 import AdminSidebar from '@/app/admin/(panel)/_components/AdminSidebar';
 import AdminHeader from '@/app/admin/(panel)/_components/AdminHeader';
 import AdminMobileNav, { AdminNavProvider } from '@/app/admin/(panel)/_components/AdminMobileNav';
 
-export default function PanelLayout({ children }: { children: ReactNode }) {
+export default async function PanelLayout({ children }: { children: ReactNode }) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const { data: admin } = data?.claims
+    ? await supabase.from('admins').select('role').eq('user_id', data.claims.sub).maybeSingle()
+    : { data: null };
+  if (!admin) {
+    await supabase.auth.signOut();
+    redirect('/admin/login?denied=1');
+  }
+
   return (
-    <AdminNavProvider>
+    <AdminNavProvider role={admin.role}>
       <div className="min-h-[100dvh] bg-lab text-ink flex flex-col lg:flex-row">
         <a
           href="#admin-main"
@@ -15,7 +27,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <Toaster position="bottom-right" />
-        <AdminSidebar />
+        <AdminSidebar email={String(data?.claims?.email ?? '')} role={admin.role} />
         <div className="flex-1 flex flex-col min-w-0">
           <AdminHeader />
           <main

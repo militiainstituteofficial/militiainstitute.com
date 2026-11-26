@@ -3,7 +3,7 @@ import Icon from '@/app/components/Icon';
 
 export default function StudentSuccess() {
   return (
-    <section className="section students" id="students" aria-labelledby="students-title">
+    <section data-place="students" className="section students" id="students" aria-labelledby="students-title">
       <div className="container">
         <div className="sec-head">
           <h2 className="h2 split" id="students-title">Where our students go next</h2>
@@ -24,7 +24,7 @@ export default function StudentSuccess() {
               <div><dt>Diploma levels</dt><dd className="stat-num" data-count="3">3</dd></div>
               <div><dt>Open 9am–10pm</dt><dd className="stat-num">Mon–Sat</dd></div>
             </dl>
-            <a className="btn btn--lg" href="https://www.militiainstitute.com/application" data-magnetic>Start your journey <Icon name="arrow" /></a>
+            <a className="btn btn--lg" href="/application" data-magnetic>Start your journey <Icon name="arrow" /></a>
           </div>
           <article className="card s-card reveal">
             <div className="s-card__img clip"><div className="px"><Image src="/assets/student-2.webp" alt="Graduate receiving a certificate from the Militia director" width={700} height={700} sizes="(max-width: 900px) 100vw, 400px" /></div><span className="tag tag--navy"><Icon name="store" />Entrepreneur</span></div>

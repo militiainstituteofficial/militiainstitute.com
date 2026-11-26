@@ -28,7 +28,7 @@ export default function StickyRegister({ href, date, label = 'Register' }: { hre
   }, [show]);
 
   return (
-    <div
+    <div data-place="event"
       className={`fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-4 border-t border-line bg-white px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lift md:hidden motion-safe:transition-[translate,visibility] motion-safe:duration-500 motion-safe:ease-out-expo ${show ? 'translate-y-0' : 'invisible translate-y-full'}`}
     >
       <p className="text-sm leading-5 font-semibold text-ink">{date}</p>

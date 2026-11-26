@@ -23,6 +23,7 @@ A bright, clinical workbench: clean slate-white surfaces, one confident service 
 - **Service Blue Deep** (#08629C): hover and pressed states for blue, and text on blue tints.
 - **Blue Mist** (#EAF4FB): icon tiles, chips, stat panels.
 - **Workshop Navy** (#0B1F3A): deliberate dark moments only (the brands card, the featured testimonial, the enquiry panel, scrims). Also tints every shadow: rgba(11,31,58,.06–.16).
+- **Error Red** (#B42318 on #FEF3F2): form errors and the required-field asterisk only. Never decorative, never an accent. Always with an alert icon and words, never colour alone.
 - **Star Amber** (#F59E0B): rating stars only. It is not an accent.
 
 Rules: one accent; one cool slate family with no warm greys; no gradients on text; no neon or outer glows.

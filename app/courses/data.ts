@@ -150,4 +150,4 @@ export const nextLevel = (c: Course) => courses.find((x) => x.level === c.level 
 const wa = (text: string) => `https://wa.me/919562660320?text=${encodeURIComponent(text)}`;
 export const enquiryHref = (c?: Course) =>
   wa(c ? `Hi, I'd like to know about the ${c.name} course (fee, duration and next batch). Name: ` : "Hi, I'd like to know about your courses (fee, duration and next batch). Name: ");
-export const APPLY = 'https://www.militiainstitute.com/application';
+export const APPLY = '/application';

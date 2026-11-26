@@ -152,5 +152,5 @@ export const footerExplore: NavItem[] = [
   { label: 'Gallery', href: '/#students' },
   { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Apply now', href: `${SITE}/application` },
+  { label: 'Apply now', href: '/application' },
 ];

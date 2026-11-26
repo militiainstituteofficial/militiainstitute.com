@@ -43,6 +43,15 @@ function PostStatus({ status }: { status: BlogPost['status'] }) {
   return <ScheduledTag />;
 }
 
+function NotConnected() {
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm text-body">
+      <StatusTag tone="neutral">Not connected yet</StatusTag>
+      Changes here are not saved.
+    </p>
+  );
+}
+
 function ScheduledTag() {
   return (
     <StatusTag tone="neutral">
@@ -151,6 +160,7 @@ export function BlogSection() {
     return (
       <section aria-labelledby="blog-h" className="space-y-4">
         <h2 id="blog-h" className="sr-only">Blog posts</h2>
+        <NotConnected />
         <div className={TOOLBAR}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,16rem)_auto]">
             <div>
@@ -282,6 +292,7 @@ export function EventsSection() {
 
   return (
     <section aria-labelledby="events-h" className="space-y-4">
+      <NotConnected />
       <div className={TOOLBAR}>
         <h2 id="events-h" className="text-base font-semibold text-ink">Scheduled events</h2>
         {!showForm && addBtn}
@@ -336,6 +347,7 @@ export function GallerySection() {
 
   return (
     <section aria-labelledby="gallery-h" className="space-y-4">
+      <NotConnected />
       <div className={TOOLBAR}>
         <h2 id="gallery-h" className="text-base font-semibold text-ink">Gallery photos</h2>
         {!showForm && addBtn}

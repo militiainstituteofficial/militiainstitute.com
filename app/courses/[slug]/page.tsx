@@ -58,7 +58,7 @@ export default async function CoursePage({ params }: Props) {
       <a className="skip" href="#main">Skip to content</a>
       <Topbar />
       <Nav />
-      <main id="main">
+      <main id="main" data-place="course" data-course={c.slug}>
         <section aria-labelledby="course-title" className="pt-6 pb-sec-top md:pt-10">
           <Wrap>
             <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
@@ -84,7 +84,7 @@ export default async function CoursePage({ params }: Props) {
                 <PrimaryButton href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</PrimaryButton>
                 <TextLink icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
               </div>
-              <p className="reveal mt-3 text-sm leading-5 text-body">Opens WhatsApp with your question prefilled. <a className="text-blue underline underline-offset-4 hover:text-blue-deep" href={APPLY} target="_blank" rel="noopener">Apply now</a></p>
+              <p className="reveal mt-3 text-sm leading-5 text-body">Opens WhatsApp with your question prefilled. <a className="text-blue underline underline-offset-4 hover:text-blue-deep" href={APPLY}>Apply now</a></p>
             </div>
             <Photo photo={c.image} badge="Training" priority sizes="(max-width: 768px) 100vw, 480px" className="aspect-4/3 md:col-span-5 md:aspect-4/5" />
           </Wrap>
@@ -173,7 +173,7 @@ export default async function CoursePage({ params }: Props) {
                 <p className="mt-4 text-white/75">Apply online, or message us for the fee, duration and next batch. Open Monday to Saturday, 9am to 10pm.</p>
               </div>
               <div className="relative grid flex-none justify-items-start gap-2">
-                <PrimaryButton href={APPLY} target="_blank" rel="noopener" tone="white">Apply now</PrimaryButton>
+                <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
                 <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
                 <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
               </div>

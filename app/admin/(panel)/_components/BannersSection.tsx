@@ -1,23 +1,29 @@
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
+import NoData from '@/app/admin/(panel)/_components/NoData';
 import { BulletBar } from '@/app/admin/(panel)/_components/ui/charts';
-import { BANNERS, BANNER_AVG_CTR, fmt, type Banner } from '@/app/admin/(panel)/_data/analytics';
+import { fmt, type Banner } from '@/app/admin/(panel)/_data/analytics';
+import type { BannersResult } from '@/app/admin/(panel)/_data/queries';
+import type { ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
-const MAX_CTR = Math.ceil(Math.max(...BANNERS.map((b) => b.ctr), BANNER_AVG_CTR));
-const per1000 = (b: Banner) => ((b.apps / b.views) * 1000).toFixed(1);
+const per1000 = (b: Banner) => (b.views ? ((b.apps / b.views) * 1000).toFixed(1) : '–');
 
-export default function BannersSection() {
+export default function BannersSection({ data }: { data: BannersResult; range: ResolvedRange }) {
+  if (data.empty) return <NoData />;
+  const { banners, avgCtr } = data;
+  const maxCtr = Math.max(Math.ceil(Math.max(...banners.map((b) => b.ctr), avgCtr)), 1);
+
   return (
     <div className="space-y-6">
       <SectionCard
         id="banner-ctr"
         title="Click-through rate by banner type"
-        description={`Each bar is compared with the all-banner average of ${BANNER_AVG_CTR.toFixed(1)}%.`}
+        description={`Each bar is compared with the all-banner average of ${avgCtr.toFixed(1)}%.`}
       >
         <ul className="space-y-5">
-          {[...BANNERS].sort((a, b) => b.ctr - a.ctr).map((b) => (
+          {[...banners].sort((a, b) => b.ctr - a.ctr).map((b) => (
             <li key={b.name}>
-              <BulletBar value={b.ctr} target={BANNER_AVG_CTR} max={MAX_CTR} label={b.type} targetLabel="average" />
+              <BulletBar value={b.ctr} target={avgCtr} max={maxCtr} label={b.type} targetLabel="average" />
               <p className="mt-1.5 text-xs tabular-nums text-body">
                 {b.apps} applications · {Math.round(b.close)}% closed it
               </p>
@@ -29,7 +35,7 @@ export default function BannersSection() {
       <SectionCard id="banner-perf" title="Each banner, for the days it was live">
         <DataTable
           caption="Banner and popup campaigns with views, clicks, click-through rate, close rate and applications"
-          rows={BANNERS}
+          rows={banners}
           rowKey={(b) => b.name}
           columns={[
             { key: 'name', label: 'Banner', mobile: 'primary' },

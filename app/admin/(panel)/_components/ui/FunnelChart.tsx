@@ -9,7 +9,7 @@ export function worstStep(steps: { count: number }[]) {
   let worstDrop = -1;
   steps.forEach((s, i) => {
     if (i === 0) return;
-    const drop = 1 - s.count / steps[i - 1].count;
+    const drop = steps[i - 1].count ? 1 - s.count / steps[i - 1].count : -1;
     if (drop > worstDrop) {
       worstDrop = drop;
       worst = i;
@@ -48,7 +48,7 @@ export default function FunnelChart({
       <ol className={compact ? '' : 'divide-y divide-line'}>
         {steps.map((s, i) => {
           const ofFirst = (s.count / first) * 100;
-          const lost = i > 0 ? 100 - (s.count / steps[i - 1].count) * 100 : 0;
+          const lost = i > 0 && steps[i - 1].count ? 100 - (s.count / steps[i - 1].count) * 100 : 0;
           const last = i === steps.length - 1;
           return (
             <li

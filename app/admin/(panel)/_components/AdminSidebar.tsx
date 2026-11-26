@@ -1,8 +1,8 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { signOut } from '@/app/admin/(panel)/_components/actions';
 import NavList from '@/app/admin/(panel)/_components/NavList';
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ email, role }: { email: string; role: string }) {
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-[100dvh]">
       <div className="flex h-[var(--admin-header-h,4rem)] shrink-0 items-center gap-3 border-b border-line px-5">
@@ -19,18 +19,20 @@ export default function AdminSidebar() {
           aria-hidden="true"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-btn bg-mist text-sm font-semibold text-blue-deep"
         >
-          AS
+          {(email[0] ?? '?').toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-ink">Abhishek Santhosh</div>
-          <div className="truncate text-xs text-body">Admin access</div>
+          <div className="truncate text-sm font-semibold text-ink" title={email}>{email}</div>
+          <div className="truncate text-xs text-body">{role === 'admin' ? 'Admin' : 'Viewer'}</div>
         </div>
-        <Link
-          href="/admin/login"
-          className="inline-flex min-h-[44px] shrink-0 items-center rounded-chip px-2 text-sm font-semibold text-blue transition-colors duration-200 hover:text-blue-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-        >
-          Sign out
-        </Link>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-chip px-2 text-sm font-semibold text-blue transition-colors duration-200 hover:text-blue-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            Sign out
+          </button>
+        </form>
       </div>
     </aside>
   );

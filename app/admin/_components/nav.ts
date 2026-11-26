@@ -1,26 +1,17 @@
-export type RangeKey = 'today' | '7d' | '30d' | 'month';
+export type RangeKey = 'today' | '7d' | '30d' | 'month' | 'custom';
 
 export const RANGES: { key: RangeKey; label: string }[] = [
   { key: 'today', label: 'Today' },
   { key: '7d', label: '7 days' },
   { key: '30d', label: '30 days' },
   { key: 'month', label: 'This month' },
+  { key: 'custom', label: 'Custom' },
 ];
 
 // Single parser for the `?range=` query param; anything unknown falls back to 30d.
 export function parseRange(v: string | null | undefined): RangeKey {
-  return v === 'today' || v === '7d' || v === 'month' ? v : '30d';
+  return v === 'today' || v === '7d' || v === 'month' || v === 'custom' ? v : '30d';
 }
-
-// Pages whose mock data only exists for the last 30 days.
-export const RANGE_DATA_30D_ONLY = [
-  '/admin/funnel',
-  '/admin/sources',
-  '/admin/banners',
-  '/admin/contact',
-  '/admin/content',
-  '/admin/devices',
-];
 
 export type NavItem = { href: string; name: string; title: string; description: string };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -31,6 +22,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/admin', name: 'Overview', title: 'Overview dashboard', description: 'Are visits turning into applications and enquiries?' },
       { href: '/admin/funnel', name: 'Admissions funnel', title: 'Admissions funnel', description: 'Where prospective students drop off before enrolling.' },
+      { href: '/admin/applications', name: 'Applications', title: 'Applications', description: 'Applications and enquiries, and where each one stands.' },
       { href: '/admin/sources', name: 'Lead sources', title: 'Lead sources', description: 'Which channels bring applicants, not just visits.' },
       { href: '/admin/banners', name: 'Banners & popups', title: 'Banners & popups', description: 'Which banners and popups led to applications.' },
       { href: '/admin/contact', name: 'Contact actions', title: 'Contact actions', description: 'How people prefer to reach the institute.' },

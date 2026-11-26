@@ -92,7 +92,7 @@ function Comparison() {
 function CourseCard({ c }: { c: Course }) {
   return (
     <li className="reveal">
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-[translate,box-shadow] duration-500 ease-spring focus-within:shadow-lift hover:shadow-lift motion-safe:hover:-translate-y-1 motion-reduce:transition-none">
+      <article data-course={c.slug} className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-[translate,box-shadow] duration-500 ease-spring focus-within:shadow-lift hover:shadow-lift motion-safe:hover:-translate-y-1 motion-reduce:transition-none">
         <div className="relative aspect-video overflow-hidden bg-navy">
           <Image src={c.image.src} alt={c.image.alt} width={c.image.width} height={c.image.height} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 380px" className="size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out-expo motion-safe:group-hover:scale-105" />
           <span className="absolute top-4 left-4"><LevelBadge level={c.level} /></span>
@@ -116,7 +116,7 @@ export default function CoursesPage() {
   return (
     <Shell>
       <JsonLd data={itemListJsonLd(courses)} />
-      <section aria-labelledby="courses-title" className="pt-10 pb-sec-top md:pt-16">
+      <section data-place="course" aria-labelledby="courses-title" className="pt-10 pb-sec-top md:pt-16">
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-12">
           <div className="md:col-span-7">
             <h1 id="courses-title" className="split text-display text-balance text-ink">Smartphone engineering courses in Mavelikara</h1>
@@ -137,7 +137,7 @@ export default function CoursesPage() {
             <p className="reveal max-w-prose text-lead text-body md:col-span-6">The three diplomas run in order, from level 1 to level 3. Items in [brackets] are being confirmed with the institute.</p>
           </div>
           <Comparison />
-          <div className="reveal mt-8"><TextLink icon="arrow" href={APPLY} target="_blank" rel="noopener">Apply now</TextLink></div>
+          <div className="reveal mt-8"><TextLink icon="arrow" href={APPLY}>Apply now</TextLink></div>
         </Wrap>
       </Section>
 
@@ -207,7 +207,7 @@ export default function CoursesPage() {
         </Wrap>
       </Section>
 
-      <section id="final-cta" aria-labelledby="cta-title" className="pb-sec-top">
+      <section data-place="course" id="final-cta" aria-labelledby="cta-title" className="pb-sec-top">
         <Wrap>
           <div className="reveal relative flex transform-none flex-col gap-8 overflow-hidden rounded-card bg-navy p-8 text-white md:flex-row md:items-center md:justify-between md:gap-12 md:p-16">
             <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-3/5 size-225 rounded-full bg-blue/35" />
@@ -216,7 +216,7 @@ export default function CoursesPage() {
               <p className="mt-4 text-white/75">Apply online, or message us and we will help you pick a level. Open Monday to Saturday, 9am to 10pm.</p>
             </div>
             <div className="relative grid flex-none justify-items-start gap-2">
-              <PrimaryButton href={APPLY} target="_blank" rel="noopener" tone="white">Apply now</PrimaryButton>
+              <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
               <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
               <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
             </div>

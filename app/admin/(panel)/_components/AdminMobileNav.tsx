@@ -2,10 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
+import { signOut } from '@/app/admin/(panel)/_components/actions';
 import NavList from '@/app/admin/(panel)/_components/NavList';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
+export type AdminRole = 'admin' | 'viewer';
+
 type NavCtx = {
+  role: AdminRole;
   open: boolean;
   setOpen: (v: boolean) => void;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
@@ -19,10 +23,15 @@ function useNav() {
   return c;
 }
 
-export function AdminNavProvider({ children }: { children: ReactNode }) {
+export function AdminNavProvider({ role, children }: { role: AdminRole; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  return <Ctx.Provider value={{ open, setOpen, triggerRef }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ role, open, setOpen, triggerRef }}>{children}</Ctx.Provider>;
+}
+
+/** Current admin's role; viewers must get read-only UI. */
+export function useRole() {
+  return useNav().role;
 }
 
 export function MobileNavButton() {
@@ -133,6 +142,14 @@ export default function AdminMobileNav() {
         <div className="flex-1 overflow-y-auto p-3">
           <NavList onNavigate={close} label="Admin sections" />
         </div>
+        <form action={signOut} className="border-t border-line p-3">
+          <button
+            type="submit"
+            className={`inline-flex min-h-[44px] items-center rounded-chip px-2 text-sm font-semibold text-blue transition-colors duration-200 hover:text-blue-deep ${FOCUS}`}
+          >
+            Sign out
+          </button>
+        </form>
       </div>
     </div>
   );

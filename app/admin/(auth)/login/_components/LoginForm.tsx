@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/app/lib/supabase/client';
 
 export default function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,11 +35,14 @@ export default function LoginForm() {
     }
 
     setLoading(true);
-    setTimeout(() => {
+    const { error: err } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    if (err) {
       setLoading(false);
-      const msg = 'Invalid credentials. Contact the institute administrator.';
-      setError(msg);
-    }, 600);
+      setError('Invalid email or password.');
+      return;
+    }
+    router.replace('/admin');
+    router.refresh();
   }
 
   return (

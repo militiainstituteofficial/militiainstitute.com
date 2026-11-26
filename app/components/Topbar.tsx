@@ -2,7 +2,7 @@ import Icon from '@/app/components/Icon';
 
 export default function Topbar() {
   return (
-    <div className="topbar">
+    <div className="topbar" data-place="topbar">
       <div className="container topbar__inner">
         {/* Address confirmed on militiainstitute.com; only the old contact page still lists "Second floor, Vilayil building" */}
         <p className="topbar__item topbar__addr"><Icon name="pin" />1st Floor, Palamootil Golden Complex, Pulimoodu Jn., Mavelikara</p>

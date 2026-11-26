@@ -5,6 +5,7 @@ import Icon from '@/app/components/Icon';
 import { courses } from '@/app/data';
 import { cx, EVT, setInert, store, trapFocus } from '@/app/lib/dom';
 import useOverlay from '@/app/lib/useOverlay';
+import { track } from '@/app/lib/track/client';
 
 // Client: first-visit admissions popup (localStorage flag, focus trap, Esc, backdrop click, focus restored).
 // Boot waits for the intro event from RevealObserver; closing it asks Toast to show via EVT.toast.
@@ -30,6 +31,7 @@ export default function Popup() {
           opener.current = document.activeElement;
           store('local', 'militia-popup-seen', '1');
           show();
+          track('banner_view', { banner: 'welcome-popup' });
         }
       }, e.detail + 1200));
     };
@@ -56,6 +58,7 @@ export default function Popup() {
 
   const close = () => {
     if (!hide()) return;
+    track('banner_close', { banner: 'welcome-popup' });
     const o = opener.current;
     if (o instanceof HTMLElement && o !== document.body && document.contains(o)) o.focus();
     toastTimer.current = setTimeout(showToast, 4000);
@@ -63,6 +66,8 @@ export default function Popup() {
 
   return (
     <div
+      data-place="popup"
+      data-banner="welcome-popup"
       className={cx('modal', modal.open && 'is-open')}
       id="modal"
       ref={modalRef}
@@ -87,7 +92,7 @@ export default function Popup() {
             ))}
           </ul>
           <div className="modal__btns">
-            <a className="btn btn--lg btn--shimmer" href="https://www.militiainstitute.com/application">Apply now <Icon name="arrow" /></a>
+            <a className="btn btn--lg btn--shimmer" href="/application">Apply now <Icon name="arrow" /></a>
             <a className="tlink ulink hit" href="https://wa.me/919562660320" rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
           </div>
         </div>

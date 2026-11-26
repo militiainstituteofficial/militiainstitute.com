@@ -9,6 +9,7 @@ const PATHS: Record<string, React.ReactNode> = {
     </>
   ),
   '/admin/funnel': <path d="M4 5h16l-6 7.5V18l-4 2v-7.5z" />,
+  '/admin/applications': <path d="M9 3h6v3H9zM7 4.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V6.5a2 2 0 00-2-2h-1M8 12h8M8 16h5" />,
   '/admin/sources': (
     <>
       <circle cx="6" cy="12" r="2.25" />

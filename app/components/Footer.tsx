@@ -17,7 +17,7 @@ function LinkCol({ id, title, links }: { id: string; title: string; links: NavIt
 
 export default function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" data-place="footer">
       <div className="container">
         <div className="footer__grid">
           <div className="footer__brand">

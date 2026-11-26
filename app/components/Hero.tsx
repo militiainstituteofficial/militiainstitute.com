@@ -4,7 +4,7 @@ import { features, facts } from '@/app/data';
 
 export default function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section data-place="hero" className="hero" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
           <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="accent">Technician</span> Course in Kerala</h1>

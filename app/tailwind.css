@@ -18,6 +18,7 @@
 @source "./courses";
 @source "./about";
 @source "./admin";
+@source "./application";
 @plugin "@tailwindcss/typography";
 
 /* One source of truth: colours, radii-free values and easing point at the custom properties in
@@ -35,6 +36,8 @@
   --color-line: var(--border);
   --color-lab: var(--surface);
   --color-amber: var(--star); /* rating stars only */
+  --color-error: #b42318; /* form errors only: 6.5:1 on white, always paired with an icon and words */
+  --color-error-bg: #fef3f2;
 
   --radius-chip: 6px;
   --radius-btn: 12px;
