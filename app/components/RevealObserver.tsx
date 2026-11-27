@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
-import { EVT, prefersReducedMotion } from '@/app/lib/dom';
+import { prefersReducedMotion } from '@/app/lib/dom';
+import { useOverlays } from '@/app/components/Overlays';
 
 type Word = { html: string } | { t: string; cls: string };
 
@@ -9,8 +10,9 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Client, renders nothing. Keeps every section a server component: it drives the scroll-reveal
 // motion on the server-rendered markup by class/attribute (.split, .reveal, .clip, .stats,
 // .reveal-group, data-count, ...), plus the lazy-image fade and the page intro
-// (announce -> nav -> H1 lines -> collage). When the intro ends it emits EVT.intro, which Popup uses.
+// (announce -> nav -> H1 lines -> collage). Once the intro starts it reports how long it runs (setIntro), which Popup waits on.
 export default function RevealObserver() {
+  const { setIntro } = useOverlays();
   useEffect(() => {
     const root = document.documentElement;
     const reduced = prefersReducedMotion();
@@ -167,7 +169,7 @@ export default function RevealObserver() {
       return 1300;
     }
     intro().then((ms) => {
-      if (ms !== null && !cancelled) window.dispatchEvent(new CustomEvent(EVT.intro, { detail: ms }));
+      if (ms !== null && !cancelled) setIntro(ms);
     });
 
     return () => {

@@ -1,8 +1,11 @@
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 /** Session-aware client for Server Components, Server Actions and Route Handlers. RLS applies. */
 export async function createClient() {
+  // Request time only: supabase-js reads the clock (token expiry), which Next.js refuses during a prerender.
+  await connection();
   const store = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

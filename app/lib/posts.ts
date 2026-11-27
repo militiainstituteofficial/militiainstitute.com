@@ -1,4 +1,4 @@
-import { unstable_cache } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { anon } from '@/app/lib/supabase/anon';
 
 export type Category = 'Careers' | 'Courses' | 'Repair guides';
@@ -24,7 +24,7 @@ export type Post = {
   status: 'draft' | 'published';
 };
 
-/** Cache tag for every post read; call revalidateTag(POSTS_TAG) (and revalidatePath for /blog, /blog/[slug], /sitemap.xml, /courses/[slug]) after edits. */
+/** Cache tag for every post read; the admin actions call updateTag(POSTS_TAG) after edits. */
 export const POSTS_TAG = 'posts';
 
 type Row = {
@@ -56,15 +56,14 @@ const toPost = (r: Row): Post => {
 };
 
 // ponytail: one cached query for the whole (small) table; getPost/getRelated filter in memory. Split per slug if posts reach hundreds.
-export const getAllPosts = unstable_cache(
-  async (): Promise<Post[]> => {
-    const { data, error } = await anon.from('posts').select('*').eq('status', 'published').order('date', { ascending: false });
-    if (error) throw new Error(`posts: ${error.message}`);
-    return (data as Row[]).map(toPost);
-  },
-  ['posts-all-v2'], // bump to drop a cached copy after editing posts outside the admin
-  { tags: [POSTS_TAG], revalidate: 3600 }, // hourly, so direct database edits still show up
-);
+export async function getAllPosts(): Promise<Post[]> {
+  'use cache';
+  cacheTag(POSTS_TAG);
+  cacheLife('hours'); // refreshed hourly, so direct database edits still show up
+  const { data, error } = await anon.from('posts').select('*').eq('status', 'published').order('date', { ascending: false });
+  if (error) throw new Error(`posts: ${error.message}`);
+  return (data as Row[]).map(toPost);
+}
 
 export async function getPost(slug: string): Promise<Post | undefined> {
   return (await getAllPosts()).find((p) => p.slug === slug);

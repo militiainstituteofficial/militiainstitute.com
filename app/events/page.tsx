@@ -69,15 +69,15 @@ function Featured({ event }: { event: Event }) {
   );
 }
 
-// Filter is a URL search param (/events?type=workshop), read here on the server: shareable, no client JS.
-// The cost is that /events renders per request instead of being prerendered; the data is tiny so that is cheap.
-export default async function EventsPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
-  const { type } = await searchParams;
-  const active = eventTypes.find((t) => t.slug === type);
-  const match = (e: Event) => !active || typeSlug(e.type) === active.slug;
-  const [next, ...rest] = upcoming().filter(match);
-  const done = past().filter(match);
+type SP = Promise<{ type?: string | string[] }>;
 
+// Filter is a URL search param (/events?type=workshop), read on the server: shareable, no client JS.
+// Rendered per request in one pass rather than streamed: RevealObserver edits the cards' classes on load,
+// and a Suspense boundary that hydrates after it would no longer match the server HTML.
+export const instant = false;
+
+export default async function EventsPage({ searchParams }: { searchParams: SP }) {
+  const [{ type }, up, done] = await Promise.all([searchParams, upcoming(), past()]);
   return (
     <>
       <IconSprite />
@@ -85,20 +85,40 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <Topbar />
       <Nav />
       <main id="main" data-place="event">
-        <section aria-labelledby="events-title" className="pt-10 pb-8 md:pt-16">
+        <section aria-labelledby="events-title" className="pt-10 md:pt-16">
           <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
             <h1 id="events-title" className="split text-h2 text-balance text-ink md:col-span-6">Events at Militia</h1>
             <p className="reveal max-w-prose text-lead text-body md:col-span-6">Workshops, seminars and admission days at the institute in Mavelikara. Pick one and register on WhatsApp.</p>
           </Wrap>
+        </section>
+        <EventList type={type} up={up} done={done} />
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+      <RevealObserver />
+      <Magnetic />
+    </>
+  );
+}
+
+function EventList({ type, up, done: allDone }: { type?: string | string[]; up: Event[]; done: Event[] }) {
+  const active = eventTypes.find((t) => t.slug === type);
+  const match = (e: Event) => !active || typeSlug(e.type) === active.slug;
+  const [next, ...rest] = up.filter(match);
+  const done = allDone.filter(match);
+
+  return (
+    <>
+      <div className="pt-8 pb-8">
           {eventTypes.length > 1 && (
             <Wrap>
-              <nav aria-label="Filter by event type" className="mt-8 flex flex-wrap gap-2">
+              <nav aria-label="Filter by event type" className="flex flex-wrap gap-2">
                 <Chip href="/events" active={!active}>All</Chip>
                 {eventTypes.map((t) => <Chip key={t.slug} href={`/events?type=${t.slug}`} active={active?.slug === t.slug}>{t.label}</Chip>)}
               </nav>
             </Wrap>
           )}
-        </section>
+      </div>
 
         {next ? (
           <section aria-label="Upcoming events" className="pb-sec-bot">
@@ -151,11 +171,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             </Wrap>
           </section>
         )}
-      </main>
-      <Footer />
-      <FloatingWhatsApp />
-      <RevealObserver />
-      <Magnetic />
     </>
   );
 }

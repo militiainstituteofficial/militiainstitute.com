@@ -19,6 +19,11 @@
 @source "./about";
 @source "./admin";
 @source "./application";
+@source "./gallery";
+@source "./_status";
+@source "./not-found.tsx";
+@source "./error.tsx";
+@source "./global-error.tsx";
 @plugin "@tailwindcss/typography";
 
 /* One source of truth: colours, radii-free values and easing point at the custom properties in

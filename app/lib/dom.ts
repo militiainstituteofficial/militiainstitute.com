@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 
 // Small browser helpers shared by client components. Call only inside effects/handlers.
-export const EVT = { intro: 'militia:intro', toast: 'militia:toast' };
 
 /** Inline style that carries CSS custom properties, e.g. `{ '--i': 2 } as CSSVars`. */
 export type CSSVars = CSSProperties & Record<`--${string}`, string | number>;

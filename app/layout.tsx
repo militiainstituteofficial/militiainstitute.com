@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Outfit } from 'next/font/google';
 import '@/app/tailwind.css';
 import Analytics from '@/app/components/Analytics';
+import { OverlaysProvider } from '@/app/components/Overlays';
 
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-outfit' });
 
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body id="top">
         {process.env.ANALYTICS_ENABLED === 'true' && <Analytics />}
-        {children}
+        <OverlaysProvider>{children}</OverlaysProvider>
       </body>
     </html>
   );

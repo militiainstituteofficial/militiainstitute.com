@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { POSTS_TAG } from '@/app/lib/posts';
 import { adminClient } from '@/app/lib/supabase/admin';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
@@ -74,7 +74,7 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
 }
 
 function revalidate(...slugs: string[]) {
-  revalidateTag(POSTS_TAG, { expire: 0 });
+  updateTag(POSTS_TAG);
   revalidatePath('/blog');
   for (const s of new Set(slugs)) revalidatePath(`/blog/${s}`);
   revalidatePath('/sitemap.xml');

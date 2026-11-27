@@ -46,6 +46,8 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M21 16l-5-5-9 8" />
     </>
   ),
+  '/admin/site-banners': <path d="M2 10.5l13-4.5v12L2 13.5zM9.4 16.3a2.6 2.6 0 11-5-1.5M18 9.5a3.5 3.5 0 010 5M20.5 7a7 7 0 010 10" />,
+  '/admin/testimonials': <path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v9a2 2 0 01-2 2h-6l-4 4v-4H6a2 2 0 01-2-2zM9 9.5v2M15 9.5v2" />,
   '/admin/users': (
     <>
       <circle cx="9" cy="8" r="3.25" />

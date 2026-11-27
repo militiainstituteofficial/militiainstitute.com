@@ -1,7 +1,5 @@
 import { events, getEvent } from '@/app/events/data';
 
-export const dynamic = 'force-static';
-export const dynamicParams = false;
 export const generateStaticParams = () => events.map((e) => ({ slug: e.slug }));
 
 const utc = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '');

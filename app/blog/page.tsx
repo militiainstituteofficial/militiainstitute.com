@@ -26,7 +26,7 @@ export default async function BlogIndex() {
   const [latest, ...rest] = await getAllPosts();
   return (
     <Shell>
-      <Section aria-labelledby="blog-title">
+      <Section aria-labelledby="blog-title" className="pt-10 md:pt-12">
         <Wrap>
           <h1 id="blog-title" className="text-display text-balance text-ink">Learn mobile repair</h1>
           <p className="mt-5 max-w-prose text-lead text-body">Repair guides, technician careers and course advice from working technicians in Mavelikara.</p>

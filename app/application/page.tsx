@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Shell from '@/app/blog/Shell';
 import { Section, Wrap } from '@/app/events/ui';
 import Icon from '@/app/components/Icon';
@@ -18,15 +19,29 @@ const STEPS = [
   'You are welcome to visit the institute and see the lab.',
 ];
 
-export default async function ApplicationPage({ searchParams }: { searchParams: Promise<{ kind?: string | string[]; course?: string | string[] }> }) {
+type SP = Promise<{ kind?: string | string[]; course?: string | string[] }>;
+
+// The page shell is prerendered with the plain "Apply now" form; ?kind=enquiry and ?course= swap it in at request time.
+export default function ApplicationPage({ searchParams }: { searchParams: SP }) {
+  return (
+    <Shell>
+      <Suspense fallback={<Apply kind="application" />}>
+        <FromParams searchParams={searchParams} />
+      </Suspense>
+    </Shell>
+  );
+}
+
+async function FromParams({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const kind = sp.kind === 'enquiry' ? 'enquiry' : 'application';
   const q = typeof sp.course === 'string' ? sp.course : '';
-  const match = courses.find((c) => c.slug === q || c.name === q);
+  return <Apply kind={sp.kind === 'enquiry' ? 'enquiry' : 'application'} match={courses.find((c) => c.slug === q || c.name === q)} />;
+}
+
+function Apply({ kind, match }: { kind: 'application' | 'enquiry'; match?: (typeof courses)[number] }) {
   const course = match?.name ?? '';
   const phone = org.phones[0];
   return (
-    <Shell>
       <Section aria-labelledby="apply-title">
         <Wrap>
           <div className="max-w-2xl">
@@ -62,6 +77,5 @@ export default async function ApplicationPage({ searchParams }: { searchParams: 
           </div>
         </Wrap>
       </Section>
-    </Shell>
   );
 }

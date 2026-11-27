@@ -109,8 +109,8 @@ function CourseCard({ c }: { c: Course }) {
   );
 }
 
-export default function CoursesPage() {
-  const next = upcoming().slice(0, 2);
+export default async function CoursesPage() {
+  const next = (await upcoming()).slice(0, 2);
   const faq = courses[0].faq;
   const wa = enquiryHref();
   return (

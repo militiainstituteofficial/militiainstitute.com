@@ -1,15 +1,18 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import BannerImage from '@/app/components/BannerImage';
+import type { BannerPhoto } from '@/app/lib/banners';
 import Icon from '@/app/components/Icon';
 import { courses } from '@/app/data';
-import { cx, EVT, setInert, store, trapFocus } from '@/app/lib/dom';
+import { cx, setInert, store, trapFocus } from '@/app/lib/dom';
+import { useOverlays } from '@/app/components/Overlays';
 import useOverlay from '@/app/lib/useOverlay';
 import { track } from '@/app/lib/track/client';
 
 // Client: first-visit admissions popup (localStorage flag, focus trap, Esc, backdrop click, focus restored).
-// Boot waits for the intro event from RevealObserver; closing it asks Toast to show via EVT.toast.
-export default function Popup() {
+// Boot waits for the hero intro (RevealObserver sets it); closing it asks the corner toast to show.
+// When turned off in admin it renders nothing but still hands over to the corner toast.
+export default function Popup({ enabled, title, body, photo }: { enabled: boolean; title: string; body: string; photo: BannerPhoto | null }) {
   const modal = useOverlay(320);
   const { show, hide } = modal;
   const modalRef = useRef<HTMLDivElement>(null);
@@ -18,30 +21,26 @@ export default function Popup() {
   const opener = useRef<Element | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const showToast = () => window.dispatchEvent(new Event(EVT.toast));
+  const { intro, askToast } = useOverlays();
 
+  // Once the hero intro is under way: open after it settles, or hand over to the corner toast
+  // (popup off, already seen, or the mobile menu sheet is open).
   useEffect(() => {
+    if (intro === null) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const onIntro = (e: Event) => {
-      if (!(e instanceof CustomEvent)) return;
-      timers.push(setTimeout(() => {
-        if (store('local', 'militia-popup-seen') === '1' || !document.getElementById('sheet')?.hidden) {
-          timers.push(setTimeout(showToast, 1500));
-        } else {
-          opener.current = document.activeElement;
-          store('local', 'militia-popup-seen', '1');
-          show();
-          track('banner_view', { banner: 'welcome-popup' });
-        }
-      }, e.detail + 1200));
-    };
-    window.addEventListener(EVT.intro, onIntro);
-    return () => {
-      window.removeEventListener(EVT.intro, onIntro);
-      timers.forEach(clearTimeout);
-      clearTimeout(toastTimer.current);
-    };
-  }, [show]);
+    timers.push(setTimeout(() => {
+      if (!enabled || store('local', 'militia-popup-seen') === '1' || !document.getElementById('sheet')?.hidden) {
+        timers.push(setTimeout(askToast, 1500));
+      } else {
+        opener.current = document.activeElement;
+        store('local', 'militia-popup-seen', '1');
+        show();
+        track('banner_view', { banner: 'welcome-popup' });
+      }
+    }, intro + 1200));
+    return () => timers.forEach(clearTimeout);
+  }, [intro, show, enabled, askToast]);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   // Page locked + inert while the popup is wanted open.
   useEffect(() => {
@@ -61,8 +60,10 @@ export default function Popup() {
     track('banner_close', { banner: 'welcome-popup' });
     const o = opener.current;
     if (o instanceof HTMLElement && o !== document.body && document.contains(o)) o.focus();
-    toastTimer.current = setTimeout(showToast, 4000);
+    toastTimer.current = setTimeout(askToast, 4000);
   };
+
+  if (!enabled) return null;
 
   return (
     <div
@@ -77,15 +78,15 @@ export default function Popup() {
       <div className="modal__backdrop" onClick={close}></div>
       <div className="modal__card" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" ref={cardRef}>
         <div className="modal__photo">
-          <Image src="/assets/hero-institution.webp" alt="Militia institute reception" width={1600} height={900} sizes="(max-width: 700px) 100vw, 520px" />
+          <BannerImage src={photo?.src ?? '/assets/hero-institution.webp'} alt={photo ? photo.alt : 'Militia institute reception'} x={photo?.x} y={photo?.y} zoom={photo?.zoom} sizes="(max-width: 700px) 100vw, 360px" />
           <span className="tag tag--light modal__badge">New batch</span>
           <p className="modal__caption"><strong>Militia Smartphone Institute</strong>Mavelikara, Alappuzha</p>
         </div>
         <div className="modal__body">
           <button className="modal__close" type="button" aria-label="Close" ref={closeRef} onClick={close}><Icon name="x" /></button>
           <p className="chip chip--dot">Admissions open</p>
-          <h2 id="modal-title">Admissions are open for our new batch.</h2>
-          <p id="modal-desc">Join Kerala’s hands-on mobile technician course and start your career in smartphone repair.</p>
+          <h2 id="modal-title">{title}</h2>
+          <p id="modal-desc">{body}</p>
           <ul className="modal__list">
             {courses.map((c) => (
               <li key={c}><span className="ck"><Icon name="check" /></span>{c}</li>

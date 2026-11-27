@@ -20,7 +20,6 @@ import { getAllPosts, type Post } from '@/app/lib/posts';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
 export const generateStaticParams = () => courses.map((c) => ({ slug: c.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

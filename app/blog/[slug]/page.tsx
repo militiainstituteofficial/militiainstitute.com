@@ -7,6 +7,7 @@ import Shell, { JsonLd } from '@/app/blog/Shell';
 import PostCard from '@/app/blog/PostCard';
 import Prose from '@/app/blog/Prose';
 import TypeBadge from '@/app/events/TypeBadge';
+import Icon from '@/app/components/Icon';
 import { PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
 import { upcoming } from '@/app/events/data';
 import { SITE, org, tel } from '@/app/data';
@@ -60,7 +61,7 @@ export default async function PostPage({ params }: Props) {
   const modified = post.updated ?? post.date;
   const related = await getRelated(post.slug);
   const allSlugs = new Set((await getAllPosts()).map((p) => p.slug));
-  const hasEvents = upcoming().length > 0;
+  const hasEvents = (await upcoming()).length > 0;
   const waHref = `https://wa.me/919562660320?text=${encodeURIComponent(`Hi, I read "${post.title}" and want to know about the mobile technician course.`)}`;
 
   const blogPosting = {
@@ -92,7 +93,7 @@ export default async function PostPage({ params }: Props) {
       <JsonLd data={blogPosting} />
       <JsonLd data={breadcrumbs} />
       <article>
-        <Section className="pb-10 md:pb-12">
+        <Section className="pt-6 md:pt-8">
           <Wrap>
             <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
               {/* One line: the full title is the H1 just below, so the last crumb truncates instead of wrapping. */}
@@ -104,35 +105,42 @@ export default async function PostPage({ params }: Props) {
                 <li aria-current="page" title={post.title} className="min-w-0 truncate text-ink">{post.title}</li>
               </ol>
             </nav>
-            <div className="max-w-3xl">
-              <TypeBadge>{post.category}</TypeBadge>
-              <h1 className="mt-4 text-display text-balance text-ink">{post.title}</h1>
-              <p className="mt-5 text-sm leading-5 text-body">
-                By {org.name} · Published <time dateTime={post.date}>{formatDate(post.date)}</time>
-                {post.updated && <> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></>} · {post.readingMinutes} min read
-              </p>
-            </div>
-            <div className="relative mt-10 aspect-video overflow-hidden rounded-photo bg-navy md:max-w-4xl">
-              <Image src={post.coverImage} alt={post.coverAlt} fill priority unoptimized={isUnoptimized(post.coverImage)} sizes="(max-width: 896px) 100vw, 896px" className="object-cover" />
+            {/* Desktop: title, cover and text (~65ch) on the left; the side panel starts beside the title and stays in view. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(0,1fr)] lg:gap-x-16">
+              <div className="max-w-3xl lg:col-start-1">
+                <TypeBadge>{post.category}</TypeBadge>
+                <h1 className="mt-4 text-display text-balance text-ink">{post.title}</h1>
+                <p className="mt-5 text-sm leading-5 text-body">
+                  By {org.name} · Published <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  {post.updated && <> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></>} · {post.readingMinutes} min read
+                </p>
+              </div>
+              <div className="relative mt-10 aspect-video overflow-hidden rounded-photo bg-navy md:max-w-3xl lg:col-start-1">
+                <Image src={post.coverImage} alt={post.coverAlt} fill priority unoptimized={isUnoptimized(post.coverImage)} sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+              </div>
+              <aside className="contents lg:sticky lg:top-28 lg:mt-11 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:grid lg:gap-6 lg:self-start">
+                {toc.length > 0 && (
+                  <nav aria-labelledby="toc-title" className="mt-10 block lg:mt-0 rounded-card border border-line bg-lab p-6 lg:mb-0">
+                    <h2 id="toc-title" className="text-lg font-semibold text-ink">In this article</h2>
+                    <ol className="mt-3 grid gap-1">
+                      {toc.map((t) => (
+                        <li key={t.id}><a href={`#${t.id}`} className="inline-flex min-h-11 items-center text-body hover:text-blue-deep">{t.text}</a></li>
+                      ))}
+                    </ol>
+                  </nav>
+                )}
+                {/* Desktop only: the full enquiry panel sits below the article for everyone. */}
+                <div className="hidden rounded-card border border-line bg-white p-6 shadow-card lg:grid lg:gap-3">
+                  <span className="grid size-12 place-items-center rounded-btn bg-mist text-2xl text-blue"><Icon name="cap" /></span>
+                  <p className="text-lg leading-6 font-semibold text-ink">Learn this on real phones</p>
+                  <p className="text-body">Three diploma levels in Smart Phone Engg, taught in our lab in Mavelikara.</p>
+                  <div><TextLink icon="arrow" href="/courses">See the courses</TextLink></div>
+                </div>
+              </aside>
+              <div className="mt-10 md:mt-12 lg:col-start-1"><Prose content={post.content} minLevel={minLevel} slugs={allSlugs} /></div>
             </div>
           </Wrap>
         </Section>
-
-        <Wrap className="pb-sec-top">
-          <div className="max-w-3xl">
-            {toc.length > 0 && (
-              <nav aria-labelledby="toc-title" className="mb-10 rounded-card border border-line bg-lab p-6">
-                <h2 id="toc-title" className="text-lg font-semibold text-ink">In this article</h2>
-                <ol className="mt-3 grid gap-1">
-                  {toc.map((t) => (
-                    <li key={t.id}><a href={`#${t.id}`} className="inline-flex min-h-11 items-center text-body hover:text-blue-deep">{t.text}</a></li>
-                  ))}
-                </ol>
-              </nav>
-            )}
-            <Prose content={post.content} minLevel={minLevel} slugs={allSlugs} />
-          </div>
-        </Wrap>
       </article>
 
       <section aria-labelledby="post-cta-title" className="pb-sec-top">

@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { PrimaryButton } from '@/app/events/ui';
+import { useOverlays } from '@/app/components/Overlays';
 
 // Mobile register bar: shows once the hero CTA (#hero-cta) has scrolled out above, hides again while
-// the final panel (#final-cta) is in view. Lifts the floating WhatsApp button via --toast-h.
+// the final panel (#final-cta) is in view. Lifts the floating WhatsApp button clear of it (setLift).
 export default function StickyRegister({ href, date, label = 'Register' }: { href: string; date: string; label?: string }) {
   const [past, setPast] = useState(false);
   const [end, setEnd] = useState(false);
@@ -21,11 +22,12 @@ export default function StickyRegister({ href, date, label = 'Register' }: { hre
     return () => io.disconnect();
   }, []);
 
+  const { setLift } = useOverlays();
   useEffect(() => {
-    const root = document.documentElement.style;
-    if (show && matchMedia('(max-width: 767px)').matches) root.setProperty('--toast-h', '64px');
-    return () => { root.removeProperty('--toast-h'); };
-  }, [show]);
+    if (!show || !matchMedia('(max-width: 767px)').matches) return;
+    setLift('register', 64);
+    return () => setLift('register', 0);
+  }, [show, setLift]);
 
   return (
     <div data-place="event"

@@ -5,7 +5,7 @@ import { store } from '@/app/lib/dom';
 import { track } from '@/app/lib/track/client';
 
 // Client: session-scoped dismiss. RevealObserver adds `intro-done` straight to #announce after the intro.
-export default function AnnouncementBar() {
+export default function AnnouncementBar({ title, body, icon }: { title: string; body: string; icon: string }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -23,9 +23,9 @@ export default function AnnouncementBar() {
   return (
     <div className="announce" data-place="announce" data-banner="announcement-bar" id="announce" role="region" aria-label="Announcement" hidden={hidden}>
       <div className="announce__inner">
-        <Icon name="cap" />
-        <strong>Admissions open for the new batch</strong>
-        <span className="announce__more">· Diploma, Advanced &amp; Master Diploma in Smart Phone Engg</span>
+        <Icon name={icon} />
+        <strong>{title}</strong>
+        {body && <span className="announce__more">· {body}</span>}
         <a className="announce__btn hit" href="/application">Apply now <Icon name="arrow" /></a>
       </div>
       <button className="announce__close" type="button" aria-label="Dismiss announcement" onClick={dismiss}><Icon name="x" /></button>

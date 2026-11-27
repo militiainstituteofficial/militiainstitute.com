@@ -8,6 +8,9 @@ import AdminHeader from '@/app/admin/(panel)/_components/AdminHeader';
 import AdminMobileNav, { AdminNavProvider } from '@/app/admin/(panel)/_components/AdminMobileNav';
 import { PanelMain, PendingProvider } from '@/app/admin/(panel)/_components/PanelPending';
 
+// Every panel page is per-user and checks the session first, so a static shell has nothing to show: let it block.
+export const instant = false;
+
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   const admin = await getPanelUser();
   if (!admin) {
@@ -24,7 +27,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         >
           Skip to content
         </a>
-        <Toaster position="bottom-right" />
+        {/* sileo names themes by page colour: "light" = a dark (#1a1a1a) toast for light pages. The default white toast vanished on the light panel. */}
+        <Toaster position="bottom-center" theme="light" />
         <AdminSidebar email={admin.email} role={admin.role} />
         <div className="flex-1 flex flex-col min-w-0">
           <PendingProvider>

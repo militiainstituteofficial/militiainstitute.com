@@ -18,7 +18,6 @@ const SITE = 'https://www.militiainstitute.com';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
 export const generateStaticParams = () => events.map((e) => ({ slug: e.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -71,7 +70,7 @@ function AgendaRow({ time, title, text }: AgendaItem) {
 export default async function EventPage({ params }: Props) {
   const event = getEvent((await params).slug);
   if (!event) notFound();
-  const more = upcoming().filter((e) => e.slug !== event.slug).slice(0, 3);
+  const more = (await upcoming()).filter((e) => e.slug !== event.slug).slice(0, 3);
   const ld = eventJsonLd(event, `${SITE}/events/${event.slug}`, `${SITE}${event.image.src}`);
   return (
     <>

@@ -52,6 +52,16 @@ function sentence(e: Entry): string {
       const name = t.charAt(0).toUpperCase() + t.slice(1);
       return `Exported ${name} CSV (${fmtDay(String(d.from))} – ${fmtDay(String(d.to))})`;
     }
+    case 'banner.edit':
+      return d.enabled === false ? `Turned off ${t}` : d.enabled === true ? `Turned on ${t}` : `Edited ${t}`;
+    case 'testimonial.create':
+      return `Added testimonial from ${t}`;
+    case 'testimonial.edit':
+      return `Edited testimonial from ${t}`;
+    case 'testimonial.delete':
+      return `Deleted testimonial from ${t}`;
+    case 'testimonial.reorder':
+      return `Moved testimonial from ${t} to position ${d.to}`;
     default:
       return e.action;
   }

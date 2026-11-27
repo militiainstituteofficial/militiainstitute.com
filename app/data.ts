@@ -23,7 +23,7 @@ export type Feature = { icon: string; title: string; text: string };
 export type FactItem = { icon: string; text: string };
 export type Brand = { name: string; src: string };
 export type Service = { icon: string; title: string; text: string; sr: string };
-export type Testimonial = { featured?: boolean; name: string; role: string; rating?: number; text: string };
+export type Testimonial = { featured?: boolean; name: string; role: string; rating?: number; text: string; photo?: string };
 
 // Name, address, phone, hours and socials: one source for the Footer and the home JSON-LD.
 // TODO PIN code unknown: add to `org.postalCode` when confirmed.
@@ -72,6 +72,7 @@ export const navLinks: NavItem[] = [
   { label: 'Courses', href: '/courses' },
   { label: 'Events', href: '/events' },
   { label: 'About us', href: '/about' },
+  { label: 'Gallery', href: '/gallery' },
   { label: 'Repairs', href: '/#services' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/#contact' },
@@ -112,10 +113,8 @@ export const courses: string[] = [
   'Master Diploma in Smart Phone Engg',
 ];
 
-// Testimonials: one object per entry. To add one, append an object.
-// The first entry with `featured: true` renders as the navy card; the rest form the scroll rail
-// (its controls hide themselves while the rail fits without scrolling).
-// The avatar letter is the first letter of `name`.
+// Testimonials are managed in admin (Supabase `testimonials` table). This list is only the fallback
+// shown if that read fails. The featured entry renders as the navy card; the rest form the scroll rail.
 export const testimonials: Testimonial[] = [
   {
     featured: true,
@@ -149,7 +148,7 @@ export const footerQuick: NavItem[] = [
 export const footerExplore: NavItem[] = [
   { label: 'Courses', href: '/courses' },
   { label: 'Events', href: '/events' },
-  { label: 'Gallery', href: '/#students' },
+  { label: 'Gallery', href: '/gallery' },
   { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Blog', href: '/blog' },
   { label: 'Apply now', href: '/application' },

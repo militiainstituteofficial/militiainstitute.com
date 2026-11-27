@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import LoginForm from '@/app/admin/(auth)/login/_components/LoginForm';
@@ -7,12 +8,19 @@ export const metadata: Metadata = {
   title: 'Sign in',
 };
 
-export default async function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ denied?: string }>;
-}) {
-  const { denied } = await searchParams;
+type SP = Promise<{ denied?: string }>;
+
+// The sign-in card is prerendered; only the "no access" notice depends on the URL.
+async function Denied({ searchParams }: { searchParams: SP }) {
+  if ((await searchParams).denied !== '1') return null;
+  return (
+    <p role="alert" className="mb-4 text-sm font-medium text-red-700">
+      This account has no admin access
+    </p>
+  );
+}
+
+export default function AdminLoginPage({ searchParams }: { searchParams: SP }) {
   return (
     <main className="min-h-[100dvh] bg-lab text-ink flex flex-col items-center justify-center gap-5 p-4 sm:p-6">
       <section
@@ -27,11 +35,9 @@ export default async function AdminLoginPage({
           <p className="mt-1 text-sm text-body">Sign in to continue</p>
         </header>
 
-        {denied === '1' && (
-          <p role="alert" className="mb-4 text-sm font-medium text-red-700">
-            This account has no admin access
-          </p>
-        )}
+        <Suspense fallback={null}>
+          <Denied searchParams={searchParams} />
+        </Suspense>
         <LoginForm />
       </section>
 

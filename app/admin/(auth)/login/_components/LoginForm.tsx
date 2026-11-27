@@ -64,7 +64,7 @@ export default function LoginForm() {
             if (error) setError('');
             setFieldError((prev) => ({ ...prev, email: false }));
           }}
-          placeholder="admin@militia.in"
+          placeholder="admin@militia.com"
           className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-btn bg-lab border text-base text-ink placeholder:text-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 ${
             shake.email ? 'motion-safe:animate-shake ' : ''
           }${fieldError.email ? 'border-red-600 ring-2 ring-red-600/20' : 'border-line'}`}

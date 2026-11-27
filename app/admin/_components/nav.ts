@@ -35,6 +35,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/admin/blog', name: 'Blog', title: 'Blog manager', description: 'Write and publish posts.' },
       { href: '/admin/events', name: 'Events', title: 'Events manager', description: 'Schedule orientations and lab demos.' },
+      { href: '/admin/site-banners', name: 'Site banners', title: 'Site banners', description: 'Turn the announcement bar and popups on or off, and change their text.' },
+      { href: '/admin/testimonials', name: 'Testimonials', title: 'Testimonials', description: 'Student quotes shown on the home page.' },
       { href: '/admin/gallery', name: 'Gallery', title: 'Gallery manager', description: 'Photos of the lab, batches and placements.' },
       { href: '/admin/users', name: 'Users', title: 'Users', description: 'Who can sign in to this admin and what they can change.' },
       { href: '/admin/audit', name: 'Audit log', title: 'Audit log', description: 'Who changed what in this admin, and when.' },

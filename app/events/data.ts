@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache';
 // Event data. Unknown facts stay in [brackets] until the client confirms them.
 // To add an event: append an object to `events` (copy one, spread `defaults`, change slug/title/type/image).
 // startDate / endDate: ISO with +05:30 (e.g. '2026-12-05T10:00:00+05:30'). While null the event is treated as
@@ -254,7 +255,10 @@ export const getEvent = (slug: string) => events.find((e) => e.slug === slug);
 const ts = (e: Event) => new Date(e.startDate ?? 0).getTime();
 
 // Not yet started (or date unknown), soonest first, undated last.
-export function upcoming() {
+// Cached for an hour: "now" is read once per hour rather than per request, so pages can still be prerendered.
+export async function upcoming() {
+  'use cache';
+  cacheLife('hours');
   const now = Date.now();
   return events
     .filter((e) => !e.startDate || ts(e) >= now)
@@ -262,7 +266,9 @@ export function upcoming() {
 }
 
 // Already started, most recent first.
-export function past() {
+export async function past() {
+  'use cache';
+  cacheLife('hours');
   const now = Date.now();
   return events.filter((e) => e.startDate && ts(e) < now).sort((a, b) => ts(b) - ts(a));
 }
