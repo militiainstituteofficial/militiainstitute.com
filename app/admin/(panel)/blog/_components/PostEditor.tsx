@@ -312,17 +312,17 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 flex flex-col-reverse gap-2 border-t border-line bg-white/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:flex-row sm:items-center sm:justify-end sm:px-6 lg:-mx-8 lg:px-8">
-        <span className="text-sm text-body sm:mr-auto" aria-live="polite">
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur-sm sm:-mx-6 sm:justify-end sm:py-3 sm:px-6 lg:-mx-8 lg:px-8">
+        <span className="basis-full text-xs text-body sm:mr-auto sm:basis-auto sm:text-sm" aria-live="polite">
           <span className="tabular-nums">
             {words} {words === 1 ? 'word' : 'words'} · {readMin} min read
           </span>
           {dirty ? <span> · Unsaved changes</span> : null}
         </span>
-        <Link href="/admin/blog" className={BTN_SECONDARY}>
+        <Link href="/admin/blog" className={`${BTN_SECONDARY} flex-1 sm:flex-none`}>
           Cancel
         </Link>
-        <button type="submit" disabled={busy} className={`${BTN_PRIMARY} disabled:opacity-70`}>
+        <button type="submit" disabled={busy} className={`${BTN_PRIMARY} flex-1 disabled:opacity-70 sm:flex-none`}>
           {busy ? 'Saving…' : post ? 'Save changes' : 'Create post'}
         </button>
       </div>
