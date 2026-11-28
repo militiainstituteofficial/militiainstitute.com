@@ -105,3 +105,16 @@ export async function saveBanner(id: string, form: FormData): Promise<BannerResu
   revalidatePath('/admin/site-banners');
   return { ok: true };
 }
+
+/** Quick on/off from the banner card, without opening the edit form. */
+export async function setBannerEnabled(id: string, enabled: boolean): Promise<BannerResult> {
+  const me = await requireAdmin();
+  if (!me) return { error: "You don't have permission." };
+  if (!BANNER_IDS.includes(id as BannerId) || typeof enabled !== 'boolean') return { error: 'Could not update this banner.' };
+  const { data, error } = await adminClient().from('banners').update({ enabled }).eq('id', id).select('id');
+  if (error || !data?.length) return { error: 'Could not update this banner.' };
+  await logAudit(me, { action: 'banner.edit', targetType: 'banner', targetId: id, targetLabel: BANNER_DEFAULTS[id as BannerId].name, details: { enabled, fields: ['enabled'] } });
+  updateTag(BANNERS_TAG);
+  revalidatePath('/admin/site-banners');
+  return { ok: true };
+}

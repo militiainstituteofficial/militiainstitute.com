@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition, type FormEvent } from 'react';
+import { useId, useOptimistic, useState, useTransition, type FormEvent } from 'react';
 import { sileo } from 'sileo';
 import { BANNER_DEFAULTS, BANNER_ICONS, HAS_ICON, HAS_PHOTO, PHOTO_DEFAULTS, bannerBadge, isLive, todayIST, type BannerIcon, type BannerId, type BannerPhoto } from '@/app/lib/banners';
 import BannerImage from '@/app/components/BannerImage';
@@ -10,7 +10,7 @@ import IconSprite from '@/app/components/IconSprite';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
-import { saveBanner } from '@/app/admin/(panel)/site-banners/actions';
+import { saveBanner, setBannerEnabled } from '@/app/admin/(panel)/site-banners/actions';
 
 export type BannerRow = { id: BannerId; enabled: boolean; title: string; body: string; icon: BannerIcon; startsOn: string; endsOn: string | null; photo: BannerPhoto | null };
 type Errors = { title?: string; body?: string; icon?: string; startsOn?: string; endsOn?: string; photo?: string; alt?: string };
@@ -61,7 +61,10 @@ function BannerCard({ row, canEdit }: { row: BannerRow; canEdit: boolean }) {
           <p className="mt-1 text-sm text-body">{d.where}</p>
         </div>
         {canEdit && !editing && (
-          <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${d.name}`} className={BTN_SECONDARY}>Edit</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <QuickToggle row={row} />
+            <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${d.name}`} className={BTN_SECONDARY}>Edit</button>
+          </div>
         )}
       </div>
 
@@ -136,11 +139,7 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
 
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
-      <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-        <input type="checkbox" role="switch" checked={enabled} disabled={pending} onChange={(e) => setEnabled(e.target.checked)} className="peer sr-only" />
-        <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-blue peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
-        Show on site
-      </label>
+      <Switch checked={enabled} disabled={pending} onChange={setEnabled} label="Show on site" />
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label htmlFor={`${id}-t`} className={LABEL}>Headline</label>
@@ -190,4 +189,28 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
       </div>
     </form>
   );
+}
+
+function Switch({ checked, disabled, onChange, label }: { checked: boolean; disabled?: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm font-medium text-ink has-disabled:cursor-not-allowed has-disabled:opacity-60">
+      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+      <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-blue peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
+      {label}
+    </label>
+  );
+}
+
+/** On/off straight from the card; flips at once and rolls back if the save fails. */
+function QuickToggle({ row }: { row: BannerRow }) {
+  const name = BANNER_DEFAULTS[row.id].name;
+  const [on, setOn] = useOptimistic(row.enabled);
+  const [pending, start] = useTransition();
+  const toggle = (v: boolean) => start(async () => {
+    setOn(v);
+    const res = await setBannerEnabled(row.id, v);
+    if ('error' in res) sileo.error({ title: res.error });
+    else sileo.success({ title: `${name} turned ${v ? 'on' : 'off'}` });
+  });
+  return <Switch checked={on} disabled={pending} onChange={toggle} label="Show on site" />;
 }
