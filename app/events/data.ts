@@ -1,6 +1,7 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
+import { anon } from '@/app/lib/supabase/anon';
 // Event data. Unknown facts stay in [brackets] until the client confirms them.
-// To add an event: append an object to `events` (copy one, spread `defaults`, change slug/title/type/image).
+// Events come from the admin (Supabase `event_listings` table). Code events can still be added with ev({...}) in `events` below.
 // startDate / endDate: ISO with +05:30 (e.g. '2026-12-05T10:00:00+05:30'). While null the event is treated as
 // upcoming, sorts last, and renders no JSON-LD, no "Add to calendar" link and no .ics file.
 // price: number in INR once confirmed (0 for free), else null.
@@ -38,6 +39,9 @@ export type Event = {
   about: string[];
   institutePhoto: EventImage;
   faq: Faq[];
+  /** Photo URLs (up to 4) and YouTube links (up to 4), shown in the past events list. */
+  photos: string[];
+  videos: string[];
 };
 
 type Required_ = 'slug' | 'title' | 'type' | 'summary' | 'image' | 'dateLabel';
@@ -81,6 +85,8 @@ const defaults: Omit<Event, 'slug' | 'title' | 'type' | 'summary' | 'image'> = {
     'Trainers bring experience from smartphone companies, and classes run in a lab with modern equipment for hardware and software.',
   ],
   institutePhoto: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
+  photos: [],
+  videos: [],
   faq: [
     { q: 'What is the fee?', a: '[Fee details]' },
     { q: 'Who can attend, and is a qualification needed?', a: '[Qualification details]' },
@@ -91,186 +97,103 @@ const defaults: Omit<Event, 'slug' | 'title' | 'type' | 'summary' | 'image'> = {
   ],
 };
 
-// DUMMY DATA for layout and QA. Titles, dates, fees, trainers and agendas below are invented sample values.
-// Replace every event with client-confirmed details before launch: JSON-LD, sitemap and .ics files render from these.
-const img = {
-  lab: { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' },
-  board: { src: '/assets/hero-main.webp', width: 768, height: 512, alt: "Technician's gloved hand working a screwdriver on a phone's logic board" },
-  reception: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
-} satisfies Record<string, EventImage>;
-
-const free = { price: 0, feeLabel: 'Free' };
 // dateShort ("12 December 2026") is derived from dateLabel ("Saturday, 12 December 2026").
 const ev = (o: EventInput): Event => ({ ...defaults, seatsLabel: 'Limited seats', dateShort: o.dateLabel.split(', ')[1], ...o });
 
-export const events: Event[] = [
-  ev({
-    slug: 'chip-level-repair-workshop-dec-2026',
-    title: 'Chip-level repair hands-on workshop',
-    type: 'Workshop',
-    summary: 'A half-day bench session on diagnosing and fixing common logic board faults with a microscope and hot-air station.',
-    startDate: '2026-12-12T10:00:00+05:30',
-    endDate: '2026-12-12T13:30:00+05:30',
-    dateLabel: 'Saturday, 12 December 2026',
-    timeLabel: '10:00 am – 1:30 pm IST',
-    duration: '3.5 hours',
-    price: 499,
-    feeLabel: '₹499',
-    seatsLabel: '12 seats per batch',
-    trainer: 'Arun Mohan',
-    image: img.board,
-    outcomes: ['Read a basic phone schematic', 'Use a multimeter to trace a short', 'Reflow a charging IC safely', 'Know which tools to buy first'],
-    agenda: [
-      { time: '10:00', title: 'Welcome and safety', text: 'Bench setup, ESD safety and a tool tour.' },
-      { time: '10:30', title: 'Reading the board', text: 'Finding power lines and test points on a real board.' },
-      { time: '11:30', title: 'Hands-on fault finding', text: 'Trace and fix a charging fault in pairs.' },
-      { time: '13:00', title: 'Questions and course guidance', text: 'Which course fits you, and what comes next.' },
-    ],
-    faq: [
-      { q: 'What is the fee?', a: '₹499, paid at the institute on the day.' },
-      { q: 'Who can attend, and is a qualification needed?', a: 'Anyone aged 16 or above. No prior repair experience is needed.' },
-      { q: 'What should I bring?', a: 'Just yourself. All tools and practice boards are provided.' },
-      { q: 'Can parents attend?', a: 'Yes, parents are welcome.' },
-      { q: 'Is it free to attend?', a: 'No. The ₹499 fee covers practice boards and materials.' },
-      { q: 'How do I register?', a: 'Use the Register on WhatsApp button on this page. You can also call +91 95626 60320.' },
-    ],
-  }),
-  ev({
-    slug: 'career-seminar-mobile-technician-dec-2026',
-    title: 'Careers in smartphone repair: free seminar',
-    type: 'Seminar',
-    summary: 'An hour on how a career as a mobile technician works, what each diploma covers and how students start their own shops.',
-    startDate: '2026-12-19T11:00:00+05:30',
-    endDate: '2026-12-19T12:30:00+05:30',
-    dateLabel: 'Saturday, 19 December 2026',
-    timeLabel: '11:00 am – 12:30 pm IST',
-    duration: '1.5 hours',
-    ...free,
-    trainer: 'Sreejith Kumar',
-    image: img.reception,
-    outcomes: ['How the three diploma levels differ', 'Typical first jobs after the course', 'What it takes to open a repair shop', 'How placement assistance works'],
-    agenda: [
-      { time: '11:00', title: 'Welcome', text: 'About Militia and its service centre.' },
-      { time: '11:15', title: 'Career paths', text: 'Service centre, your own shop or brand technician.' },
-      { time: '11:45', title: 'Course walkthrough', text: 'Diploma, Advanced Diploma and Master Diploma.' },
-      { time: '12:10', title: 'Open questions', text: 'Ask the trainers anything.' },
-    ],
-  }),
-  ev({
-    slug: 'admission-day-jan-2027',
-    title: 'January batch admission day',
-    type: 'Admission day',
-    summary: 'Visit the lab, meet the trainers, watch a live repair and complete your admission for the January batch on the spot.',
-    startDate: '2027-01-09T09:30:00+05:30',
-    endDate: '2027-01-09T16:00:00+05:30',
-    dateLabel: 'Saturday, 9 January 2027',
-    timeLabel: '9:30 am – 4:00 pm IST',
-    duration: 'Drop in any time',
-    ...free,
-    seatsLabel: 'Open to all',
-    trainer: 'Militia trainers',
-    image: img.lab,
-    outcomes: ['Tour the lab and service centre', 'Watch a live chip-level repair', 'Get course and batch details', 'Complete admission on the day'],
-    agenda: [
-      { time: '9:30', title: 'Doors open', text: 'Walk in with a parent or friend.' },
-      { time: '10:30', title: 'Live repair demo', text: 'Repeats every two hours.' },
-      { time: '12:00', title: 'Course counselling', text: 'One-to-one with a trainer.' },
-      { time: '14:00', title: 'Admissions desk', text: 'Forms and documents checked on the spot.' },
-    ],
-  }),
-  ev({
-    slug: 'iphone-repair-masterclass-jan-2027',
-    title: 'iPhone board repair masterclass',
-    type: 'Workshop',
-    summary: 'An advanced full-day session for working technicians on iPhone no-power, charging and Face ID faults.',
-    startDate: '2027-01-23T10:00:00+05:30',
-    endDate: '2027-01-23T17:00:00+05:30',
-    dateLabel: 'Saturday, 23 January 2027',
-    timeLabel: '10:00 am – 5:00 pm IST',
-    duration: 'Full day',
-    price: 1499,
-    feeLabel: '₹1,499',
-    seatsLabel: '10 seats',
-    trainer: 'Arun Mohan',
-    image: img.board,
-    outcomes: ['Diagnose no-power iPhones', 'Work on layered boards safely', 'Handle charging and Face ID faults', 'Quote repairs with confidence'],
-    agenda: [
-      { time: '10:00', title: 'iPhone board layout', text: 'Layered boards and common failure points.' },
-      { time: '11:30', title: 'No-power diagnosis', text: 'Current readings and fault isolation.' },
-      { time: '14:00', title: 'Charging and Face ID', text: 'Hands-on practice boards.' },
-      { time: '16:30', title: 'Pricing and customer care', text: 'Quoting and warranty basics.' },
-    ],
-  }),
-  ev({
-    slug: 'parents-info-session-feb-2027',
-    title: 'Information session for parents',
-    type: 'Seminar',
-    summary: 'A relaxed hour for parents on course structure, class timings, certification and what students do after the course.',
-    startDate: '2027-02-06T16:00:00+05:30',
-    endDate: '2027-02-06T17:00:00+05:30',
-    dateLabel: 'Saturday, 6 February 2027',
-    timeLabel: '4:00 pm – 5:00 pm IST',
-    duration: '1 hour',
-    ...free,
-    trainer: 'Sreejith Kumar',
-    image: img.reception,
-  }),
-  // Past events: these fill the "Past events" section.
-  ev({
-    slug: 'software-troubleshooting-workshop-oct-2026',
-    title: 'Software troubleshooting workshop',
-    type: 'Workshop',
-    summary: 'Flashing, resets, malware removal and failed updates on Android phones.',
-    startDate: '2026-10-17T10:00:00+05:30',
-    endDate: '2026-10-17T13:00:00+05:30',
-    dateLabel: 'Saturday, 17 October 2026',
-    timeLabel: '10:00 am – 1:00 pm IST',
-    duration: '3 hours',
-    price: 299,
-    feeLabel: '₹299',
-    trainer: 'Arun Mohan',
-    image: img.lab,
-  }),
-  ev({
-    slug: 'admission-day-aug-2026',
-    title: 'August batch admission day',
-    type: 'Admission day',
-    summary: 'Open day and admissions for the August batch.',
-    startDate: '2026-08-08T09:30:00+05:30',
-    endDate: '2026-08-08T16:00:00+05:30',
-    dateLabel: 'Saturday, 8 August 2026',
-    timeLabel: '9:30 am – 4:00 pm IST',
-    duration: 'Drop in any time',
-    ...free,
-    trainer: 'Militia trainers',
-    image: img.reception,
-  }),
-];
+// Add events here as ev({ slug, title, type, summary, image, dateLabel, startDate, endDate, ... }).
+// JSON-LD, the sitemap and .ics files render from these.
+export const events: Event[] = [];
 
 export const typeSlug = (type: string) => type.toLowerCase().replace(/\s+/g, '-');
-export const eventTypes = [...new Set(events.map((e) => e.type))].map((label) => ({ label, slug: typeSlug(label) }));
+export const EVENT_TYPES: EventType[] = ['Workshop', 'Seminar', 'Admission day'];
+export const eventTypes = EVENT_TYPES.map((label) => ({ label, slug: typeSlug(label) }));
 
-export const getEvent = (slug: string) => events.find((e) => e.slug === slug);
+/** Cache tag for event reads; the admin actions call updateTag(EVENTS_TAG). */
+export const EVENTS_TAG = 'events';
+export const EVENT_PHOTO_BUCKET = 'event-photos';
+export const eventPhotoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${EVENT_PHOTO_BUCKET}/${path}`;
+
+export type EventRow = {
+  id: string; slug: string; title: string; type: EventType; event_date: string; start_time: string | null; end_time: string | null;
+  fee_label: string; summary: string; photos: string[]; videos: string[];
+};
+export const EVENT_COLUMNS = 'id, slug, title, type, event_date, start_time, end_time, fee_label, summary, photos, videos';
+
+const fallbackImage: EventImage = { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "14:30:00" → "2:30 pm" */
+const clock = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+// Generic FAQ answers only: the bracketed placeholders in `defaults` must not reach admin-made events.
+const realFaq = defaults.faq.filter((f) => !f.a.startsWith('['));
+
+/** An admin-made row as an Event. Without a start time the event starts at midnight IST and shows "Time to be announced". */
+export function fromRow(r: EventRow): Event {
+  const [y, m, d] = r.event_date.split('-').map(Number);
+  const at = (t: string) => `${r.event_date}T${t.slice(0, 5)}:00+05:30`;
+  const startDate = at(r.start_time ?? '00:00');
+  const endDate = r.start_time && r.end_time ? at(r.end_time) : null;
+  const weekday = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+  const dateShort = `${d} ${MONTHS[m - 1]} ${y}`;
+  const hours = endDate ? (Date.parse(endDate) - Date.parse(startDate)) / 3600e3 : 0;
+  const photos = r.photos.map(eventPhotoUrl);
+  return {
+    ...defaults,
+    slug: r.slug, title: r.title, type: r.type, summary: r.summary,
+    startDate, endDate, dateShort, dateLabel: `${weekday}, ${dateShort}`,
+    timeLabel: r.start_time ? `${clock(r.start_time)}${endDate ? ` – ${clock(r.end_time!)}` : ''} IST` : 'Time to be announced',
+    duration: hours > 0 ? `${Math.round(hours * 2) / 2} ${hours === 1 ? 'hour' : 'hours'}` : 'To be announced',
+    feeLabel: r.fee_label || 'Free', price: /^free$/i.test(r.fee_label || 'Free') ? 0 : null,
+    seatsLabel: 'Limited seats', trainer: '', outcomes: [], agenda: [], faq: realFaq,
+    image: photos[0] ? { src: photos[0], width: 1600, height: 900, alt: r.title } : fallbackImage,
+    photos, videos: r.videos,
+  };
+}
 
 const ts = (e: Event) => new Date(e.startDate ?? 0).getTime();
 
-// Not yet started (or date unknown), soonest first, undated last.
-// Cached for an hour: "now" is read once per hour rather than per request, so pages can still be prerendered.
-export async function upcoming() {
+// Code events plus admin events, split into upcoming (not yet started or undated: soonest first, undated last)
+// and past (most recent first). Cached for an hour: "now" is read once per hour rather than per request,
+// so pages can still be prerendered. Throws on a failed read so the failure is not cached.
+async function split(withDb: boolean) {
   'use cache';
+  cacheTag(EVENTS_TAG);
   cacheLife('hours');
+  let all = events;
+  if (withDb) {
+    const { data, error } = await anon.from('event_listings').select(EVENT_COLUMNS);
+    // PGRST205: table not created yet (supabase/events.sql not run). That means "none", not a failure.
+    if (error && error.code !== 'PGRST205') throw new Error(error.message);
+    all = [...events, ...((data ?? []) as EventRow[]).map(fromRow)];
+  }
   const now = Date.now();
-  return events
-    .filter((e) => !e.startDate || ts(e) >= now)
-    .sort((a, b) => (a.startDate ? (b.startDate ? ts(a) - ts(b) : -1) : b.startDate ? 1 : 0));
+  return {
+    up: all.filter((e) => !e.startDate || ts(e) >= now).sort((a, b) => (a.startDate ? (b.startDate ? ts(a) - ts(b) : -1) : b.startDate ? 1 : 0)),
+    done: all.filter((e) => e.startDate && ts(e) < now).sort((a, b) => ts(b) - ts(a)),
+  };
+}
+/** A failed read keeps the code events rather than breaking the events pages. */
+async function lists() {
+  try { return await split(true); } catch (e) { console.error('events read failed', e); return split(false); }
 }
 
-// Already started, most recent first.
-export async function past() {
-  'use cache';
-  cacheLife('hours');
-  const now = Date.now();
-  return events.filter((e) => e.startDate && ts(e) < now).sort((a, b) => ts(b) - ts(a));
+export const upcoming = async () => (await lists()).up;
+export const past = async () => (await lists()).done;
+export const allEvents = async () => { const { up, done } = await lists(); return [...up, ...done]; };
+export const getEvent = async (slug: string) => (await allEvents()).find((e) => e.slug === slug);
+
+// Embed URL for a YouTube link, or null if it isn't one (bad links render nothing rather than a broken frame).
+export function youtubeEmbed(link?: string) {
+  if (!link) return null;
+  try {
+    const u = new URL(link);
+    const host = u.hostname.replace(/^(www\.|m\.)/, '');
+    const id = host === 'youtu.be' ? u.pathname.slice(1)
+      : host === 'youtube.com' ? (u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1])
+      : null;
+    return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch {
+    return null;
+  }
 }
 
 const tz = 'Asia/Kolkata';

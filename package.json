@@ -20,6 +20,7 @@
     "@tiptap/starter-kit": "^3.35.0",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
+    "gsap": "^3.15.1",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",

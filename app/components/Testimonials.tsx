@@ -1,28 +1,35 @@
 import Image from 'next/image';
 import Icon from '@/app/components/Icon';
-import TestimonialRail from '@/app/components/TestimonialRail';
-import type { Testimonial } from '@/app/data';
+import TestimonialCarousel from '@/app/components/TestimonialCarousel';
 import { getTestimonials } from '@/app/lib/testimonials';
-import type { CSSVars } from '@/app/lib/dom';
-
-function Quote({ t, index }: { t: Testimonial; index?: number }) {
-  const stars = Array.from({ length: t.rating ?? 5 });
-  return (
-    <figure className="card quote reveal" style={index === undefined ? undefined : ({ '--i': Math.min(index, 3) } as CSSVars)}>
-      <div className="stars" role="img" aria-label={`${stars.length} out of 5 stars`}>
-        {stars.map((_, i) => <Icon key={i} name="star" className="i-fill" />)}
-      </div>
-      <blockquote className="quote__text">{`“${t.text}”`}</blockquote>
-      <figcaption><span className="avatar" aria-hidden="true">{t.photo ? <Image src={t.photo} alt="" width={44} height={44} sizes="44px" /> : t.name[0]}</span><span><strong>{t.name}</strong><small>{t.role}</small></span></figcaption>
-    </figure>
-  );
-}
 
 export default async function Testimonials() {
-  const testimonials = await getTestimonials();
-  if (!testimonials.length) return null;
-  const featured = testimonials.find((t) => t.featured) ?? testimonials[0];
-  const rest = testimonials.filter((t) => t !== featured);
+  const all = await getTestimonials();
+  if (!all.length) return null;
+  // Featured first, then the rest in admin order
+  const first = all.find((t) => t.featured) ?? all[0];
+  const testimonials = [first, ...all.filter((t) => t !== first)];
+  const slides = testimonials.map((t) => {
+    const stars = Array.from({ length: t.rating ?? 5 });
+    return {
+      name: t.name,
+      thumb: t.photo ? <Image src={t.photo} alt="" width={52} height={52} sizes="52px" /> : t.name[0],
+      body: (
+        <>
+          <div className="spot__photo" aria-hidden="true">
+            {t.photo ? <Image src={t.photo} alt="" fill sizes="(max-width: 900px) 360px, 420px" /> : <span>{t.name[0]}</span>}
+          </div>
+          <figure className="spot__quote">
+            <div className="stars" role="img" aria-label={`${stars.length} out of 5 stars`}>
+              {stars.map((_, i) => <Icon key={i} name="star" className="i-fill" />)}
+            </div>
+            <blockquote className="spot__text">{`“${t.text}”`}</blockquote>
+            <figcaption><strong>{t.name}</strong><small>{t.role}</small></figcaption>
+          </figure>
+        </>
+      ),
+    };
+  });
 
   return (
     <section className="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
@@ -31,15 +38,8 @@ export default async function Testimonials() {
           <h2 className="h2 split" id="testimonials-title">Trained here. Working now.</h2>
           <p className="lead reveal">Hear from students who learned mobile repair at Militia.</p>
         </div>
-        {/* Testimonials are managed in admin (Manage site > Testimonials). The featured one becomes the navy card; the rest form the rail. */}
-        <div className="tgrid">
-          <ul className="tfeat" role="list">
-            {featured && <li data-featured><Quote t={featured} /></li>}
-          </ul>
-          <TestimonialRail>
-            {rest.map((t, i) => <li key={i}><Quote t={t} index={i} /></li>)}
-          </TestimonialRail>
-        </div>
+        {/* Managed in admin (Manage site > Testimonials). The featured one is shown first. */}
+        <TestimonialCarousel slides={slides} />
       </div>
     </section>
   );

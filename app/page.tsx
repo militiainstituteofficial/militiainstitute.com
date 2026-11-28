@@ -27,7 +27,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const orgLd = { '@context': 'https://schema.org', ...orgNode };
 
-// Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialRail
+// Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialCarousel
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.
 export default async function Page() {
   // Cached and re-rendered hourly so a banner's start/end date (checked against today) takes effect without a save.

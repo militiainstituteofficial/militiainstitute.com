@@ -13,7 +13,7 @@ import Icon from '@/app/components/Icon';
 import DateBlock from '@/app/events/DateBlock';
 import EventCard from '@/app/events/EventCard';
 import TypeBadge from '@/app/events/TypeBadge';
-import { askHref, eventTypes, type Event, past, registerHref, typeSlug, upcoming } from '@/app/events/data';
+import { askHref, eventTypes, type Event, past, registerHref, typeSlug, upcoming, youtubeEmbed } from '@/app/events/data';
 import { H2, PrimaryButton, TextLink, Wrap } from '@/app/events/ui';
 
 export const metadata: Metadata = {
@@ -30,11 +30,11 @@ export const metadata: Metadata = {
   },
 };
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
+function Chip({ href, active, current = 'true', children }: { href: string; active: boolean; current?: 'true' | 'page'; children: ReactNode }) {
   return (
     <Link
       href={href}
-      aria-current={active ? 'true' : undefined}
+      aria-current={active ? current : undefined}
       className={`inline-flex min-h-11 items-center rounded-chip px-4 text-sm font-semibold transition-colors duration-300 ease-out-expo motion-reduce:transition-none ${active ? 'bg-navy text-white' : 'bg-mist text-blue-deep hover:bg-white hover:shadow-card'}`}
     >
       {children}
@@ -69,7 +69,51 @@ function Featured({ event }: { event: Event }) {
   );
 }
 
-type SP = Promise<{ type?: string | string[] }>;
+function PastItem({ event: e }: { event: Event }) {
+  const videos = e.videos.map(youtubeEmbed).filter((v) => v !== null);
+  return (
+    <li className="py-5">
+      {/* relative only on the row, so the stretched link doesn't cover the media */}
+      <div className="relative flex items-center gap-4">
+        <DateBlock startDate={e.startDate} />
+        <div className="grid text-sm leading-5 text-body">
+          <Link href={`/events/${e.slug}`} className="text-base font-semibold text-ink after:absolute after:inset-0 after:content-[''] hover:text-blue-deep">{e.title}</Link>
+          {e.dateShort} · {e.type}
+        </div>
+      </div>
+      {e.summary && <p className="mt-3 max-w-prose text-body">{e.summary}</p>}
+      {e.photos.length > 0 && (
+        <ul className={`mt-3 grid max-w-3xl gap-2 ${e.photos.length > 1 ? 'grid-cols-2' : ''}`}>
+          {e.photos.map((src, i) => (
+            <li key={src} className={`relative overflow-hidden rounded-card bg-mist ${e.photos.length === 3 && i === 0 ? 'col-span-2' : ''} ${e.photos.length === 1 || (e.photos.length === 3 && i === 0) ? 'aspect-video' : 'aspect-[4/3]'}`}>
+              <Image src={src} alt={`${e.title}, photo ${i + 1} of ${e.photos.length}`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
+      {videos.length > 0 && (
+        <div className={`mt-3 grid max-w-3xl gap-3 ${videos.length > 1 ? 'md:grid-cols-2' : ''}`}>
+          {videos.map((src, i) => (
+            <iframe
+              key={src + i}
+              src={src}
+              title={`${e.title}, video ${i + 1}`}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-video w-full rounded-card border border-line bg-navy"
+            />
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}
+
+type SP = Promise<{ type?: string | string[]; page?: string | string[] }>;
+
+const PAST_PER_PAGE = 6;
 
 // Filter is a URL search param (/events?type=workshop), read on the server: shareable, no client JS.
 // Rendered per request in one pass rather than streamed: RevealObserver edits the cards' classes on load,
@@ -77,7 +121,7 @@ type SP = Promise<{ type?: string | string[] }>;
 export const instant = false;
 
 export default async function EventsPage({ searchParams }: { searchParams: SP }) {
-  const [{ type }, up, done] = await Promise.all([searchParams, upcoming(), past()]);
+  const [{ type, page }, up, done] = await Promise.all([searchParams, upcoming(), past()]);
   return (
     <>
       <IconSprite />
@@ -91,7 +135,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
             <p className="reveal max-w-prose text-lead text-body md:col-span-6">Workshops, seminars and admission days at the institute in Mavelikara. Pick one and register on WhatsApp.</p>
           </Wrap>
         </section>
-        <EventList type={type} up={up} done={done} />
+        <EventList type={type} page={page} up={up} done={done} />
       </main>
       <Footer />
       <FloatingWhatsApp />
@@ -101,11 +145,21 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
   );
 }
 
-function EventList({ type, up, done: allDone }: { type?: string | string[]; up: Event[]; done: Event[] }) {
+function EventList({ type, page, up, done: allDone }: { type?: string | string[]; page?: string | string[]; up: Event[]; done: Event[] }) {
   const active = eventTypes.find((t) => t.slug === type);
   const match = (e: Event) => !active || typeSlug(e.type) === active.slug;
   const [next, ...rest] = up.filter(match);
   const done = allDone.filter(match);
+  const pages = Math.ceil(done.length / PAST_PER_PAGE);
+  // Out-of-range or junk ?page= falls back to the nearest valid page.
+  const current = Math.min(Math.max(1, Math.floor(Number(page)) || 1), Math.max(1, pages));
+  const shown = done.slice((current - 1) * PAST_PER_PAGE, current * PAST_PER_PAGE);
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    if (active) q.set('type', active.slug);
+    if (n > 1) q.set('page', String(n));
+    return `/events${q.size ? `?${q}` : ''}#past-events`;
+  };
 
   return (
     <>
@@ -149,25 +203,21 @@ function EventList({ type, up, done: allDone }: { type?: string | string[]; up: 
         )}
 
         {done.length > 0 && (
-          <section aria-label="Past events" className="bg-lab pt-10 pb-sec-bot">
+          <section id="past-events" aria-labelledby="past-title" className="scroll-mt-24 bg-lab pt-10 pb-sec-bot">
             <Wrap>
-              <details className="group">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-ink marker:content-none [&::-webkit-details-marker]:hidden">
-                  Past events ({done.length})
-                  <Icon name="arrow" className="text-lg text-blue motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out-expo group-open:rotate-90" />
-                </summary>
-                <ul className="mt-4 divide-y divide-line">
-                  {done.map((e) => (
-                    <li key={e.slug} className="relative flex items-center gap-4 py-3">
-                      <DateBlock startDate={e.startDate} />
-                      <div className="grid text-sm leading-5 text-body">
-                        <Link href={`/events/${e.slug}`} className="text-base font-semibold text-ink after:absolute after:inset-0 after:content-[''] hover:text-blue-deep">{e.title}</Link>
-                        {e.type} · {e.venue.town}
-                      </div>
-                    </li>
+              <h2 id="past-title" className="text-lg font-semibold text-ink">Past events ({done.length})</h2>
+              <ul className="mt-4 divide-y divide-line">
+                {shown.map((e) => <PastItem key={e.slug} event={e} />)}
+              </ul>
+              {pages > 1 && (
+                <nav aria-label="Past events pages" className="mt-6 flex flex-wrap items-center gap-2">
+                  {current > 1 && <Chip href={pageHref(current - 1)} active={false}>Previous</Chip>}
+                  {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                    <Chip key={n} href={pageHref(n)} active={n === current} current="page">{n}</Chip>
                   ))}
-                </ul>
-              </details>
+                  {current < pages && <Chip href={pageHref(current + 1)} active={false}>Next</Chip>}
+                </nav>
+              )}
             </Wrap>
           </section>
         )}

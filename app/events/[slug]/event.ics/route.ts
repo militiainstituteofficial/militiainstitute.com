@@ -1,6 +1,7 @@
-import { events, getEvent } from '@/app/events/data';
+import { allEvents, getEvent } from '@/app/events/data';
 
-export const generateStaticParams = () => events.map((e) => ({ slug: e.slug }));
+// Cache Components needs at least one param; the placeholder slug 404s.
+export const generateStaticParams = async () => { const all = await allEvents(); return all.length ? all.map((e) => ({ slug: e.slug })) : [{ slug: '_' }]; };
 
 const utc = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '');
 // RFC 5545 TEXT escaping: backslash, semicolon, comma and newlines.
@@ -8,7 +9,7 @@ const esc = (t: string) => t.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n')
 
 // Calendar file built from the event data. 404 until the event has a real start date.
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const event = getEvent((await params).slug);
+  const event = await getEvent((await params).slug);
   if (!event || !event.startDate) return new Response('Not found', { status: 404 });
   const end = event.endDate || new Date(new Date(event.startDate).getTime() + 3 * 3600e3).toISOString();
   const ics = [

@@ -89,14 +89,6 @@ export default function RevealObserver() {
       requestAnimationFrame(tick);
     }
 
-    /* Featured testimonial: words + stars animate in */
-    const fq = $('.tfeat [data-featured] > .quote');
-    if (fq && !reduced) {
-      const q = $('.quote__text', fq);
-      if (q) q.innerHTML = (q.textContent ?? '').trim().split(/\s+/).map((w, i) => `<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ');
-      $$<SVGElement>('.stars .i', fq).forEach((s, i) => s.style.setProperty('--s', String(i)));
-    }
-
     /* Stagger indices */
     $$('.reveal-group').forEach((g) => $$(':scope > .reveal', g).forEach((el, i) => el.style.setProperty('--i', String(i))));
     $$('section').forEach((sec) => $$('.clip', sec).forEach((el, i) => {
@@ -116,14 +108,12 @@ export default function RevealObserver() {
         later(() => el.classList.add('done'), reduced ? 0 : 1150 + d);
       }
       if (el.classList.contains('stats')) $$('.stat-num', el).forEach((n) => { n.classList.add('in'); if (n.dataset.count) countUp(n); });
-      if (el === fq) el.classList.add('lit');
       $$('.clip', el).forEach(show);
     }
 
     const targets = $$('.split, .reveal, .clip, .stats')
       .filter((el) => !el.closest('.hero') || el.closest('.features'))
       .filter((el) => !el.classList.contains('clip') || !el.parentElement?.closest('.reveal')); // nested clips are shown by their card
-    if (fq) targets.push(fq);
     // A fully clipped element never "intersects", so clip targets are watched through their parent.
     const watch = new Map<Element, HTMLElement>(targets.map((el): [Element, HTMLElement] => [el.classList.contains('clip') ? (el.parentElement ?? el) : el, el]));
     if ('IntersectionObserver' in window) {

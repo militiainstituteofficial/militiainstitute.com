@@ -15,7 +15,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const round = (v: number) => Math.round(v * 100) / 100;
 
 /** Shrinks the photo to 1600px on its long side and re-encodes it as WebP under 2 MB (EXIF rotation applied). */
-async function toWebp(file: File): Promise<{ blob: Blob; size: Size }> {
+export async function toWebp(file: File): Promise<{ blob: Blob; size: Size }> {
   const bmp = await createImageBitmap(file);
   const s = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');

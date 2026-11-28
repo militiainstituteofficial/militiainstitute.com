@@ -11,11 +11,11 @@ const config: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.militiainstitute.com', pathname: '/images/**' },
       // Banner photos uploaded from the admin (public Supabase Storage bucket).
-      ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{ protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/banner-images/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/testimonial-photos/**' }] : []),
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{ protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/banner-images/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/testimonial-photos/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/event-photos/**' }] : []),
     ],
   },
-  // Banner photo uploads go through a server action; the browser shrinks them to WebP first (2 MB cap in storage).
-  experimental: { serverActions: { bodySizeLimit: '3mb' } },
+  // Banner photo uploads go through a server action; the browser shrinks them to WebP first (2 MB cap in storage); a past event sends up to 4.
+  experimental: { serverActions: { bodySizeLimit: '9mb' } },
   // 'use cache' + cacheTag/cacheLife for cached reads (app/lib/banners, posts, testimonials, home page).
   cacheComponents: true,
   partialPrefetching: true,

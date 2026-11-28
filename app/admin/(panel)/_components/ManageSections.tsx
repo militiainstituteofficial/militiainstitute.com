@@ -5,7 +5,6 @@ import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
-import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 
 function Field({ label, error, children }: { label: string; error?: string; children: (p: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) => ReactNode }) {
@@ -29,86 +28,8 @@ function NotConnected() {
   );
 }
 
-function ScheduledTag() {
-  return (
-    <StatusTag tone="neutral">
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="1.25" /><path d="M6 3.5V6l1.75 1" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" /></svg>
-      Scheduled
-    </StatusTag>
-  );
-}
-
 const TOOLBAR = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between`;
 const LIST_CARD = `${CARD} p-5 sm:p-6`;
-
-type EventItem = { id: string; title: string; date: string; where: string };
-
-export function EventsSection() {
-  const [events, setEvents] = useState<EventItem[]>([
-    { id: 'ev-1', title: 'December Batch Orientation', date: '2026-12-01', where: '10:00 AM · Mavelikara Lab' },
-    { id: 'ev-2', title: 'Free Chip-Level Lab Demo', date: '2026-12-06', where: '10:30 AM · Mavelikara Lab' },
-  ]);
-  const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState('');
-  const [date, setDate] = useState('');
-  const [where, setWhere] = useState('10:30 AM · Mavelikara Lab');
-  const [errors, setErrors] = useState<{ title?: string; date?: string; where?: string }>({});
-
-  function handleAdd(e: FormEvent) {
-    e.preventDefault();
-    const next = {
-      title: title.trim() ? undefined : 'Enter an event title.',
-      date: date ? undefined : 'Choose a date.',
-      where: where.trim() ? undefined : 'Enter a time and location.',
-    };
-    setErrors(next);
-    if (next.title || next.date || next.where) return;
-    setEvents((prev) => [{ id: crypto.randomUUID(), title, date, where }, ...prev]);
-    setTitle('');
-    setShowForm(false);
-    sileo.success({ title: 'Event added' });
-  }
-
-  const addBtn = <button type="button" onClick={() => setShowForm(true)} className={BTN_PRIMARY}>New event</button>;
-  const cols: Column<EventItem>[] = [
-    { key: 'title', label: 'Event' },
-    { key: 'status', label: 'Status', render: () => <ScheduledTag /> },
-    { key: 'date', label: 'Date', render: (ev) => <span className="whitespace-nowrap tabular-nums">{ev.date}</span> },
-    { key: 'where', label: 'Time and location', render: (ev) => <span className="tabular-nums">{ev.where}</span> },
-    {
-      key: 'actions', label: 'Actions', align: 'right',
-      render: (ev) => <ConfirmDelete what="event" triggerClassName={LINK_BTN} name={ev.title} onConfirm={() => { setEvents((prev) => prev.filter((x) => x.id !== ev.id)); sileo.success({ title: 'Event deleted' }); }} />,
-    },
-  ];
-
-  return (
-    <section aria-labelledby="events-h" className="space-y-4">
-      <NotConnected />
-      <div className={TOOLBAR}>
-        <h2 id="events-h" className="text-base font-semibold text-ink">Scheduled events</h2>
-        {!showForm && addBtn}
-      </div>
-      {showForm && (
-        <form onSubmit={handleAdd} noValidate className={`${CARD} grid grid-cols-1 items-start gap-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-4`}>
-          <Field label="Event title" error={errors.title}>{(a) => <input {...a} type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={INPUT} />}</Field>
-          <Field label="Date" error={errors.date}>{(a) => <input {...a} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${INPUT} tabular-nums`} />}</Field>
-          <Field label="Time and location" error={errors.where}>{(a) => <input {...a} type="text" value={where} onChange={(e) => setWhere(e.target.value)} className={INPUT} />}</Field>
-          <div className="flex gap-2 sm:pt-[1.75rem]">
-            <button type="submit" className={BTN_PRIMARY}>Save event</button>
-            <button type="button" onClick={() => { setShowForm(false); setErrors({}); }} className={BTN_SECONDARY}>Cancel</button>
-          </div>
-        </form>
-      )}
-      {events.length === 0 ? (
-        <EmptyState title="No events yet" hint="Schedule an orientation or lab demo for prospective students." action={showForm ? null : addBtn} />
-      ) : (
-        <div className={LIST_CARD}>
-          <DataTable caption="Scheduled events" columns={cols} rows={events} rowKey={(ev) => ev.id} />
-        </div>
-      )}
-    </section>
-  );
-}
 
 type GalleryItem = { id: string; title: string; cat: string; url: string };
 

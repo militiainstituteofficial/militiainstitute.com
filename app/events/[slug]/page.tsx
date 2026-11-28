@@ -11,17 +11,18 @@ import StickyRegister from '@/app/events/StickyRegister';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import EventCard from '@/app/events/EventCard';
-import { events, getEvent, upcoming, registerHref, mapsHref, eventJsonLd, type AgendaItem, type Faq as FaqItem } from '@/app/events/data';
+import { allEvents, getEvent, upcoming, registerHref, mapsHref, eventJsonLd, type AgendaItem, type Faq as FaqItem } from '@/app/events/data';
 import { Fact, H2, IconTile, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
 
 const SITE = 'https://www.militiainstitute.com';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const generateStaticParams = () => events.map((e) => ({ slug: e.slug }));
+// Cache Components needs at least one param; the placeholder slug 404s.
+export const generateStaticParams = async () => { const all = await allEvents(); return all.length ? all.map((e) => ({ slug: e.slug })) : [{ slug: '_' }]; };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = getEvent((await params).slug);
+  const event = await getEvent((await params).slug);
   if (!event) return {};
   return {
     title: event.title,
@@ -68,10 +69,10 @@ function AgendaRow({ time, title, text }: AgendaItem) {
 }
 
 export default async function EventPage({ params }: Props) {
-  const event = getEvent((await params).slug);
+  const event = await getEvent((await params).slug);
   if (!event) notFound();
   const more = (await upcoming()).filter((e) => e.slug !== event.slug).slice(0, 3);
-  const ld = eventJsonLd(event, `${SITE}/events/${event.slug}`, `${SITE}${event.image.src}`);
+  const ld = eventJsonLd(event, `${SITE}/events/${event.slug}`, event.image.src.startsWith('http') ? event.image.src : `${SITE}${event.image.src}`);
   return (
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />}
@@ -142,7 +143,7 @@ export default async function EventPage({ params }: Props) {
                 ))}
               </ul>
             </div>
-            <div className="md:col-span-5">
+            {event.outcomes.length > 0 && <div className="md:col-span-5">
               <H2>What you’ll learn</H2>
               <ul className="mt-8 grid gap-4">
                 {event.outcomes.map((o) => (
@@ -152,19 +153,19 @@ export default async function EventPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
           </Wrap>
         </Section>
 
         {/* Agenda */}
-        <Section className="bg-lab" aria-labelledby="agenda-title">
+        {event.agenda.length > 0 && <Section className="bg-lab" aria-labelledby="agenda-title">
           <Wrap className="grid gap-10 md:grid-cols-12 md:gap-16">
             <H2 id="agenda-title" className="md:col-span-5">Agenda</H2>
             <ol className="reveal-group md:col-span-7">
               {event.agenda.map((a) => <AgendaRow key={a.title} {...a} />)}
             </ol>
           </Wrap>
-        </Section>
+        </Section>}
 
         {/* Trainers and the institute */}
         <Section aria-labelledby="inst-title">
@@ -175,7 +176,7 @@ export default async function EventPage({ params }: Props) {
               <div className="reveal mt-6 grid max-w-prose gap-4 text-lead text-body">
                 {event.about.map((p) => <p key={p}>{p}</p>)}
               </div>
-              <p className="reveal mt-6 font-semibold text-ink">Trainer: {event.trainer}</p>
+              {event.trainer && <p className="reveal mt-6 font-semibold text-ink">Trainer: {event.trainer}</p>}
             </div>
           </Wrap>
         </Section>

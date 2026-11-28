@@ -63,6 +63,12 @@ function sentence(e: Entry): string {
       return `Deleted testimonial from ${t}`;
     case 'testimonial.reorder':
       return `Moved testimonial from ${t} to position ${d.to}`;
+    case 'event.create':
+      return `Added event ${t}`;
+    case 'event.edit':
+      return `Edited event ${t}`;
+    case 'event.delete':
+      return `Deleted event ${t}`;
     default:
       return e.action;
   }
