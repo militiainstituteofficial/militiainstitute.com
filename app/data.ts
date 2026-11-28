@@ -75,6 +75,7 @@ export const navLinks: NavItem[] = [
   { label: 'Gallery', href: '/gallery' },
   { label: 'Repairs', href: '/#services' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Contact', href: '/#contact' },
 ];
 
@@ -151,5 +152,6 @@ export const footerExplore: NavItem[] = [
   { label: 'Gallery', href: '/gallery' },
   { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Apply now', href: '/application' },
 ];

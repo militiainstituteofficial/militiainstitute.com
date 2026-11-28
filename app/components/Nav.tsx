@@ -9,7 +9,7 @@ import { cx, prefersReducedMotion, type CSSVars, setInert, trapFocus } from '@/a
 import useOverlay from '@/app/lib/useOverlay';
 
 // Scroll-spy: sections in page order, and the nav link each one highlights (null = none).
-const spy: [string, string | null][] = [['#services', '#services'], ['#divisions', '#divisions'], ['#students', null], ['#testimonials', null], ['#contact', '#contact']];
+const spy: [string, string | null][] = [['#services', '#services'], ['#divisions', '#divisions'], ['#students', null], ['#testimonials', '#testimonials'], ['#contact', '#contact']];
 
 // Client: smart-hide on scroll, scroll-spy active link, mobile menu sheet (focus trap, Esc, inert page).
 export default function Nav() {
