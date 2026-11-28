@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { resolveRange, rangeQuery, fmtDay, type Params } from '@/app/admin/(panel)/_data/range';
@@ -68,6 +69,7 @@ function sentence(e: Entry): string {
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await connection(); // resolveRange reads Date.now(), which needs request time under cacheComponents
   const sp = await searchParams;
   const r = resolveRange(sp);
   const groupP = one(sp.group) ?? '';

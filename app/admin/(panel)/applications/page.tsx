@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
 import { resolveRange, rangeQuery, istDate, type Params } from '@/app/admin/(panel)/_data/range';
 import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
@@ -12,6 +13,7 @@ const nextDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000)
 const SELECT = `min-h-[44px] rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
 
 export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await connection(); // resolveRange reads Date.now(), which needs request time under cacheComponents
   const sp = await searchParams;
   const r = resolveRange(sp);
   const kindP = one(sp.kind);

@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import AdminPanelLoading from '@/app/admin/(panel)/loading';
@@ -12,6 +13,7 @@ async function Content({ r }: { r: ResolvedRange }) {
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  await connection(); // resolveRange reads Date.now(), which needs request time under cacheComponents
   const r = resolveRange(await searchParams);
   return (
     <Suspense key={r.key + r.from + r.to} fallback={<AdminPanelLoading />}>
