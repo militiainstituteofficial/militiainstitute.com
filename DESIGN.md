@@ -1,6 +1,6 @@
 # Design System: Militia, mobile technician institute and service centre
 
-## 1. Visual Theme & Atmospher 
+## 1. Visual Theme & Atmosphers 
 A bright, clinical workbench: clean slate-white surfaces, one confident service blue, and real lab photography doing the emotional work. It should feel like a well-lit repair lab, precise and trustworthy, not a template.
 - **Density 4, "Daily App Balanced":** generous air around headlines, tighter rhythm inside cards.
 - **Variance 6, "Offset Asymmetric":**
