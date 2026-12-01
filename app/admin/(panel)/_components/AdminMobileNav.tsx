@@ -125,7 +125,7 @@ export default function AdminMobileNav() {
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
           <div className="flex items-center gap-3">
-            <Image src="/assets/logo.png" alt="Militia" width={105} height={28} sizes="105px" className="h-7 w-auto" />
+            <Image src="/assets/logo-horizontal.svg" alt="Militia" width={106} height={28} unoptimized className="h-7 w-auto" />
             <span className="text-sm font-medium text-body">Admin</span>
           </div>
           <button

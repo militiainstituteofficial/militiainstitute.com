@@ -1,14 +1,15 @@
 import Icon from '@/app/components/Icon';
 import { services } from '@/app/data';
 
-export default function Services() {
+// bare: no heading block, for /repairs where the page h1 already names it.
+export default function Services({ bare = false }: { bare?: boolean }) {
   return (
-    <section className="section services" id="services" aria-labelledby="services-title">
+    <section className="section services" id="services" aria-labelledby={bare ? undefined : 'services-title'}>
       <div className="container">
-        <div className="sec-head">
+        {!bare && <div className="sec-head">
           <h2 className="h2 split" id="services-title">Fast, professional repairs you can trust</h2>
           <p className="lead reveal">Phone damage happens. Our service centre fixes it quickly using high-quality parts — at fair, competitive prices.</p>
-        </div>
+        </div>}
         <ul className="cards4 reveal-group">
           {services.map((s) => (
             <li className="card svc reveal" key={s.title}>

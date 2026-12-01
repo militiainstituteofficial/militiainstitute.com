@@ -31,7 +31,7 @@ export type Testimonial = { featured?: boolean; name: string; role: string; rati
 export const org: Org = {
   name: 'Militia Smartphone Institute',
   url: SITE,
-  logo: `${SITE}/assets/logo.png`,
+  logo: `${SITE}/assets/brand/militia-logo.png`,
   image: `${SITE}/assets/hero-institution.webp`,
   phones: ['+91 95626 60320', '+91 88919 80001'],
   email: 'militiamobilecare@gmail.com',
@@ -75,10 +75,10 @@ export const navLinks: NavItem[] = [
   { label: 'Events', href: '/events' },
   { label: 'About us', href: '/about' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Repairs', href: '/#services' },
+  { label: 'Repairs', href: '/repairs' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Testimonials', href: '/#testimonials' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Testimonials', href: '/testimonials' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const features: Feature[] = [
@@ -143,16 +143,16 @@ export const testimonials: Testimonial[] = [
 export const footerQuick: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About us', href: '/about' },
-  { label: 'Services', href: '/#services' },
+  { label: 'Services', href: '/repairs' },
   { label: 'Our institution', href: '/#divisions' },
-  { label: 'Contact us', href: '/#contact' },
+  { label: 'Contact us', href: '/contact' },
 ];
 
 export const footerExplore: NavItem[] = [
   { label: 'Courses', href: '/courses' },
   { label: 'Events', href: '/events' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Testimonials', href: '/#testimonials' },
+  { label: 'Testimonials', href: '/testimonials' },
   { label: 'Blog', href: '/blog' },
   { label: 'Apply now', href: '/application' },
 ];

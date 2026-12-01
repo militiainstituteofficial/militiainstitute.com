@@ -6,7 +6,7 @@ export default function AdminSidebar({ email, role }: { email: string; role: str
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-[100dvh]">
       <div className="flex h-[var(--admin-header-h,4rem)] shrink-0 items-center gap-3 border-b border-line px-5">
-        <Image src="/assets/logo.png" alt="Militia" width={105} height={28} sizes="105px" className="h-7 w-auto" />
+        <Image src="/assets/logo-horizontal.svg" alt="Militia" width={106} height={28} unoptimized className="h-7 w-auto" />
         <span className="text-sm font-medium text-body">Admin</span>
       </div>
 

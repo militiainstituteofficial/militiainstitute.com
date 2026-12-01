@@ -28,7 +28,7 @@ export default function AdminLoginPage({ searchParams }: { searchParams: SP }) {
         className="w-full max-w-[420px] bg-white border border-line rounded-card p-6 sm:p-8"
       >
         <header className="mb-6">
-          <Image src="/assets/logo.png" alt="Militia" width={149} height={40} sizes="149px" priority />
+          <Image src="/assets/logo-horizontal.svg" alt="Militia" width={151} height={40} unoptimized priority />
           <h1 id="admin-heading" className="mt-5 text-xl font-bold text-ink leading-tight">
             Militia Admin
           </h1>

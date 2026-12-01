@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
 import { footerQuick, footerExplore, org, tel, type NavItem } from '@/app/data';
 
@@ -21,12 +22,12 @@ export default function Footer() {
       <div className="container">
         <div className="footer__grid">
           <div className="footer__brand">
-            <Image src="/assets/logo.png" alt="Militia" width={164} height={44} sizes="164px" />
+            <Image src="/assets/logo-horizontal.svg" alt="Militia" width={167} height={44} unoptimized />
             <p>Kerala’s mobile technician training institute and smartphone service centre in Mavelikara, Alappuzha.</p>
             <div className="footer__socials">
-              <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><span aria-hidden="true">f</span></a>
-              <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram">ig</a>
-              <a className="soc" href={org.youtube} rel="noopener" target="_blank" aria-label="YouTube">yt</a>
+              <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="fb" className="i-fill" /></a>
+              <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="ig" className="i-fill" /></a>
+              <a className="soc" href={org.youtube} rel="noopener" target="_blank" aria-label="YouTube"><Icon name="yt" className="i-fill" /></a>
             </div>
           </div>
           <LinkCol id="f-quick" title="Quick links" links={footerQuick} />

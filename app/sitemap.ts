@@ -12,6 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...courses.map((c) => ({ url: `${SITE}/courses/${c.slug}` })),
     { url: `${SITE}/about` },
     { url: `${SITE}/gallery` },
+    { url: `${SITE}/repairs` },
+    { url: `${SITE}/testimonials` },
+    { url: `${SITE}/contact` },
     { url: `${SITE}/events` },
     // No lastModified: an event's start date is not a modification time (and may be in the future).
     ...(await allEvents()).map((e) => ({ url: `${SITE}/events/${e.slug}` })),

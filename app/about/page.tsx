@@ -106,7 +106,7 @@ export default function AboutPage() {
               <span className="grid size-12 place-items-center rounded-btn bg-white/10 text-2xl text-white"><Icon name="store" /></span>
               <h3 className="text-xl leading-6 font-semibold">The Service Centre</h3>
               <p className="text-white/75">Mobile servicing, software updation, mobile unlocking, and pick-up and delivery, for iPhone, Samsung, Xiaomi, Oppo, HTC and Nokia.</p>
-              <div><TextLink light icon="arrow" href="/#services">See repair services</TextLink></div>
+              <div><TextLink light icon="arrow" href="/repairs">See repair services</TextLink></div>
             </article>
           </div>
           <p className="reveal mt-8 max-w-prose text-lead text-body">Why it matters for students: you learn on real devices, next to working technicians, instead of on demo units.</p>

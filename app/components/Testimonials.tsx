@@ -3,7 +3,8 @@ import Icon from '@/app/components/Icon';
 import TestimonialCarousel from '@/app/components/TestimonialCarousel';
 import { getTestimonials } from '@/app/lib/testimonials';
 
-export default async function Testimonials() {
+// bare: no heading block, for /testimonials where the page h1 already names it.
+export default async function Testimonials({ bare = false }: { bare?: boolean }) {
   const all = await getTestimonials();
   if (!all.length) return null;
   // Featured first, then the rest in admin order
@@ -32,12 +33,12 @@ export default async function Testimonials() {
   });
 
   return (
-    <section className="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
+    <section className="section testimonials" id="testimonials" aria-labelledby={bare ? undefined : 'testimonials-title'}>
       <div className="container">
-        <div className="sec-head">
+        {!bare && <div className="sec-head">
           <h2 className="h2 split" id="testimonials-title">Trained here. Working now.</h2>
           <p className="lead reveal">Hear from students who learned mobile repair at Militia.</p>
-        </div>
+        </div>}
         {/* Managed in admin (Manage site > Testimonials). The featured one is shown first. */}
         <TestimonialCarousel slides={slides} />
       </div>
