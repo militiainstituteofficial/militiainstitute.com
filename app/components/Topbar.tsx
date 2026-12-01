@@ -11,8 +11,7 @@ export default function Topbar() {
           <a className="topbar__item" href="mailto:militiamobilecare@gmail.com"><Icon name="mail" />militiamobilecare@gmail.com</a>
           <span className="topbar__div" aria-hidden="true"></span>
           <div className="topbar__socials">
-            {/* TODO Facebook URL unknown (href="#"): rendered as a non-link until confirmed */}
-            <span className="topbar__soc" title="Facebook (link coming soon)"><Icon name="fb" /><span className="sr">Facebook</span></span>
+            <a className="topbar__soc" href="https://www.facebook.com/share/1CVRoFJLP2/" rel="noopener" target="_blank" aria-label="Facebook"><Icon name="fb" /></a>
             <a className="topbar__soc" href="https://www.instagram.com/militiasmartphoneinstitute" rel="noopener" target="_blank" aria-label="Instagram"><Icon name="ig" /></a>
             <a className="topbar__soc" href="https://www.youtube.com/@militiasmartphoneinstitute" rel="noopener" target="_blank" aria-label="YouTube"><Icon name="yt" /></a>
           </div>

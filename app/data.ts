@@ -15,6 +15,7 @@ export type Org = {
   days: string[];
   opens: string;
   closes: string;
+  facebook: string;
   instagram: string;
   youtube: string;
 };
@@ -42,6 +43,7 @@ export const org: Org = {
   days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   opens: '09:00',
   closes: '22:00',
+  facebook: 'https://www.facebook.com/share/1CVRoFJLP2/',
   instagram: 'https://www.instagram.com/militiasmartphoneinstitute',
   youtube: 'https://www.youtube.com/@militiasmartphoneinstitute',
 };
@@ -62,7 +64,7 @@ export const orgNode = {
     addressCountry: org.country,
   },
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: org.days, opens: org.opens, closes: org.closes }],
-  sameAs: [org.instagram, org.youtube],
+  sameAs: [org.facebook, org.instagram, org.youtube],
 };
 export const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 

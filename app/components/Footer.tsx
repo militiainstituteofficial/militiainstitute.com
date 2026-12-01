@@ -24,8 +24,7 @@ export default function Footer() {
             <Image src="/assets/logo.png" alt="Militia" width={164} height={44} sizes="164px" />
             <p>Kerala’s mobile technician training institute and smartphone service centre in Mavelikara, Alappuzha.</p>
             <div className="footer__socials">
-              {/* TODO Facebook URL unknown (href="#"): rendered as a non-link until confirmed */}
-              <span className="soc" title="Facebook (link coming soon)"><span aria-hidden="true">f</span><span className="sr">Facebook</span></span>
+              <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><span aria-hidden="true">f</span></a>
               <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram">ig</a>
               <a className="soc" href={org.youtube} rel="noopener" target="_blank" aria-label="YouTube">yt</a>
             </div>
