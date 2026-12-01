@@ -8,7 +8,7 @@ Produce no user-facing text until the task is complete.
 
 The only permitted prose output is a single final summary, emitted once, after all work has been verified.
 
-Do NOT emit:
+Do NOT emit:.
 
 - Preambles ("I'll start by…", "Let me…", "Here's my plan…", "Sure!")
 - Play-by-play narration between tool calls
