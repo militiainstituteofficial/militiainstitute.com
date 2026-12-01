@@ -3,7 +3,7 @@ import { SITE, org } from '@/app/data';
 import type { Course, Faq as FaqItem } from '@/app/courses/data';
 
 // Leading chevron-free FAQ row: native <details>, height animates via ::details-content where supported.
-const faqBox = 'group border-b border-line [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-clip [&::details-content]:transition-[height,content-visibility] [&::details-content]:duration-300 [&::details-content]:ease-out-expo [&::details-content]:transition-discrete open:[&::details-content]:h-auto motion-reduce:[&::details-content]:transition-none';
+export const faqBox = 'group border-b border-line [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-clip [&::details-content]:transition-[height,content-visibility] [&::details-content]:duration-300 [&::details-content]:ease-out-expo [&::details-content]:transition-discrete open:[&::details-content]:h-auto motion-reduce:[&::details-content]:transition-none';
 
 export function Faq({ q, a }: FaqItem) {
   return (
