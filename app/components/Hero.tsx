@@ -18,14 +18,13 @@ export default function Hero() {
               <li key={f.text}><Icon name={f.icon} />{f.text}</li>
             ))}
           </ul>
-          <p className="hero__q fade-up">Questions? Call <a className="hit" href="tel:+919562660320">+91 95626 60320</a></p>
         </div>
         <div className="hero__media">
           <div className="dots" aria-hidden="true"></div>
           <div className="collage">
-            <figure className="ph ph--main clip"><div className="px" data-parallax="32"><Image src="/assets/hero-main.webp" alt="Technician's gloved hand working a screwdriver on a phone's logic board" width={768} height={512} sizes="(max-width: 900px) 100vw, 640px" priority /></div></figure>
-            <figure className="ph clip"><div className="px" data-parallax="24"><Image src="/assets/hero-institution.webp" alt="Militia institute reception with the illuminated Militia logo" width={1600} height={900} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
-            <figure className="ph clip"><div className="px" data-parallax="28"><Image src="/assets/hero-lab.webp" alt="Militia training lab with workbenches and microscopes" width={1600} height={900} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
+            <figure className="ph ph--main clip"><div className="px" data-parallax="32"><Image src="/assets/hero/milita.jpg" alt="Technician probing a circuit board under a microscope at a lab bench" width={736} height={1288} sizes="(max-width: 900px) 100vw, 640px" priority /></div></figure>
+            <figure className="ph clip"><div className="px" data-parallax="24"><Image src="/assets/hero/militia.jpg" alt="Technician repairing an opened smartphone's board with precision tools" width={1024} height={1024} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
+            <figure className="ph clip"><div className="px" data-parallax="28"><Image src="/assets/hero/militia1.jpg" alt="Gloved hands working on a smartphone's exposed circuitry" width={736} height={736} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
           </div>
           <div className="float-card fade-up">
             <span className="float-card__icon"><Icon name="wrench" /></span>
