@@ -8,11 +8,11 @@ import { CtaPanel, Faq, H2, IconTile, Photo, PrimaryButton, Section, TextLink, W
 import { APPLY, compareFacts, courses, enquiryHref, syllabusTopics, whyMilitia, type Course } from '@/app/courses/data';
 import ScrollTimeline from '@/app/courses/ScrollTimeline';
 import { LevelBadge, itemListJsonLd } from '@/app/courses/ui';
-import { hours, img, org, tel } from '@/app/data';
+import { faqJsonLd, hours, img, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'Smartphone engineering courses in Mavelikara';
-const description = 'Diploma, Advanced Diploma and Master Diploma in Smart Phone Engg at Militia, Mavelikara, Alappuzha. Compare the three levels and enquire on WhatsApp.';
+const title = 'Mobile Phone Technician Course in Kerala';
+const description = 'Mobile phone technician course in Kerala at Militia, Mavelikara, Alappuzha: Diploma, Advanced and Master levels in Smart Phone Engg. Compare and enquire.';
 
 export const metadata = pageMeta({ title, description, path: '/courses', image: img.lab.src });
 
@@ -59,11 +59,12 @@ export default async function CoursesPage() {
   return (
     <Shell>
       <JsonLd data={itemListJsonLd(courses)} />
+      <JsonLd data={faqJsonLd(faq)} />
       <section data-place="course" aria-labelledby="courses-title" className="pt-10 pb-sec-top md:pt-16">
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">
             <h1 id="courses-title" className="split text-display text-balance text-ink"><span className="text-blue">Smartphone engineering</span> courses in Mavelikara</h1>
-            <p className="reveal mt-6 max-w-prose text-lead text-body">Three diploma levels, taught in a lab attached to a working phone service centre. Tell us where you are starting from and we will point you to the right level.</p>
+            <p className="reveal mt-6 max-w-prose text-lead text-body">Our mobile phone technician course in Kerala has three diploma levels, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha. Tell us where you are starting from and we will point you to the right level.</p>
             <div id="hero-cta" className="reveal mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
               <PrimaryButton href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</PrimaryButton>
               <TextLink icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
@@ -77,7 +78,7 @@ export default async function CoursesPage() {
         <Wrap>
           <div className="mb-10 grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
             <H2 id="compare-title" className="md:col-span-6">Choose your level</H2>
-            <p className="reveal max-w-prose text-lead text-body md:col-span-6">The three diplomas run in order, from level 1 to level 3. Items in [brackets] are being confirmed with the institute.</p>
+            <p className="reveal max-w-prose text-lead text-body md:col-span-6">The three diplomas run in order, from level 1 to level 3.</p>
           </div>
           <ScrollTimeline className="grid gap-10 md:gap-14">
             <span aria-hidden="true" className="absolute top-0 bottom-0 left-5 w-0.5 -translate-x-1/2 bg-line" />
@@ -116,7 +117,7 @@ export default async function CoursesPage() {
           {/* Left: heading, photo and the syllabus enquiry, sticky on desktop. Right: the topics as flat (non-link) tiles. */}
           <div className="grid gap-6 md:sticky md:top-[calc(var(--nav-h)+2rem)] md:col-span-5">
             <H2 id="syllabus-title">What you study</H2>
-            <p className="reveal max-w-prose text-lead text-body">Hands-on topics from the institute’s course page. The level-by-level syllabus is [to be confirmed].</p>
+            <p className="reveal max-w-prose text-lead text-body">Hands-on topics from the institute’s course page. Ask us for the level-by-level syllabus.</p>
             <Photo photo={courses[1].image} badge="Lab" sizes="(max-width: 768px) 100vw, 460px" className="aspect-4/3" />
             <div className="reveal"><TextLink icon="wa" href={wa} target="_blank" rel="noopener">Ask for the full syllabus</TextLink></div>
           </div>

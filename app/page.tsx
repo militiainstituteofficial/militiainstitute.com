@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { JsonLd } from '@/app/components/Shell';
 import IconSprite from '@/app/components/IconSprite';
@@ -19,14 +18,20 @@ import Toast from '@/app/components/Toast';
 import RevealObserver from '@/app/components/RevealObserver';
 import Parallax from '@/app/components/Parallax';
 import Magnetic from '@/app/components/Magnetic';
-import { orgNode } from '@/app/data';
+import { SITE, org, orgNode } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 import { bannerBadge, isLive } from '@/app/lib/banners';
 import { getBannerSettings } from '@/app/lib/bannerSettings';
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
-
+export const metadata = pageMeta({
+  title: `Best Mobile Technician Course in Kerala | ${org.name}`,
+  absolute: true,
+  description: 'Best mobile technician course in Kerala: hands-on chip-level smartphone repair training at Militia, Mavelikara, Alappuzha, plus a mobile phone service centre.',
+  path: '/',
+});
 
 const orgLd = { '@context': 'https://schema.org', ...orgNode };
+const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: 'Militia', url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#org` } };
 
 // Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialCarousel
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.
@@ -39,6 +44,7 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={orgLd} />
+      <JsonLd data={siteLd} />
       <IconSprite />
       <a className="skip" href="#main">Skip to content</a>
       {live('announcement-bar') && <AnnouncementBar title={b['announcement-bar'].title} body={b['announcement-bar'].body} icon={b['announcement-bar'].icon} />}

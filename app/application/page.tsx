@@ -9,7 +9,7 @@ import { org, tel, waLink } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
-  title: 'Apply',
+  title: 'Apply for a Mobile Technician Course',
   description: `Apply for a smartphone engineering course at ${org.name} in Mavelikara, Alappuzha, or send us an enquiry.`,
   path: '/application',
 });
@@ -65,7 +65,7 @@ function Apply({ kind, match }: { kind: 'application' | 'enquiry'; match?: (type
                 <ul className="mt-3 grid">
                   <li><a className="tlink ulink hit tabular-nums" href={tel(phone)}><Icon name="phone" /><span>Call {phone}</span></a></li>
                   <li><a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a></li>
-                  <li className="flex items-start gap-2 pt-2 text-body"><span className="mt-0.5 text-lg text-blue"><Icon name="pin" /></span><address className="not-italic">{org.streetAddress}, {org.locality}, {org.district}</address></li>
+                  <li className="flex items-start gap-2 pt-2 text-body"><span className="mt-0.5 text-lg text-blue"><Icon name="pin" /></span><address className="not-italic">{org.streetAddress}, {org.locality}, {org.district} {org.postalCode}</address></li>
                 </ul>
               </div>
             </aside>

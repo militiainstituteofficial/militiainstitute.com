@@ -1,4 +1,4 @@
-// Course data. Unknown facts stay in [brackets] until the client confirms them (see PRODUCT.md).
+// Course data. Unknown facts show a "contact us" prompt until the client confirms them (see PRODUCT.md).
 // The live site lists only the three course names; per-level fees, durations, eligibility and syllabus are unknown.
 // To add a course: append an object to `courses` (spread `defaults`, set slug, name, level, summary, description,
 // modules, image, seoTitle and metaDescription).
@@ -28,20 +28,19 @@ export type Course = {
   feeInr: number | null;
   /** Shown to readers; also the JSON-LD credential, since the certificate is confirmed as recognised. */
   certificate: string;
-  certificateBody: string;
   image: CourseImage;
   faq: Faq[];
-  /** 50-60 characters, no brand (the layout template adds it). */
+  /** 50 characters or fewer, no brand (the layout template adds " | Militia"). */
   seoTitle: string;
   /** Meta description, 120-155 characters, unique per course. */
   metaDescription: string;
 };
 
 const pending = {
-  duration: '[Duration to be confirmed]',
-  fee: '[Fee to be confirmed]',
-  eligibility: '[Eligibility to be confirmed]',
-  syllabus: '[Syllabus for this level to be confirmed]',
+  duration: 'Contact us for batch details',
+  fee: 'Contact us for fees',
+  eligibility: 'Contact us for details',
+  syllabus: 'Level syllabus: contact us for details',
 };
 
 // Syllabus topics shown on the live site (PRODUCT.md). They are not split by level there.
@@ -60,7 +59,6 @@ const defaults = {
   fee: pending.fee,
   feeInr: null,
   certificate: 'Recognised certificate',
-  certificateBody: '[Awarding body to be confirmed]',
   audience: [
     'Young people who want to start a career as a mobile technician',
     'Technicians already working in the field who want to improve their skills',
@@ -74,10 +72,10 @@ const defaults = {
     'Placement assistance when you finish',
   ],
   faq: [
-    { q: 'How much does the course cost?', a: 'The fee is [to be confirmed]. Message us on WhatsApp or call and we will share the current fee for this course.' },
-    { q: 'How long is the course?', a: 'The duration is [to be confirmed]. Ask us on WhatsApp or by phone for the current batch details.' },
-    { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. The exact eligibility is [to be confirmed].' },
-    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The awarding body is [to be confirmed].' },
+    { q: 'How much does the course cost?', a: 'We share the current fee on request. Message us on WhatsApp or call and we will tell you the fee for this course.' },
+    { q: 'How long is the course?', a: 'Ask us on WhatsApp or by phone for the duration and current batch details.' },
+    { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. Contact us for the exact eligibility.' },
+    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. Ask us for the details of the awarding body.' },
     { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
     { q: 'Is there placement help?', a: 'Yes, we offer placement assistance. We do not publish placement numbers until they are verified.' },
     { q: 'I want to open my own shop. Can you help?', a: 'Yes. We offer special training for entrepreneurs, including help with taking bank loans.' },
@@ -91,7 +89,7 @@ export const courses: Course[] = [
     slug: 'diploma-in-smart-phone-engineering',
     name: courseNames[0],
     level: 1,
-    summary: 'The first of three levels in smartphone engineering at Militia. Learn repair and software troubleshooting on real devices.',
+    summary: 'The first of three levels at Militia and the starting point of our mobile repair course: learn repair and software troubleshooting on real devices.',
     description: [
       'The Diploma in Smart Phone Engg is the first of Militia’s three diploma levels. Mobile technicians are in high demand as more people rely on their smartphones every day, and this course teaches the skills to repair and maintain them.',
       'You learn to troubleshoot software and hardware issues, replace parts and look after customers. You work with real devices in a classroom setting, and the course suits complete beginners as well as technicians who want to improve.',
@@ -104,38 +102,38 @@ export const courses: Course[] = [
       { title: 'Tools and equipment', text: 'Test equipment, soldering tools and diagnostic software.' },
     ],
     image: img.lab,
-    seoTitle: 'Diploma in Smart Phone Engg: Mobile Repair Course, Kerala',
-    metaDescription: 'Level 1 of 3 at Militia in Mavelikara, Alappuzha. Learn smartphone repair and software troubleshooting on real devices, with placement assistance.',
+    seoTitle: 'Diploma in Smart Phone Engg: Mobile Repair Course',
+    metaDescription: 'Level 1 mobile repair course in Mavelikara, Alappuzha: learn smartphone repair and software troubleshooting on real devices, with placement assistance.',
   },
   {
     ...defaults,
     slug: 'advanced-diploma-in-smart-phone-engineering',
     name: courseNames[1],
     level: 2,
-    summary: 'The second of three levels in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
+    summary: 'The second of three levels of the Militia mobile repair course. Message us for the syllabus of this level.',
     description: [
       'The Advanced Diploma in Smart Phone Engg is the second of Militia’s three diploma levels, taught in the same lab, attached to a working phone service centre in Mavelikara.',
-      'The live institute site does not yet describe what is taught at this level. [Syllabus and entry requirements to be confirmed.] Message us and we will tell you what the current batch covers.',
+      'Message us and we will tell you what the current batch covers, along with the fee and duration.',
     ],
     modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
     image: img.board,
-    seoTitle: 'Advanced Diploma in Smart Phone Engg: Level 2 Training',
-    metaDescription: 'Level 2 of 3 at Militia in Mavelikara, Alappuzha. Advanced smartphone engineering training in a lab with trainers from smartphone companies.',
+    seoTitle: 'Advanced Diploma in Smart Phone Engg, Mavelikara',
+    metaDescription: 'Level 2 mobile repair course in Mavelikara, Alappuzha: advanced smartphone engineering training in a lab with trainers from smartphone companies.',
   },
   {
     ...defaults,
     slug: 'master-diploma-in-smart-phone-engineering',
     name: courseNames[2],
     level: 3,
-    summary: 'The third and highest level in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
+    summary: 'The third and highest level of the Militia mobile repair course. Message us for the syllabus of this level.',
     description: [
       'The Master Diploma in Smart Phone Engg is the third and highest of Militia’s diploma levels, taught in a lab attached to a working phone service centre in Mavelikara.',
-      'The live institute site does not yet describe what is taught at this level. [Syllabus and entry requirements to be confirmed.] Message us and we will tell you what the current batch covers.',
+      'Message us and we will tell you what the current batch covers, along with the fee and duration.',
     ],
     modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
     image: img.institution,
-    seoTitle: 'Master Diploma in Smart Phone Engg: Level 3 Training',
-    metaDescription: 'Level 3 of 3 at Militia in Mavelikara, Alappuzha. The highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
+    seoTitle: 'Master Diploma in Smart Phone Engg, Mavelikara',
+    metaDescription: 'Level 3 mobile repair course in Mavelikara, Alappuzha: the highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
   },
 ];
 
@@ -151,7 +149,7 @@ export const compareFacts: { label: string; value: (c: Course) => string }[] = [
   { label: 'Duration', value: (c) => c.duration },
   { label: 'Fee', value: (c) => c.fee },
   { label: 'Eligibility', value: (c) => c.eligibility },
-  { label: 'Certificate', value: (c) => `${c.certificate} ${c.certificateBody}` },
+  { label: 'Certificate', value: (c) => c.certificate },
 ];
 
 // "Why learn at Militia" bento on /courses: tile 0 is the featured navy panel; the rest fill the 6-column grid.
