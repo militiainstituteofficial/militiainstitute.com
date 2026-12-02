@@ -31,7 +31,7 @@ export const metadata = pageMeta({
 });
 
 const orgLd = { '@context': 'https://schema.org', ...orgNode };
-const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: 'Militia', url: SITE };
+const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: 'Militia', url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#org` } };
 
 // Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialCarousel
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.

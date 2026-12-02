@@ -56,10 +56,17 @@ export const orgNode = {
   '@type': 'EducationalOrganization',
   '@id': `${SITE}/#org`,
   name: org.name,
+  alternateName: ['Militia', 'Militia Mobile Care'],
+  description: 'Mobile phone technician training institute in Mavelikara, Alappuzha, Kerala, offering three diploma levels in smartphone engineering, with a working phone service centre attached.',
   url: org.url,
   logo: org.logo,
   image: org.image,
   telephone: org.phones[0],
+  email: org.email,
+  foundingDate: '2017',
+  areaServed: [{ '@type': 'City', name: org.locality, alternateName: 'Mavelikara' }, { '@type': 'AdministrativeArea', name: 'Alappuzha' }, { '@type': 'State', name: 'Kerala' }],
+  knowsAbout: ['Smartphone repair', 'Mobile phone technician training', 'Chip-level mobile repair', 'Mobile software troubleshooting'],
+  contactPoint: org.phones.map((telephone) => ({ '@type': 'ContactPoint', telephone, contactType: 'customer service', areaServed: 'IN' })),
   address: {
     '@type': 'PostalAddress',
     streetAddress: org.streetAddress,
@@ -72,6 +79,12 @@ export const orgNode = {
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: org.days, opens: org.opens, closes: org.closes }],
   sameAs: [org.facebook, org.instagram, org.youtube],
 };
+/** FAQPage JSON-LD for questions shown on the page (structured data must match visible text). */
+export const faqJsonLd = (items: Faq[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
 export const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 /** WhatsApp chat link to the main number, with optional prefilled text. */
 export const waLink = (text?: string) => `https://wa.me/${org.phones[0].replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
