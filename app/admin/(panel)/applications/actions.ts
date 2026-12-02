@@ -6,11 +6,8 @@ import { adminClient } from '@/app/lib/supabase/admin';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { validateLead } from '@/app/application/fields';
-
-const STATUSES = ['new', 'contacted', 'visited', 'enrolled', 'not_interested'];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const DENIED = "You don't have permission.";
+import { DENIED, UUID } from '@/app/admin/(panel)/_data/action-utils';
+import { STATUSES } from '@/app/admin/(panel)/_data/constants';
 
 export type LeadResult = { ok: true } | { error: string; fieldErrors?: Record<string, string> };
 
@@ -35,17 +32,17 @@ export async function updateLeadStatus(id: string, status: string): Promise<Lead
 // Edit and delete need the service-role client: RLS lets the session client change only status and notes, and has no delete policy.
 export async function updateLead(id: string, input: Record<string, unknown>): Promise<LeadResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (!UUID.test(String(id)) || !input || typeof input !== 'object') return { error: 'Could not save the changes.' };
 
-  const { values, errors } = validateLead(input);
+  const db = adminClient();
+  const { data: old } = await db.from('leads').select('*').eq('id', id).maybeSingle();
+  const { values, errors } = validateLead(input, old?.course);
   const notes = typeof input.notes === 'string' ? input.notes.trim().slice(0, 2000) : '';
   if (Object.keys(errors).length) return { error: 'Fix the highlighted fields.', fieldErrors: errors };
 
   const { message, ...rest } = values;
-  const db = adminClient();
   const next: Record<string, unknown> = { ...rest, message: message || null, notes: notes || null };
-  const { data: old } = await db.from('leads').select('*').eq('id', id).maybeSingle();
   const { data, error } = await db.from('leads').update(next).eq('id', id).select('id');
   if (error || !data?.length) return { error: 'Could not save the changes.' };
 
@@ -59,7 +56,7 @@ export async function updateLead(id: string, input: Record<string, unknown>): Pr
 
 export async function deleteLead(id: string): Promise<LeadResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (!UUID.test(String(id))) return { error: 'Could not delete this.' };
 
   const db = adminClient();

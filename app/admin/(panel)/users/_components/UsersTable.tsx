@@ -6,12 +6,11 @@ import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataT
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
+import { ROLE_LABELS, type Role } from '@/app/admin/(panel)/_data/constants';
 import { deleteUser, setRole } from '@/app/admin/(panel)/users/actions';
 
-export type Role = 'admin' | 'viewer' | 'none';
 export type UserRow = { id: string; email: string; role: Role; lastSignIn: string; created: string; isMe: boolean };
 
-const LABELS: Record<Role, string> = { admin: 'Admin', viewer: 'Viewer', none: 'No access' };
 const TONES = { admin: 'accent', viewer: 'neutral', none: 'neutral' } as const;
 
 function Controls({ user }: { user: UserRow }) {
@@ -22,7 +21,7 @@ function Controls({ user }: { user: UserRow }) {
     const prev = role;
     setRoleState(next);
     start(async () => {
-      const res = await setRole(user.id, next);
+      const res = await setRole(user.id, next).catch(() => ({ error: 'Could not update access. Try again.' }));
       if ('error' in res) {
         setRoleState(prev);
         sileo.error({ title: res.error });
@@ -45,8 +44,8 @@ function Controls({ user }: { user: UserRow }) {
         onChange={(e) => change(e.target.value as Role)}
         className={`min-h-[44px] rounded-btn border border-line bg-lab px-2 text-sm text-ink disabled:opacity-70 ${FOCUS}`}
       >
-        {(Object.keys(LABELS) as Role[]).map((r) => (
-          <option key={r} value={r}>{LABELS[r]}</option>
+        {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (
+          <option key={r} value={r}>{ROLE_LABELS[r]}</option>
         ))}
       </select>
       <ConfirmDelete
@@ -72,7 +71,7 @@ const columns: Column<UserRow>[] = [
       </span>
     ),
   },
-  { key: 'role', label: 'Access', mobile: 'meta', render: (u) => <StatusTag tone={TONES[u.role]}>{LABELS[u.role]}</StatusTag> },
+  { key: 'role', label: 'Access', mobile: 'meta', render: (u) => <StatusTag tone={TONES[u.role]}>{ROLE_LABELS[u.role]}</StatusTag> },
   { key: 'lastSignIn', label: 'Last sign-in (IST)', mobile: 'meta', render: (u) => <span className="whitespace-nowrap">{u.lastSignIn}</span> },
   { key: 'created', label: 'Created', mobile: 'meta', render: (u) => <span className="whitespace-nowrap">{u.created}</span> },
   { key: 'controls', label: 'Manage', mobile: 'meta', render: (u) => <Controls user={u} /> },

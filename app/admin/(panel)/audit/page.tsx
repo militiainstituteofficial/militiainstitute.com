@@ -1,13 +1,13 @@
 import { connection } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
-import { resolveRange, rangeQuery, fmtDay, type Params } from '@/app/admin/(panel)/_data/range';
+import { resolveRange, rangeQuery, fmtDay, istStart, nextDay, one, IST_OFFSET_MS, type Params } from '@/app/admin/(panel)/_data/range';
 import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
 import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
-import { STATUS_LABELS } from '@/app/admin/(panel)/applications/_components/LeadsTable';
+import { ROLE_LABELS, STATUS_LABELS, type Role } from '@/app/admin/(panel)/_data/constants';
 
 type Entry = {
   id: number;
@@ -18,16 +18,23 @@ type Entry = {
   details: Record<string, unknown> | null;
 };
 
-const GROUPS: Record<string, string> = { applications: 'Applications', users: 'Users', exports: 'Exports' };
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const nextDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+// Filter groups: the action prefix each one matches (actions are logged as "<prefix>.<verb>").
+const GROUPS: Record<string, { label: string; prefix: string }> = {
+  applications: { label: 'Applications', prefix: 'lead.' },
+  users: { label: 'Users', prefix: 'user.' },
+  posts: { label: 'Blog posts', prefix: 'post.' },
+  banners: { label: 'Banners', prefix: 'banner.' },
+  testimonials: { label: 'Testimonials', prefix: 'testimonial.' },
+  events: { label: 'Events', prefix: 'event.' },
+  exports: { label: 'Exports', prefix: 'export.' },
+};
+const CAP = 300;
 const SELECT = `min-h-[44px] rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
-const ROLE: Record<string, string> = { admin: 'Admin', viewer: 'Viewer', none: 'No access' };
-const role = (v: unknown) => ROLE[String(v)] ?? String(v);
+const role = (v: unknown) => ROLE_LABELS[String(v) as Role] ?? String(v);
 const status = (v: unknown) => STATUS_LABELS[String(v)] ?? String(v);
 
 function when(at: string) {
-  const ist = new Date(Date.parse(at) + 19800000).toISOString();
+  const ist = new Date(Date.parse(at) + IST_OFFSET_MS).toISOString();
   return `${fmtDay(ist.slice(0, 10))}, ${ist.slice(11, 16)}`;
 }
 
@@ -55,6 +62,14 @@ function sentence(e: Entry): string {
     }
     case 'banner.edit':
       return d.enabled === false ? `Turned off ${t}` : d.enabled === true ? `Turned on ${t}` : `Edited ${t}`;
+    case 'post.create':
+      return `Created ${d.status === 'published' ? 'and published ' : 'draft '}post ${t}`;
+    case 'post.edit': {
+      const f = Array.isArray(d.fields) ? d.fields.join(', ') : '';
+      return `Edited post ${t}${f ? ` (${f})` : ''}`;
+    }
+    case 'post.delete':
+      return `Deleted post ${t}`;
     case 'testimonial.create':
       return `Added testimonial from ${t}`;
     case 'testimonial.edit':
@@ -81,26 +96,25 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const groupP = one(sp.group) ?? '';
   const group = groupP in GROUPS ? groupP : '';
 
-  const supabase = await createClient();
-  let q = supabase
-    .from('audit_log')
-    .select('id, at, actor_email, action, target_label, details')
-    .gte('at', `${r.from}T00:00:00+05:30`)
-    .lt('at', `${nextDay(r.to)}T00:00:00+05:30`)
-    .order('at', { ascending: false })
-    .limit(300);
-  if (group === 'applications') q = q.like('action', 'lead.%');
-  if (group === 'users') q = q.like('action', 'user.%');
-  if (group === 'exports') q = q.eq('action', 'export.csv');
-  // Auth check and query run together; nothing is rendered unless the caller is an admin.
-  const [me, { data, error }] = await Promise.all([requireAdmin(), q]);
+  const me = await requireAdmin();
   if (!me) return <EmptyState title="Only admins can see the audit log." hint="Ask an admin if you need access." />;
 
-  const all = (data ?? []) as Entry[];
-  const actors = [...new Set(all.map((e) => e.actor_email).filter((a): a is string => !!a))].sort();
-  const actorP = one(sp.actor) ?? '';
-  const actor = actors.includes(actorP) ? actorP : '';
-  const rows = actor ? all.filter((e) => e.actor_email === actor) : all;
+  const actor = one(sp.actor) ?? '';
+  const supabase = await createClient();
+  const inRange = <T extends { gte: (c: string, v: string) => T; lt: (c: string, v: string) => T }>(b: T) => b.gte('at', istStart(r.from)).lt('at', istStart(nextDay(r.to)));
+  let q = inRange(supabase.from('audit_log').select('id, at, actor_email, action, target_label, details'))
+    .order('at', { ascending: false })
+    .limit(CAP);
+  if (group) q = q.like('action', `${GROUPS[group].prefix}%`);
+  if (actor) q = q.eq('actor_email', actor);
+  // "Who" options come from their own small query so the filter never depends on the capped list. Capped, so a very busy range may omit rare actors.
+  const [{ data, error }, { data: who }] = await Promise.all([
+    q,
+    inRange(supabase.from('audit_log').select('actor_email')).order('at', { ascending: false }).limit(1000),
+  ]);
+
+  const rows = (data ?? []) as Entry[];
+  const actors = [...new Set([actor, ...(who ?? []).map((e) => e.actor_email)].filter((a): a is string => !!a))].sort();
 
   const rangeParams = rangeQuery(r).split('&').map((p) => p.split('=') as [string, string]);
 
@@ -114,8 +128,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <label htmlFor="f-group" className={LABEL}>Action</label>
           <select id="f-group" name="group" defaultValue={group} className={SELECT}>
             <option value="">All</option>
-            {Object.entries(GROUPS).map(([k, label]) => (
-              <option key={k} value={k}>{label}</option>
+            {Object.entries(GROUPS).map(([k, g]) => (
+              <option key={k} value={k}>{g.label}</option>
             ))}
           </select>
         </div>
@@ -137,16 +151,19 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         ) : rows.length === 0 ? (
           <EmptyState title="No activity for this period" hint="Try a longer date range or clear the filters." />
         ) : (
-          <DataTable
-            caption="Audit log"
-            rows={rows}
-            rowKey={(e) => String(e.id)}
-            columns={[
-              { key: 'at', label: 'When', render: (e) => when(e.at), mobile: 'meta' },
-              { key: 'actor_email', label: 'Who', render: (e) => e.actor_email ?? '-', mobile: 'meta' },
-              { key: 'action', label: 'Action', render: sentence, mobile: 'primary' },
-            ]}
-          />
+          <>
+            <DataTable
+              caption="Audit log"
+              rows={rows}
+              rowKey={(e) => String(e.id)}
+              columns={[
+                { key: 'at', label: 'When', render: (e) => when(e.at), mobile: 'meta' },
+                { key: 'actor_email', label: 'Who', render: (e) => e.actor_email ?? '-', mobile: 'meta' },
+                { key: 'action', label: 'Action', render: sentence, mobile: 'primary' },
+              ]}
+            />
+            {rows.length >= CAP && <p className="mt-3 text-sm text-body">Showing the latest {CAP} entries. Narrow the date range or filters to see older ones.</p>}
+          </>
         )}
       </SectionCard>
     </div>

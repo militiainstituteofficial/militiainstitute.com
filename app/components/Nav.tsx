@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
-import { navLinks, type NavItem } from '@/app/data';
+import { navLinks, org, tel, type NavItem } from '@/app/data';
 import { cx, prefersReducedMotion, type CSSVars, setInert, trapFocus } from '@/app/lib/dom';
 import useOverlay from '@/app/lib/useOverlay';
 
@@ -85,7 +85,7 @@ export default function Nav() {
               );
             })}
           </nav>
-          <a className="btn btn--sm btn--shimmer nav__cta" href="/application" data-magnetic>Apply now <Icon name="arrow" /></a>
+          <NavLink className="btn btn--sm btn--shimmer nav__cta" href="/application" data-magnetic>Apply now <Icon name="arrow" /></NavLink>
           <button className="nav__toggle" type="button" aria-expanded={sheet.want} aria-controls="sheet" aria-label="Open menu" ref={toggleRef} onClick={sheet.show}><Icon name="menu" /></button>
         </div>
       </header>
@@ -108,8 +108,8 @@ export default function Nav() {
           ))}
         </nav>
         <div className="sheet__foot">
-          <a className="btn" href="/application" onClick={() => closeSheet(false)}>Apply now <Icon name="arrow" /></a>
-          <a className="tlink ulink hit" href="tel:+919562660320" onClick={() => closeSheet(false)}><Icon name="phone" /><span>Call +91 95626 60320</span></a>
+          <NavLink className="btn" href="/application" onClick={() => closeSheet(false)}>Apply now <Icon name="arrow" /></NavLink>
+          <a className="tlink ulink hit" href={tel(org.phones[0])} onClick={() => closeSheet(false)}><Icon name="phone" /><span>Call {org.phones[0]}</span></a>
         </div>
       </div>
     </>

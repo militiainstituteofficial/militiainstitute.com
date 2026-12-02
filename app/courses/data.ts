@@ -5,8 +5,9 @@
 // feeInr / durationIso: set to a real value (INR number, ISO 8601 duration like 'P6M') to add `offers` /
 // `hasCourseInstance` to the JSON-LD. While null they stay out of it.
 
-export type CourseImage = { src: string; width: number; height: number; alt: string };
-export type Faq = { q: string; a: string };
+import { courseNames, hours, img, waLink, type Faq, type Img } from '@/app/data';
+
+export type CourseImage = Img;
 export type Module = { title: string; text: string };
 
 export type Course = {
@@ -36,13 +37,7 @@ export type Course = {
   metaDescription: string;
 };
 
-const img = {
-  lab: { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' },
-  board: { src: '/assets/hero-main.webp', width: 768, height: 512, alt: "Technician's gloved hand working a screwdriver on a phone's logic board" },
-  reception: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
-};
-
-export const pending = {
+const pending = {
   duration: '[Duration to be confirmed]',
   fee: '[Fee to be confirmed]',
   eligibility: '[Eligibility to be confirmed]',
@@ -86,7 +81,7 @@ const defaults = {
     { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
     { q: 'Is there placement help?', a: 'Yes, we offer placement assistance. We do not publish placement numbers until they are verified.' },
     { q: 'I want to open my own shop. Can you help?', a: 'Yes. We offer special training for entrepreneurs, including help with taking bank loans.' },
-    { q: 'How do I apply?', a: 'Use the application page, or message us on WhatsApp and we will guide you. We are open Monday to Saturday, 9am to 10pm.' },
+    { q: 'How do I apply?', a: `Use the application page, or message us on WhatsApp and we will guide you. We are open ${hours.spoken}.` },
   ] satisfies Faq[],
 };
 
@@ -94,7 +89,7 @@ export const courses: Course[] = [
   {
     ...defaults,
     slug: 'diploma-in-smart-phone-engineering',
-    name: 'Diploma in Smart Phone Engg',
+    name: courseNames[0],
     level: 1,
     summary: 'The first of three levels in smartphone engineering at Militia. Learn repair and software troubleshooting on real devices.',
     description: [
@@ -115,7 +110,7 @@ export const courses: Course[] = [
   {
     ...defaults,
     slug: 'advanced-diploma-in-smart-phone-engineering',
-    name: 'Advanced Diploma in Smart Phone Engg',
+    name: courseNames[1],
     level: 2,
     summary: 'The second of three levels in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
     description: [
@@ -130,7 +125,7 @@ export const courses: Course[] = [
   {
     ...defaults,
     slug: 'master-diploma-in-smart-phone-engineering',
-    name: 'Master Diploma in Smart Phone Engg',
+    name: courseNames[2],
     level: 3,
     summary: 'The third and highest level in smartphone engineering at Militia. Syllabus details for this level are still to be confirmed.',
     description: [
@@ -138,7 +133,7 @@ export const courses: Course[] = [
       'The live institute site does not yet describe what is taught at this level. [Syllabus and entry requirements to be confirmed.] Message us and we will tell you what the current batch covers.',
     ],
     modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
-    image: img.reception,
+    image: img.institution,
     seoTitle: 'Master Diploma in Smart Phone Engg: Level 3 Training',
     metaDescription: 'Level 3 of 3 at Militia in Mavelikara, Alappuzha. The highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
   },
@@ -147,7 +142,23 @@ export const courses: Course[] = [
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 export const nextLevel = (c: Course) => courses.find((x) => x.level === c.level + 1);
 
-const wa = (text: string) => `https://wa.me/919562660320?text=${encodeURIComponent(text)}`;
 export const enquiryHref = (c?: Course) =>
-  wa(c ? `Hi, I'd like to know about the ${c.name} course (fee, duration and next batch). Name: ` : "Hi, I'd like to know about your courses (fee, duration and next batch). Name: ");
+  waLink(c ? `Hi, I'd like to know about the ${c.name} course (fee, duration and next batch). Name: ` : "Hi, I'd like to know about your courses (fee, duration and next batch). Name: ");
 export const APPLY = '/application';
+
+// Fact rows on each level card of /courses.
+export const compareFacts: { label: string; value: (c: Course) => string }[] = [
+  { label: 'Duration', value: (c) => c.duration },
+  { label: 'Fee', value: (c) => c.fee },
+  { label: 'Eligibility', value: (c) => c.eligibility },
+  { label: 'Certificate', value: (c) => `${c.certificate} ${c.certificateBody}` },
+];
+
+// "Why learn at Militia" bento on /courses: tile 0 is the featured navy panel; the rest fill the 6-column grid.
+export const whyMilitia: { icon: string; title: string; text: string; span: string; tone: 'dark' | 'mist' | 'plain' }[] = [
+  { icon: 'store', title: 'A working service centre', text: 'You train in a lab attached to a real phone service centre, on real devices, not demo units.', span: 'md:col-span-3 md:row-span-2', tone: 'dark' },
+  { icon: 'users', title: 'Trainers from smartphone companies', text: 'Your trainers are working technicians with experience at smartphone companies.', span: 'md:col-span-3', tone: 'plain' },
+  { icon: 'cpu', title: 'A lab with modern equipment', text: 'Hardware and software classes run in a lab with up-to-date tools and equipment.', span: 'md:col-span-3', tone: 'plain' },
+  { icon: 'brief', title: 'Placement assistance', text: 'We help you find your first job once you finish.', span: 'md:col-span-2', tone: 'mist' },
+  { icon: 'award', title: 'Training for entrepreneurs', text: 'Special training if you plan to open your own shop, including help with taking bank loans.', span: 'md:col-span-4', tone: 'plain' },
+];

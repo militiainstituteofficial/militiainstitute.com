@@ -1,9 +1,8 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { BTN, BTN_SECONDARY } from '@/app/admin/(panel)/_components/ui/styles';
-
-const BTN_DANGER = `${BTN} bg-error text-white hover:bg-error/90 disabled:opacity-70`;
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import { BTN_DANGER, BTN_SECONDARY } from '@/app/admin/(panel)/_components/ui/styles';
 
 /**
  * Delete button + confirm popup. Native <dialog> gives the focus trap, Esc to close,
@@ -26,17 +25,27 @@ export default function ConfirmDelete({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const id = useId();
 
   const close = () => { if (!busy) ref.current?.close(); };
+  // A rejected action keeps the dialog open so the error is seen and the delete can be retried.
   const confirm = async () => {
     setBusy(true);
-    try { await onConfirm(); } finally { setBusy(false); ref.current?.close(); }
+    setError('');
+    try {
+      await onConfirm();
+      ref.current?.close();
+    } catch {
+      setError("Couldn't delete this. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} disabled={disabled} aria-label={`Delete ${name}`} className={`${triggerClassName} disabled:opacity-50`}>
+      <button type="button" onClick={() => { setError(''); ref.current?.showModal(); }} disabled={disabled} aria-label={`Delete ${name}`} className={`${triggerClassName} disabled:opacity-50`}>
         Delete
       </button>
       <dialog
@@ -57,6 +66,7 @@ export default function ConfirmDelete({
           <p id={`${id}-d`} className="mt-2 text-sm text-body">
             <span className="break-words font-semibold text-ink">{name}</span> will be deleted. {note}
           </p>
+          <FieldError id={`${id}-e`} text={error} className="mt-3" />
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {/* Cancel gets focus first: the safe choice for a destructive prompt. */}
             <button type="button" autoFocus onClick={close} disabled={busy} className={BTN_SECONDARY}>Cancel</button>

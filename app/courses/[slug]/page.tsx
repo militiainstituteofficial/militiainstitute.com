@@ -1,22 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import IconSprite from '@/app/components/IconSprite';
-import Topbar from '@/app/components/Topbar';
-import Nav from '@/app/components/Nav';
-import Footer from '@/app/components/Footer';
-import FloatingWhatsApp from '@/app/components/FloatingWhatsApp';
-import RevealObserver from '@/app/components/RevealObserver';
-import Magnetic from '@/app/components/Magnetic';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
-import { JsonLd } from '@/app/blog/Shell';
 import PostCard from '@/app/blog/PostCard';
 import StickyRegister from '@/app/events/StickyRegister';
-import { Fact, H2, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
+import { CtaPanel, FaqList, Fact, H2, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/components/ui';
 import { APPLY, courses, enquiryHref, getCourse, nextLevel } from '@/app/courses/data';
-import { FaqList, LevelBadge, breadcrumbJsonLd, courseJsonLd } from '@/app/courses/ui';
-import { org, tel } from '@/app/data';
+import { LevelBadge, breadcrumbJsonLd, courseJsonLd } from '@/app/courses/ui';
+import { hours, org, tel } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 import { getAllPosts, type Post } from '@/app/lib/posts';
+import NavLink from '@/app/components/NavLink';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,15 +20,7 @@ export const generateStaticParams = () => courses.map((c) => ({ slug: c.slug }))
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCourse((await params).slug);
   if (!c) return {};
-  const url = `/courses/${c.slug}`;
-  const full = `${c.seoTitle} | ${org.name}`;
-  return {
-    title: c.seoTitle,
-    description: c.metaDescription,
-    alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: org.name, locale: 'en_IN', title: full, description: c.metaDescription, url, images: [c.image.src] },
-    twitter: { card: 'summary_large_image', title: full, description: c.metaDescription, images: [c.image.src] },
-  };
+  return pageMeta({ title: c.seoTitle, description: c.metaDescription, path: `/courses/${c.slug}`, image: c.image.src });
 }
 
 // Posts in category "Courses" first, then the most recent others; duplicates (canonical set) are skipped.
@@ -53,11 +40,11 @@ export default async function CoursePage({ params }: Props) {
     <>
       <JsonLd data={courseJsonLd(c)} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Courses', path: '/courses' }, { name: c.name, path }])} />
-      <IconSprite />
-      <a className="skip" href="#main">Skip to content</a>
-      <Topbar />
-      <Nav />
-      <main id="main" data-place="course" data-course={c.slug}>
+      <Shell
+        main={{ 'data-place': 'course', 'data-course': c.slug }}
+        footerClass="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
+        after={<StickyRegister href={wa} label="Enquire" text={c.name} />}
+      >
         <section aria-labelledby="course-title" className="pt-6 pb-sec-top md:pt-10">
           <Wrap>
             <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
@@ -83,7 +70,7 @@ export default async function CoursePage({ params }: Props) {
                 <PrimaryButton href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</PrimaryButton>
                 <TextLink icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
               </div>
-              <p className="reveal mt-3 text-sm leading-5 text-body">Opens WhatsApp with your question prefilled. <a className="text-blue underline underline-offset-4 hover:text-blue-deep" href={APPLY}>Apply now</a></p>
+              <p className="reveal mt-3 text-sm leading-5 text-body">Opens WhatsApp with your question prefilled. <NavLink className="text-blue underline underline-offset-4 hover:text-blue-deep" href={APPLY}>Apply now</NavLink></p>
             </div>
             <Photo photo={c.image} badge="Training" priority sizes="(max-width: 768px) 100vw, 480px" className="aspect-4/3 md:col-span-5 md:aspect-4/5" />
           </Wrap>
@@ -99,10 +86,10 @@ export default async function CoursePage({ params }: Props) {
               {c.modules.map((m, i) => (
                 <li key={m.title} className="reveal flex gap-6 border-b border-line px-4 py-5">
                   <span className="w-8 flex-none text-xl font-bold text-blue-deep tabular-nums">{i + 1}</span>
-                  <span className="grid gap-1">
+                  <div className="grid gap-1">
                     <h3 className="text-xl leading-6 font-semibold text-ink">{m.title}</h3>
                     <span className="text-body">{m.text}</span>
-                  </span>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -163,30 +150,19 @@ export default async function CoursePage({ params }: Props) {
           </Section>
         )}
 
-        <section id="final-cta" aria-labelledby="cta-title" className="pt-sec-top pb-sec-top">
-          <Wrap>
-            <div className="reveal relative flex transform-none flex-col gap-8 overflow-hidden rounded-card bg-navy p-8 text-white md:flex-row md:items-center md:justify-between md:gap-12 md:p-16">
-              <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-3/5 size-225 rounded-full bg-blue/35" />
-              <div className="relative max-w-xl">
-                <h2 id="cta-title" className="split text-h2 text-balance">Start the {c.name}</h2>
-                <p className="mt-4 text-white/75">Apply online, or message us for the fee, duration and next batch. Open Monday to Saturday, 9am to 10pm.</p>
-              </div>
-              <div className="relative grid flex-none justify-items-start gap-2">
-                <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
-                <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
-                <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
-              </div>
-            </div>
-          </Wrap>
-        </section>
-      </main>
-      <div className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-        <Footer />
-      </div>
-      <StickyRegister href={wa} date={c.name} label="Enquire" />
-      <FloatingWhatsApp />
-      <RevealObserver />
-      <Magnetic />
+        <CtaPanel
+          className="pt-sec-top pb-sec-top"
+          title={`Start the ${c.name}`}
+          text={`Apply online, or message us for the fee, duration and next batch. Open ${hours.spoken}.`}
+          actions={
+            <>
+              <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
+              <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
+              <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
+            </>
+          }
+        />
+      </Shell>
     </>
   );
 }

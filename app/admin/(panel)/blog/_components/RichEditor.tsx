@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import { editorExtensions, isSafeUrl, shiftHeadings } from '@/app/admin/(panel)/blog/_components/extensions';
 
@@ -25,19 +26,6 @@ function Icon({ name }: { name: string }) {
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
     </svg>
-  );
-}
-
-function Err({ text }: { text: string }) {
-  if (!text) return null;
-  return (
-    <p role="alert" className="flex items-start gap-2 text-sm font-semibold text-error sm:col-span-2">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 flex-none">
-        <path d="M8.3 2.5h7.4l5.8 5.8v7.4l-5.8 5.8H8.3l-5.8-5.8V8.3z" />
-        <path d="M12 7.5v5.5M12 16.5h.01" />
-      </svg>
-      <span>{text}</span>
-    </p>
   );
 }
 
@@ -128,6 +116,7 @@ export default function RichEditor({ value, onChange, invalid, describedBy, labe
   };
   const insertImage = () => {
     const url = img.url.trim();
+    // https only, unlike link/cover: a bare http image would be blocked as mixed content on the https site.
     if (!/^https:\/\/[^\s/]+\S*$/i.test(url)) return setErr('Enter an image address starting with https://.');
     if (!img.alt.trim()) return setErr('Describe the image for people who cannot see it.');
     editor.chain().focus().setImage({ src: url, alt: img.alt.trim().replace(/[[\]]/g, '') }).run();
@@ -213,7 +202,7 @@ export default function RichEditor({ value, onChange, invalid, describedBy, labe
                 className={INPUT}
               />
             </div>
-            <Err text={err} />
+            <FieldError text={err} className="sm:col-span-2" />
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               <button type="button" onClick={applyLink} className={BTN_PRIMARY}>
                 Apply
@@ -254,7 +243,7 @@ export default function RichEditor({ value, onChange, invalid, describedBy, labe
                 className={INPUT}
               />
             </div>
-            <Err text={err} />
+            <FieldError text={err} className="sm:col-span-2" />
             <div className="flex gap-2 sm:col-span-2">
               <button type="button" onClick={insertImage} className={BTN_PRIMARY}>
                 Insert image

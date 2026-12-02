@@ -1,7 +1,8 @@
 import { cache } from 'react';
 import { createClient } from '@/app/lib/supabase/server';
-import { pct, type Banner, type DeltaData } from '@/app/admin/(panel)/_data/analytics';
-import { fmtDay, istDate, type ResolvedRange as R } from '@/app/admin/(panel)/_data/range';
+import { fmt, pct, type Banner, type DeltaData } from '@/app/admin/(panel)/_data/analytics';
+import { STATUS_LABELS } from '@/app/admin/(panel)/_data/constants';
+import { DAY_MS, fmtDay, istDate, type ResolvedRange as R } from '@/app/admin/(panel)/_data/range';
 
 const db = cache(createClient);
 const num = (v: unknown) => Number(v ?? 0) || 0;
@@ -110,8 +111,6 @@ const funnelSteps = (f: FunnelRaw): FunnelStep[] => [
   { label: 'Enrolled', count: num(f.enrolled) },
 ];
 
-const STATUS: [string, string][] = [['new', 'New'], ['contacted', 'Contacted'], ['visited', 'Visited'], ['enrolled', 'Enrolled'], ['not_interested', 'Not interested']];
-
 const hm = (min: number | null) => (min == null ? '–' : min < 60 ? `${Math.round(min)}m` : `${Math.floor(min / 60)}h ${Math.round(min % 60)}m`);
 
 export type FunnelResult = {
@@ -140,7 +139,7 @@ export async function getFunnel(r: R): Promise<FunnelResult> {
       siteToEnrol: pct(num(f.enrolled), num(f.visited), 2),
     },
     courses: f.by_course.map((c) => ({ name: c.course ?? 'Not specified', count: num(c.n), share: total ? Math.round((num(c.n) / total) * 100) : 0 })),
-    statuses: STATUS.map(([k, label]) => ({ label, n: num(f.by_status[k]), hi: k === 'enrolled' })),
+    statuses: Object.entries(STATUS_LABELS).map(([k, label]) => ({ label, n: num(f.by_status[k]), hi: k === 'enrolled' })),
     totalApps: total,
     enrolled: num(f.enrolled),
     empty: !f.visited && !total,
@@ -207,7 +206,7 @@ export async function getBanners(r: R): Promise<BannersResult> {
       name: b.name,
       type: BANNER_TYPE[b.type] ?? b.type,
       dates: `${fmtDay(b.starts_on)} – ${b.ends_on ? fmtDay(b.ends_on) : 'present'}`,
-      daysLive: Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1),
+      daysLive: Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS) + 1),
       views,
       clicks: num(b.clicks),
       close: views ? (num(b.closes) / views) * 100 : 0,
@@ -277,7 +276,7 @@ export async function getContact(r: R): Promise<ContactResult> {
     vs: r.vs,
     pages: c.by_page.map((x) => ({ p: x.path, c: num(x.n) })),
     busiest: top(blocks, 2).map(([h, n], i) => {
-      const v = Math.round((n / total) * 100);
+      const v = total ? Math.round((n / total) * 100) : 0;
       return { label: `${two(h)}:00 – ${two(h + 3)}:00`, value: v, display: `${v}% of clicks`, highlight: i === 0 };
     }),
     peakDays: top(days, 3).map(([d]) => DOW[d]),
@@ -298,11 +297,10 @@ export type ContentResult = {
 
 export async function getContent(r: R): Promise<ContentResult> {
   const c = await cur<ContentRaw>('analytics_content', r);
-  const nf = new Intl.NumberFormat('en-IN');
   return {
     pages: c.pages.map((x) => ({
       p: x.path,
-      v: nf.format(num(x.views)),
+      v: fmt(num(x.views)),
       t: dur(x.avg_seconds == null ? null : num(x.avg_seconds)),
       e: x.exit_pct == null ? '–' : `${num(x.exit_pct)}%`,
     })),

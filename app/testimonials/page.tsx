@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
-import Shell from '@/app/blog/Shell';
-import { Section, Wrap } from '@/app/events/ui';
+import Shell from '@/app/components/Shell';
+import { Section, Wrap } from '@/app/components/ui';
 import Testimonials from '@/app/components/Testimonials';
 import EnquiryCta from '@/app/components/EnquiryCta';
+import { pageMeta } from '@/app/lib/meta';
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Student testimonials',
   description: 'Hear from students who learned mobile repair at Militia in Mavelikara.',
-  alternates: { canonical: '/testimonials' },
-};
+  path: '/testimonials',
+});
 
 export default function TestimonialsPage() {
   return (

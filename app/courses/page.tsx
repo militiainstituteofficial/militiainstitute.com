@@ -1,42 +1,26 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Shell, { JsonLd } from '@/app/blog/Shell';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
 import EventCard from '@/app/events/EventCard';
 import { upcoming } from '@/app/events/data';
-import { H2, IconTile, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
-import { APPLY, courses, enquiryHref, syllabusTopics, type Course } from '@/app/courses/data';
+import { CtaPanel, Faq, H2, IconTile, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/components/ui';
+import { APPLY, compareFacts, courses, enquiryHref, syllabusTopics, whyMilitia, type Course } from '@/app/courses/data';
 import ScrollTimeline from '@/app/courses/ScrollTimeline';
-import { LevelBadge, faqBox, itemListJsonLd } from '@/app/courses/ui';
-import { org, tel } from '@/app/data';
+import { LevelBadge, itemListJsonLd } from '@/app/courses/ui';
+import { hours, img, org, tel } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 
 const title = 'Smartphone engineering courses in Mavelikara';
 const description = 'Diploma, Advanced Diploma and Master Diploma in Smart Phone Engg at Militia, Mavelikara, Alappuzha. Compare the three levels and enquire on WhatsApp.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/courses' },
-  openGraph: { type: 'website', siteName: org.name, locale: 'en_IN', title: `${title} | ${org.name}`, description, url: '/courses', images: ['/assets/hero-lab.webp'] },
-  twitter: { card: 'summary_large_image', title: `${title} | ${org.name}`, description, images: ['/assets/hero-lab.webp'] },
+export const metadata = pageMeta({ title, description, path: '/courses', image: img.lab.src });
+
+const tone = {
+  dark: 'border-navy bg-navy text-white md:gap-16',
+  mist: 'border-line bg-mist',
+  plain: 'border-line bg-white',
 };
-
-const facts: { label: string; value: (c: Course) => string }[] = [
-  { label: 'Duration', value: (c) => c.duration },
-  { label: 'Fee', value: (c) => c.fee },
-  { label: 'Eligibility', value: (c) => c.eligibility },
-  { label: 'Certificate', value: (c) => `${c.certificate} ${c.certificateBody}` },
-];
-
-// Bento: tile 0 is the featured navy panel; the rest fill the 6-column grid.
-const why: { icon: string; title: string; text: string; span: string }[] = [
-  { icon: 'store', title: 'A working service centre', text: 'You train in a lab attached to a real phone service centre, on real devices, not demo units.', span: 'md:col-span-3 md:row-span-2' },
-  { icon: 'users', title: 'Trainers from smartphone companies', text: 'Your trainers are working technicians with experience at smartphone companies.', span: 'md:col-span-3' },
-  { icon: 'cpu', title: 'A lab with modern equipment', text: 'Hardware and software classes run in a lab with up-to-date tools and equipment.', span: 'md:col-span-3' },
-  { icon: 'brief', title: 'Placement assistance', text: 'We help you find your first job once you finish.', span: 'md:col-span-2' },
-  { icon: 'award', title: 'Training for entrepreneurs', text: 'Special training if you plan to open your own shop, including help with taking bank loans.', span: 'md:col-span-4' },
-];
 
 // One path, level 1 to 3: a vertical timeline with the line on the left, animated by ScrollTimeline (GSAP).
 function LevelStep({ c }: { c: Course }) {
@@ -54,7 +38,7 @@ function LevelStep({ c }: { c: Course }) {
           </h3>
           <p className="text-body">{c.summary}</p>
           <dl className="grid gap-x-8 gap-y-3 rounded-xl bg-lab p-4 sm:grid-cols-2">
-            {facts.map((f) => (
+            {compareFacts.map((f) => (
               <div key={f.label} className="text-sm leading-5">
                 <dt className="text-body">{f.label}</dt>
                 <dd className="font-semibold text-ink tabular-nums">{f.value(c)}</dd>
@@ -111,15 +95,15 @@ export default async function CoursesPage() {
             <p className="reveal max-w-prose text-lead text-body md:col-span-6">One business, one roof: you train where phones are repaired every day.</p>
           </div>
           <ul className="reveal-group grid gap-4 md:grid-cols-6">
-            {why.map((w, i) => {
-              const dark = i === 0;
+            {whyMilitia.map((w) => {
+              const dark = w.tone === 'dark';
               return (
-                <li key={w.title} className={`reveal flex flex-col justify-between gap-8 rounded-card border p-6 md:p-8 ${w.span} ${dark ? 'border-navy bg-navy text-white md:gap-16' : i === 3 ? 'border-line bg-mist' : 'border-line bg-white'}`}>
+                <li key={w.title} className={`reveal flex flex-col justify-between gap-8 rounded-card border p-6 md:p-8 ${w.span} ${tone[w.tone]}`}>
                   <IconTile name={w.icon} />
-                  <span className="grid gap-2">
+                  <div className="grid gap-2">
                     <h3 className={dark ? 'text-2xl leading-8 font-semibold text-balance md:text-3xl md:leading-9' : 'text-xl leading-6 font-semibold text-ink'}>{w.title}</h3>
                     <span className={dark ? 'max-w-prose text-white/75' : 'text-body'}>{w.text}</span>
-                  </span>
+                  </div>
                 </li>
               );
             })}
@@ -140,17 +124,17 @@ export default async function CoursesPage() {
             {syllabusTopics.map((t) => (
               <li key={t.title} className="reveal flex flex-col gap-6 rounded-card border border-line bg-white p-6 md:p-8">
                 <IconTile name={t.icon} />
-                <span className="grid gap-2">
+                <div className="grid gap-2">
                   <h3 className="text-xl leading-6 font-semibold text-ink">{t.title}</h3>
                   <span className="text-body">{t.text}</span>
-                </span>
+                </div>
               </li>
             ))}
             <li className="reveal flex flex-col justify-between gap-6 rounded-card bg-navy p-6 text-white sm:col-span-2 md:flex-row md:items-center md:p-8">
-              <span className="grid gap-2">
+              <div className="grid gap-2">
                 <h3 className="text-xl leading-6 font-semibold">Practised on real phones</h3>
                 <span className="max-w-prose text-white/75">You practise on real devices, not demo units, with test equipment, soldering tools and diagnostic software.</span>
-              </span>
+              </div>
               <Icon name="check" className="flex-none text-4xl text-white/60" />
             </li>
           </ul>
@@ -176,44 +160,32 @@ export default async function CoursesPage() {
             <p className="reveal max-w-prose text-lead text-body">Answers to what students ask most. Anything else, ask us directly.</p>
             <div className="reveal grid gap-4 rounded-card bg-navy p-6 text-white md:p-8">
               <h3 className="text-xl leading-6 font-semibold">Still have a question?</h3>
-              <p className="text-white/75">Open Monday to Saturday, 9am to 10pm.</p>
+              <p className="text-white/75">Open {hours.spoken}.</p>
               <div className="grid justify-items-start gap-1">
                 <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Message us on WhatsApp</TextLink>
                 <TextLink light icon="phone" href={tel(org.phones[0])}>Call {org.phones[0]}</TextLink>
               </div>
             </div>
           </div>
-          {/* Each question is its own panel; the open one gets a blue outline. Same native <details> animation as FaqList. */}
+          {/* Each question is its own panel; the open one gets a blue outline. */}
           <div className="reveal-group grid gap-3 md:col-span-7">
-            {faq.map((f, i) => (
-              <details key={f.q} open={i === 0} className={`reveal rounded-card border border-line bg-white px-6 open:border-blue open:shadow-card ${faqBox.replace('border-b border-line ', '')}`}>
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg leading-6 font-semibold text-ink marker:content-none hover:text-blue-deep [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-chip bg-mist text-lg text-blue motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out-expo group-open:rotate-90"><Icon name="arrow" /></span>
-                </summary>
-                <p className="max-w-prose pb-6 leading-relaxed text-body">{f.a}</p>
-              </details>
-            ))}
+            {faq.map((f, i) => <Faq key={f.q} {...f} panel open={i === 0} />)}
           </div>
         </Wrap>
       </Section>
 
-      <section data-place="course" id="final-cta" aria-labelledby="cta-title" className="pb-sec-top">
-        <Wrap>
-          <div className="reveal relative flex transform-none flex-col gap-8 overflow-hidden rounded-card bg-navy p-8 text-white md:flex-row md:items-center md:justify-between md:gap-12 md:p-16">
-            <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-3/5 size-225 rounded-full bg-blue/35" />
-            <div className="relative max-w-xl">
-              <h2 id="cta-title" className="split text-h2 text-balance">Ready to start your career as a mobile technician?</h2>
-              <p className="mt-4 text-white/75">Apply online, or message us and we will help you pick a level. Open Monday to Saturday, 9am to 10pm.</p>
-            </div>
-            <div className="relative grid flex-none justify-items-start gap-2">
-              <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
-              <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
-              <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
-            </div>
-          </div>
-        </Wrap>
-      </section>
+      <CtaPanel
+        place="course"
+        title="Ready to start your career as a mobile technician?"
+        text={`Apply online, or message us and we will help you pick a level. Open ${hours.spoken}.`}
+        actions={
+          <>
+            <PrimaryButton href={APPLY} tone="white">Apply now</PrimaryButton>
+            <TextLink light icon="wa" href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</TextLink>
+            <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
+          </>
+        }
+      />
     </Shell>
   );
 }

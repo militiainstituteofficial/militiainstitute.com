@@ -2,7 +2,8 @@ import { createHmac } from 'node:crypto';
 
 export type Channel = 'google' | 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'direct' | 'other';
 
-const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp(?!.*mobile)/i;
+// (?<!cu): a bare /bot/ also matches CUBOT phones ("CUBOT X30"). Link-preview fetchers (facebookexternalhit, WhatsApp without "Mobile") count as bots.
+const BOT = /(?<!cu)bot|crawl|spider|slurp|headless|lighthouse|preview|inspectiontool|mediapartners|facebookexternalhit|whatsapp(?!.*mobile)/i;
 export const isBot = (ua: string): boolean => !ua || BOT.test(ua);
 
 /** First-party, cookie-less id: HMAC(HMAC(salt, IST date), host|ip|ua), 32 hex. Rotates daily; raw IP/UA never stored. */
@@ -12,7 +13,8 @@ export function visitorHash(h: Headers): string {
   // Fail closed: an empty salt would make the hash brute-forceable back to the IP.
   if (!salt) throw new Error('ANALYTICS_SALT is not set');
   const key = createHmac('sha256', salt).update(day).digest();
-  const ip = (h.get('x-real-ip') ?? h.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  // The first x-forwarded-for hop is client-supplied; x-real-ip is platform-set, else take the last (proxy-appended) hop.
+  const ip = (h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',').pop() ?? '').trim();
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? '';
   return createHmac('sha256', key).update(`${host}|${ip}|${h.get('user-agent') ?? ''}`).digest('hex').slice(0, 32);
 }

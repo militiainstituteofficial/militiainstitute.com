@@ -14,11 +14,23 @@ const config: NextConfig = {
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{ protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/banner-images/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/testimonial-photos/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/event-photos/**' }] : []),
     ],
   },
+  // shortcut: this limit also applies to the public submitLead action, so anyone can post up to 9 MB there; add a per-action cap if abused.
   // Banner photo uploads go through a server action; the browser shrinks them to WebP first (2 MB cap in storage); a past event sends up to 4.
   experimental: { serverActions: { bodySizeLimit: '9mb' } },
   // 'use cache' + cacheTag/cacheLife for cached reads (app/lib/banners, posts, testimonials, home page).
   cacheComponents: true,
   partialPrefetching: true,
+  headers: async () => [{
+    source: '/:path*',
+    headers: [
+      // SAMEORIGIN, not DENY: the splash embeds /assets/loader.svg in an <object>, which counts as a frame.
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }, // frame-ancestors only: inline scripts exist, so no full CSP
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+    ],
+  }],
   // The old course landing page had no per-course pages; it now maps to the courses index.
   redirects: async () => [{ source: '/mobile-phone-technician-course-in-alappuzha-kerala', destination: '/courses', permanent: true }, ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }))],
 };

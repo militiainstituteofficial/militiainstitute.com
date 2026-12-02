@@ -11,14 +11,15 @@ export default async function Testimonials({ bare = false }: { bare?: boolean })
   const first = all.find((t) => t.featured) ?? all[0];
   const testimonials = [first, ...all.filter((t) => t !== first)];
   const slides = testimonials.map((t) => {
-    const stars = Array.from({ length: t.rating ?? 5 });
+    const stars = Array.from({ length: Math.min(5, Math.max(0, Math.round(t.rating ?? 5))) });
+    const initial = t.name[0] ?? '?';
     return {
       name: t.name,
-      thumb: t.photo ? <Image src={t.photo} alt="" width={52} height={52} sizes="52px" /> : t.name[0],
+      thumb: t.photo ? <Image src={t.photo} alt="" width={52} height={52} sizes="52px" /> : initial,
       body: (
         <>
           <div className="spot__photo" aria-hidden="true">
-            {t.photo ? <Image src={t.photo} alt="" fill sizes="(max-width: 900px) 360px, 420px" /> : <span>{t.name[0]}</span>}
+            {t.photo ? <Image src={t.photo} alt="" fill sizes="(max-width: 900px) 360px, 420px" /> : <span>{initial}</span>}
           </div>
           <figure className="spot__quote">
             <div className="stars" role="img" aria-label={`${stars.length} out of 5 stars`}>

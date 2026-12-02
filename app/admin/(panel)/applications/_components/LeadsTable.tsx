@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { STATUS_LABELS } from '@/app/admin/(panel)/_data/constants';
 import { sileo } from 'sileo';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
-import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EditLead from '@/app/admin/(panel)/applications/_components/EditLead';
 import { deleteLead, updateLeadStatus } from '@/app/admin/(panel)/applications/actions';
@@ -26,13 +27,6 @@ export type Lead = {
   status: string;
 };
 
-export const STATUS_LABELS: Record<string, string> = {
-  new: 'New',
-  contacted: 'Contacted',
-  visited: 'Visited',
-  enrolled: 'Enrolled',
-  not_interested: 'Not interested',
-};
 
 const KIND_LABELS: Record<string, string> = { application: 'Application', enquiry: 'Enquiry' };
 const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '-');
@@ -46,11 +40,16 @@ function StatusSelect({ lead }: { lead: Lead }) {
     const prev = value;
     setValue(next);
     start(async () => {
-      const res = await updateLeadStatus(lead.id, next);
-      if ('error' in res) {
+      try {
+        const res = await updateLeadStatus(lead.id, next);
+        if ('error' in res) {
+          setValue(prev);
+          sileo.error({ title: res.error });
+        } else sileo.success({ title: 'Status updated' });
+      } catch {
         setValue(prev);
-        sileo.error({ title: res.error });
-      } else sileo.success({ title: 'Status updated' });
+        sileo.error({ title: 'Could not update the status. Check your connection and try again.' });
+      }
     });
   };
 
@@ -70,6 +69,7 @@ function StatusSelect({ lead }: { lead: Lead }) {
 }
 
 function Manage({ lead }: { lead: Lead }) {
+  // A rejected delete is left for ConfirmDelete, which keeps its dialog open and shows the error.
   const remove = async () => {
     const res = await deleteLead(lead.id);
     if ('error' in res) sileo.error({ title: res.error });
@@ -103,7 +103,8 @@ const columns: Column<Lead>[] = [
   { key: 'course', label: 'Course', mobile: 'meta', render: (l) => l.course ?? '-' },
   { key: 'place', label: 'District / town', mobile: 'meta' },
   { key: 'channel', label: 'Channel', mobile: 'meta', render: (l) => cap(l.channel) },
-  { key: 'status', label: 'Status', mobile: 'meta', render: (l) => <StatusSelect lead={l} /> },
+  // Keyed by status so a revalidated value (e.g. changed by another admin) resets the local state.
+  { key: 'status', label: 'Status', mobile: 'meta', render: (l) => <StatusSelect key={l.status} lead={l} /> },
   {
     key: 'notes',
     label: 'Notes',

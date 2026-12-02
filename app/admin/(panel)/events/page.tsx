@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 import { createClient } from '@/app/lib/supabase/server';
+import { istToday } from '@/app/admin/(panel)/_data/range';
 import { EVENT_COLUMNS, eventPhotoUrl, type EventRow as DbRow } from '@/app/events/data';
 import EventManager from '@/app/admin/(panel)/events/EventManager';
 
@@ -14,7 +15,7 @@ const TABS = [{ key: 'upcoming', label: 'Upcoming' }, { key: 'past', label: 'Pas
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const tab = (await searchParams).tab === 'past' ? 'past' : 'upcoming';
   await connection(); // "today" needs request time under cacheComponents
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const today = istToday();
   const supabase = await createClient();
   // Upcoming: today or later, soonest first. Past: before today, newest first.
   const q = supabase.from('event_listings').select(EVENT_COLUMNS);

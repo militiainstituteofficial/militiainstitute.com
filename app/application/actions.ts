@@ -16,16 +16,16 @@ export async function submitLead(_: FormState, fd: FormData): Promise<FormState>
   const { kind, message, ...rest } = values;
 
   const h = await headers();
-  if (isBot(h.get('user-agent') ?? '')) return { ok: true };
+  if (isBot(h.get('user-agent') ?? '')) return { ok: true }; // crawlers and UA-less scripts: fake success
 
   let refHost: string | null = null;
   try {
     const u = new URL(h.get('referer') ?? '');
     refHost = u.host === h.get('host') ? null : u.hostname;
-  } catch {}
+  } catch {} // absent or malformed referer: leave refHost null
 
   // Never lose a lead over analytics config: fall back to a random id if the salt is missing.
-  const safeVisitor = (hh: Headers) => { try { return visitorHash(hh); } catch { return crypto.randomUUID().replace(/-/g, ''); } };
+  const safeVisitor = (hh: Headers) => { try { return visitorHash(hh); } catch (e) { console.error('visitorHash failed', e); return crypto.randomUUID().replace(/-/g, ''); } };
   const lead = { kind, ...rest, ...(message && { message }) };
   const ev = {
     visitor: safeVisitor(h),

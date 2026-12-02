@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
-import Shell from '@/app/blog/Shell';
-import { Section, Wrap } from '@/app/events/ui';
+import Shell from '@/app/components/Shell';
+import { Section, Wrap } from '@/app/components/ui';
+import { pageMeta } from '@/app/lib/meta';
 import Services from '@/app/components/Services';
 import EnquiryCta from '@/app/components/EnquiryCta';
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Mobile phone repairs in Mavelikara',
   description: 'Fast, professional phone repairs with high-quality parts at the Militia service centre in Mavelikara.',
-  alternates: { canonical: '/repairs' },
-};
+  path: '/repairs',
+});
 
 export default function RepairsPage() {
   return (

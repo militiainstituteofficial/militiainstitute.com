@@ -20,7 +20,12 @@
 @source "./admin";
 @source "./application";
 @source "./gallery";
+@source "./contact";
+@source "./repairs";
+@source "./testimonials";
 @source "./_status";
+/* Shared Tailwind-class components. The rest of app/components uses the home CSS and is deliberately not scanned. */
+@source "./components/ui.tsx";
 @source "./not-found.tsx";
 @source "./error.tsx";
 @source "./global-error.tsx";

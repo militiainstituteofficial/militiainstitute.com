@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import { canvasToWebp, clamp, cropKey, useDrag } from '@/app/admin/(panel)/_components/image';
 import { BTN_SECONDARY, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { MAX_AVATAR_BYTES } from '@/app/admin/(panel)/_data/constants';
 
 /** "keep" = the saved photo (or none), "remove" = back to the initial letter, "new" = `pick` will be cropped and uploaded. */
 export type AvatarState = { mode: 'keep' | 'remove' | 'new'; saved: string | null; pick: Pick | null };
@@ -9,7 +12,6 @@ type Pick = { bmp: ImageBitmap; url: string; zoom: number; cx: number; cy: numbe
 
 const F = 208; // crop window, px
 const OUT = 256; // saved photo, px square
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Size of the photo inside the crop window: covers it at zoom 1. */
 const shown = (p: Pick) => { const s = (F / Math.min(p.bmp.width, p.bmp.height)) * p.zoom; return { w: p.bmp.width * s, h: p.bmp.height * s }; };
@@ -24,18 +26,18 @@ export async function renderAvatar(p: Pick): Promise<Blob> {
   const g = c.getContext('2d')!;
   g.imageSmoothingQuality = 'high';
   g.drawImage(p.bmp, (F / 2 + p.cx - w / 2) * k, (F / 2 + p.cy - h / 2) * k, w * k, h * k);
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.86));
-  if (!blob || blob.type !== 'image/webp') throw new Error('This browser cannot convert photos. Try Chrome, Edge or Firefox.');
-  return blob;
+  return canvasToWebp(c, [0.86, 0.7, 0.55], MAX_AVATAR_BYTES, 'This photo is too detailed to fit under 512 KB. Try a smaller one.');
 }
 
 export default function AvatarField({ id, name, value, onChange, disabled, error }: {
   id: string; name: string; value: AvatarState; onChange: (v: AvatarState) => void; disabled: boolean; error?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const drag = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [local, setLocal] = useState('');
+  const [note, setNote] = useState('');
+  // `pick` finishes after an await: write through the latest value so edits made meanwhile survive.
+  const latest = useRef(value);
+  latest.current = value;
   const p = value.mode === 'new' ? value.pick : null;
   const current = value.mode === 'keep' ? value.saved : null;
 
@@ -47,11 +49,12 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
   async function pick(file: File | undefined) {
     if (!file) return;
     setLocal('');
+    setNote('');
     try {
       if (!file.type.startsWith('image/')) throw new Error();
       const bmp = await createImageBitmap(file);
-      if (Math.min(bmp.width, bmp.height) < 128) setLocal('This photo is small and may look blurry.');
-      onChange({ ...value, mode: 'new', pick: { bmp, url: URL.createObjectURL(file), zoom: 1, cx: 0, cy: 0 } });
+      if (Math.min(bmp.width, bmp.height) < 128) setNote('This photo is small and may look blurry.');
+      onChange({ ...latest.current, mode: 'new', pick: { bmp, url: URL.createObjectURL(file), zoom: 1, cx: 0, cy: 0 } });
     } catch {
       setLocal('This file could not be opened as a photo. Use a JPG, PNG or WebP.');
     } finally {
@@ -60,32 +63,21 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
   }
   const set = (q: Partial<Pick>) => p && onChange({ ...value, pick: fit({ ...p, ...q }) });
 
-  const down = (e: PointerEvent) => {
-    if (!p || disabled || e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, cx: p.cx, cy: p.cy };
-    setDragging(true);
-  };
-  const move = (e: PointerEvent) => { const d = drag.current; if (d) set({ cx: d.cx + e.clientX - d.x, cy: d.cy + e.clientY - d.y }); };
-  const up = () => { drag.current = null; setDragging(false); };
+  const { dragging, begin, handlers } = useDrag((dx, dy, from: { cx: number; cy: number }) => set({ cx: from.cx + dx, cy: from.cy + dy }));
+  const down = (e: PointerEvent) => { if (p && !disabled) begin(e, { cx: p.cx, cy: p.cy }); };
   const key = (e: KeyboardEvent) => {
-    if (!p) return;
+    const k = p && cropKey(e);
+    if (!p || !k) return;
     const s = e.shiftKey ? 20 : 4;
-    const k: Record<string, Partial<Pick>> = {
-      ArrowLeft: { cx: p.cx - s }, ArrowRight: { cx: p.cx + s }, ArrowUp: { cy: p.cy - s }, ArrowDown: { cy: p.cy + s },
-      '+': { zoom: clamp(p.zoom + 0.1, 1, 3) }, '=': { zoom: clamp(p.zoom + 0.1, 1, 3) }, '-': { zoom: clamp(p.zoom - 0.1, 1, 3) },
-    };
-    if (!k[e.key]) return;
-    e.preventDefault();
-    set(k[e.key]);
+    set({ cx: p.cx + k.dx * s, cy: p.cy + k.dy * s, zoom: clamp(p.zoom + k.dz, 1, 3) });
   };
 
   const size = p && shown(p);
-  const msg = error || local;
+  const describedBy = [error || local ? `${id}-av-e` : '', note ? `${id}-av-n` : ''].join(' ').trim() || undefined;
   const initial = name.trim()[0]?.toUpperCase() || '?';
 
   return (
-    <fieldset aria-describedby={msg ? `${id}-av-e` : undefined}>
+    <fieldset aria-describedby={describedBy}>
       <legend className={LABEL}>Profile photo <span className="font-normal text-body">(optional)</span></legend>
       <div className="flex flex-wrap items-center gap-5">
         {p && size ? (
@@ -94,8 +86,11 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
               tabIndex={disabled ? -1 : 0}
               role="slider"
               aria-label="Photo crop. Arrow keys move the photo, plus and minus zoom."
+              aria-valuemin={1}
+              aria-valuemax={3}
+              aria-valuenow={p.zoom}
               aria-valuetext={`${p.zoom.toFixed(1)}× zoom`}
-              onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onKeyDown={key}
+              onPointerDown={down} {...handlers} onKeyDown={key}
               className={`relative overflow-hidden rounded-card bg-navy select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               style={{ width: F, height: F, touchAction: 'none' }}
             >
@@ -103,7 +98,7 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
               <img src={p.url} alt="" draggable={false} className="pointer-events-none absolute max-w-none"
                 style={{ width: size.w, height: size.h, left: F / 2 + p.cx - size.w / 2, top: F / 2 + p.cy - size.h / 2 }} />
               {/* The site shows the photo as a rounded square: dim the corners it cuts off. */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22%] shadow-[0_0_0_999px_rgb(11_31_58/.55)] ring-2 ring-inset ring-white/70" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22%] shadow-[0_0_0_999px_color-mix(in_srgb,var(--color-navy)_55%,transparent)] ring-2 ring-inset ring-white/70" />
             </div>
             <label className="grid gap-1 text-sm font-medium text-ink" style={{ width: F }}>
               <span className="flex justify-between">Zoom <span className="tabular-nums text-body">{p.zoom.toFixed(1)}×</span></span>
@@ -125,14 +120,15 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
             <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => pick(e.target.files?.[0])} />
             <button type="button" disabled={disabled} onClick={() => input.current?.click()} className={`${BTN_SECONDARY} disabled:opacity-50`}>{p || current ? 'Replace photo' : 'Choose photo'}</button>
             {(p || current) && (
-              <button type="button" disabled={disabled} onClick={() => { setLocal(''); onChange({ ...value, mode: value.saved && p ? 'keep' : 'remove', pick: null }); }} className={BTN_SECONDARY}>
+              <button type="button" disabled={disabled} onClick={() => { setLocal(''); setNote(''); onChange({ ...value, mode: value.saved && p ? 'keep' : 'remove', pick: null }); }} className={BTN_SECONDARY}>
                 {p && value.saved ? 'Keep current photo' : 'Remove photo'}
               </button>
             )}
           </div>
         </div>
       </div>
-      {msg && <p id={`${id}-av-e`} role="alert" className="mt-1.5 text-sm text-ink">{error ? 'Error: ' : 'Note: '}{msg}</p>}
+      <FieldError id={`${id}-av-e`} text={error || local} />
+      {note && <p id={`${id}-av-n`} role="status" className="mt-1.5 text-sm text-body">Note: {note}</p>}
     </fieldset>
   );
 }

@@ -7,9 +7,11 @@ import BannerImage from '@/app/components/BannerImage';
 import PhotoField, { type PhotoState } from '@/app/admin/(panel)/site-banners/PhotoField';
 import Icon from '@/app/components/Icon';
 import IconSprite from '@/app/components/IconSprite';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
-import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
+import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import Switch from '@/app/admin/(panel)/_components/ui/Switch';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
 import { saveBanner, setBannerEnabled } from '@/app/admin/(panel)/site-banners/actions';
 
 export type BannerRow = { id: BannerId; enabled: boolean; title: string; body: string; icon: BannerIcon; startsOn: string; endsOn: string | null; photo: BannerPhoto | null };
@@ -31,9 +33,11 @@ export default function BannerControls({ rows }: { rows: BannerRow[] }) {
   return (
     <section aria-labelledby="site-banners-h" className="space-y-4">
       <IconSprite />
-      <div className={`${CARD} p-4 sm:p-6`}>
-        <h2 id="site-banners-h" className="text-base font-semibold text-ink">Banners on the home page</h2>
-        <p className="mt-1 text-sm text-body">A banner shows when it is on and today is between its start and end dates. The corner popup is labelled New for its first 7 days, Ends soon in its last 3 days and Last day on its end date. Changes go live as soon as you save; date changes take effect within an hour.</p>
+      <div className={CARD_HEAD}>
+        <div className="min-w-0 max-w-2xl">
+          <h2 id="site-banners-h" className="text-base font-semibold text-ink">Banners on the home page</h2>
+          <p className="mt-1 text-sm text-body">A banner shows when it is on and today is between its start and end dates. The corner popup is labelled New for its first 7 days, Ends soon in its last 3 days and Last day on its end date. Changes go live as soon as you save; date changes take effect within an hour.</p>
+        </div>
       </div>
       <ul className="space-y-4">
         {rows.map((r) => <BannerCard key={r.id} row={r} canEdit={canEdit} />)}
@@ -123,19 +127,22 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
         if (photo.mode === 'new' && photo.blob) f.set('file', photo.blob, 'photo.webp');
         f.set('x', String(photo.x)); f.set('y', String(photo.y)); f.set('zoom', String(photo.zoom)); f.set('alt', photo.alt.trim());
       }
-      const res = await saveBanner(row.id, f);
-      if ('error' in res) {
-        setErrors(res.fieldErrors ?? {});
-        sileo.error({ title: res.error });
-        return;
+      try {
+        const res = await saveBanner(row.id, f);
+        if ('error' in res) {
+          setErrors(res.fieldErrors ?? {});
+          sileo.error({ title: res.error });
+          return;
+        }
+        sileo.success({ title: `${d.name} saved` });
+        onDone();
+      } catch {
+        sileo.error({ title: 'Could not save the banner. Check your connection and try again.' });
       }
-      sileo.success({ title: `${d.name} saved` });
-      onDone();
     });
   }
 
-  const err = (k: keyof Errors) => errors[k] && <p id={`${id}-${k}-e`} role="alert" className="mt-1.5 text-sm text-ink">Error: {errors[k]}</p>;
-  const a11y = (k: keyof Errors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${id}-${k}-e` : undefined });
+  const { err, a11y } = fieldErrors(id, errors);
 
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
@@ -191,16 +198,6 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
   );
 }
 
-function Switch({ checked, disabled, onChange, label }: { checked: boolean; disabled?: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm font-medium text-ink has-disabled:cursor-not-allowed has-disabled:opacity-60">
-      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-blue peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
-      {label}
-    </label>
-  );
-}
-
 /** On/off straight from the card; flips at once and rolls back if the save fails. */
 function QuickToggle({ row }: { row: BannerRow }) {
   const name = BANNER_DEFAULTS[row.id].name;
@@ -208,9 +205,13 @@ function QuickToggle({ row }: { row: BannerRow }) {
   const [pending, start] = useTransition();
   const toggle = (v: boolean) => start(async () => {
     setOn(v);
-    const res = await setBannerEnabled(row.id, v);
-    if ('error' in res) sileo.error({ title: res.error });
-    else sileo.success({ title: `${name} turned ${v ? 'on' : 'off'}` });
+    try {
+      const res = await setBannerEnabled(row.id, v);
+      if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: `${name} turned ${v ? 'on' : 'off'}` });
+    } catch {
+      sileo.error({ title: `Could not turn ${name} ${v ? 'on' : 'off'}. Check your connection and try again.` });
+    }
   });
   return <Switch checked={on} disabled={pending} onChange={toggle} label="Show on site" />;
 }

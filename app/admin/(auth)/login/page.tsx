@@ -14,7 +14,7 @@ type SP = Promise<{ denied?: string }>;
 async function Denied({ searchParams }: { searchParams: SP }) {
   if ((await searchParams).denied !== '1') return null;
   return (
-    <p role="alert" className="mb-4 text-sm font-medium text-red-700">
+    <p role="alert" className="mb-4 text-sm font-medium text-error">
       This account has no admin access
     </p>
   );

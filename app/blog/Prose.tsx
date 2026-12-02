@@ -43,7 +43,7 @@ export default function Prose({ content, minLevel, slugs }: { content: string; m
     // Body images have unknown sizes: a lazy plain img, capped to the column by prose.
     img: ({ node: _node, alt = '', src, ...props }: WithNode<'img'>) => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img alt={alt} src={typeof src === 'string' ? src : undefined} loading="lazy" {...props} />
+      <img alt={alt} src={typeof src === 'string' ? src : undefined} loading="lazy" decoding="async" {...props} />
     ),
   };
   return (

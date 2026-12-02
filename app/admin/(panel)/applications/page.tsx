@@ -1,15 +1,15 @@
 import { connection } from 'next/server';
 import { createClient } from '@/app/lib/supabase/server';
-import { resolveRange, rangeQuery, istDate, type Params } from '@/app/admin/(panel)/_data/range';
+import { resolveRange, rangeQuery, istDate, istStart, nextDay, one, type Params } from '@/app/admin/(panel)/_data/range';
 import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
-import LeadsTable, { STATUS_LABELS, type Lead } from '@/app/admin/(panel)/applications/_components/LeadsTable';
+import LeadsTable, { type Lead } from '@/app/admin/(panel)/applications/_components/LeadsTable';
+import { STATUS_LABELS } from '@/app/admin/(panel)/_data/constants';
 
 const KINDS = ['application', 'enquiry'];
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const nextDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+const CAP = 500;
 const SELECT = `min-h-[44px] rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
 
 export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -25,15 +25,16 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   let q = supabase
     .from('leads')
     .select('id, created_at, kind, name, phone, course, district, town, message, notes, channel, status')
-    .gte('created_at', `${r.from}T00:00:00+05:30`)
-    .lt('created_at', `${nextDay(r.to)}T00:00:00+05:30`)
+    .gte('created_at', istStart(r.from))
+    .lt('created_at', istStart(nextDay(r.to)))
     .order('created_at', { ascending: false })
-    .limit(500);
+    .limit(CAP + 1); // one extra row tells us the cap was hit
   if (kind) q = q.eq('kind', kind);
   if (status) q = q.eq('status', status);
   const { data, error } = await q;
 
-  const rows: Lead[] = (data ?? []).map((l) => ({
+  const capped = (data?.length ?? 0) > CAP;
+  const rows: Lead[] = (data ?? []).slice(0, CAP).map((l) => ({
     id: l.id,
     day: istDate(l.created_at),
     kind: l.kind,
@@ -77,7 +78,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         <button type="submit" className={BTN_SECONDARY}>Apply filters</button>
       </FilterForm>
 
-      <SectionCard id="leads-title" title="Applications and enquiries">
+      <SectionCard id="leads-title" title="Applications and enquiries" description={capped ? `Showing the latest ${CAP}. Narrow the date range or filters to see older ones.` : undefined}>
         {error ? (
           <EmptyState title="Could not load applications" hint="Reload the page to try again." />
         ) : rows.length === 0 ? (

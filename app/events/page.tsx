@@ -1,34 +1,23 @@
-import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import IconSprite from '@/app/components/IconSprite';
-import Topbar from '@/app/components/Topbar';
-import Nav from '@/app/components/Nav';
-import Footer from '@/app/components/Footer';
-import FloatingWhatsApp from '@/app/components/FloatingWhatsApp';
-import RevealObserver from '@/app/components/RevealObserver';
-import Magnetic from '@/app/components/Magnetic';
+import Shell from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
 import DateBlock from '@/app/events/DateBlock';
 import EventCard from '@/app/events/EventCard';
 import TypeBadge from '@/app/events/TypeBadge';
 import { askHref, eventTypes, type Event, past, registerHref, typeSlug, upcoming, youtubeEmbed } from '@/app/events/data';
-import { H2, PrimaryButton, TextLink, Wrap } from '@/app/events/ui';
+import { H2, PrimaryButton, TextLink, Wrap } from '@/app/components/ui';
+import { img } from '@/app/data';
+import { cx } from '@/app/lib/dom';
+import { pageMeta } from '@/app/lib/meta';
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Events',
   description: 'Workshops, seminars and admission days at Militia, the mobile technician training institute in Mavelikara, Alappuzha.',
-  alternates: { canonical: '/events' },
-  openGraph: {
-    type: 'website',
-    siteName: 'Militia Smartphone Institute',
-    title: 'Events | Militia Smartphone Institute',
-    description: 'Workshops, seminars and admission days at Militia in Mavelikara, Alappuzha.',
-    url: '/events',
-    images: ['/assets/hero-lab.webp'],
-  },
-};
+  path: '/events',
+  image: img.lab.src,
+});
 
 function Chip({ href, active, current = 'true', children }: { href: string; active: boolean; current?: 'true' | 'page'; children: ReactNode }) {
   return (
@@ -84,11 +73,14 @@ function PastItem({ event: e }: { event: Event }) {
       {e.summary && <p className="mt-3 max-w-prose text-body">{e.summary}</p>}
       {e.photos.length > 0 && (
         <ul className={`mt-3 grid max-w-3xl gap-2 ${e.photos.length > 1 ? 'grid-cols-2' : ''}`}>
-          {e.photos.map((src, i) => (
-            <li key={src} className={`relative overflow-hidden rounded-card bg-mist ${e.photos.length === 3 && i === 0 ? 'col-span-2' : ''} ${e.photos.length === 1 || (e.photos.length === 3 && i === 0) ? 'aspect-video' : 'aspect-[4/3]'}`}>
-              <Image src={src} alt={`${e.title}, photo ${i + 1} of ${e.photos.length}`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
-            </li>
-          ))}
+          {e.photos.map((src, i) => {
+            const wide = e.photos.length === 3 && i === 0; // three photos: the first spans both columns
+            return (
+              <li key={src} className={cx('relative overflow-hidden rounded-card bg-mist', wide && 'col-span-2', wide || e.photos.length === 1 ? 'aspect-video' : 'aspect-[4/3]')}>
+                <Image src={src} alt={`${e.title}, photo ${i + 1} of ${e.photos.length}`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+              </li>
+            );
+          })}
         </ul>
       )}
       {videos.length > 0 && (
@@ -123,25 +115,15 @@ export const instant = false;
 export default async function EventsPage({ searchParams }: { searchParams: SP }) {
   const [{ type, page }, up, done] = await Promise.all([searchParams, upcoming(), past()]);
   return (
-    <>
-      <IconSprite />
-      <a className="skip" href="#main">Skip to content</a>
-      <Topbar />
-      <Nav />
-      <main id="main" data-place="event">
-        <section aria-labelledby="events-title" className="pt-10 md:pt-16">
-          <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
-            <h1 id="events-title" className="split text-h2 text-balance text-ink md:col-span-6">Events at Militia</h1>
-            <p className="reveal max-w-prose text-lead text-body md:col-span-6">Workshops, seminars and admission days at the institute in Mavelikara. Pick one and register on WhatsApp.</p>
-          </Wrap>
-        </section>
-        <EventList type={type} page={page} up={up} done={done} />
-      </main>
-      <Footer />
-      <FloatingWhatsApp />
-      <RevealObserver />
-      <Magnetic />
-    </>
+    <Shell main={{ 'data-place': 'event' }}>
+      <section aria-labelledby="events-title" className="pt-10 md:pt-16">
+        <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
+          <h1 id="events-title" className="split text-h2 text-balance text-ink md:col-span-6">Events at Militia</h1>
+          <p className="reveal max-w-prose text-lead text-body md:col-span-6">Workshops, seminars and admission days at the institute in Mavelikara. Pick one and register on WhatsApp.</p>
+        </Wrap>
+      </section>
+      <EventList type={type} page={page} up={up} done={done} />
+    </Shell>
   );
 }
 

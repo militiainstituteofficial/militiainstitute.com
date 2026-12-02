@@ -28,6 +28,12 @@ test('ua classifier and bots', () => {
   assert.equal(isBot('Googlebot/2.1'), true);
   assert.equal(isBot('HeadlessChrome/120'), true);
   assert.equal(isBot(''), true);
+  assert.equal(isBot('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'), true);
+  assert.equal(isBot('facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'), true);
+  assert.equal(isBot('Mozilla/5.0 (Linux; Android 12; CUBOT X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'), false);
+  assert.equal(isBot('Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'), true);
+  assert.equal(isBot('TelegramBot (like TwitterBot)'), true);
+  assert.equal(isBot('Mozilla/5.0 (compatible; Google-InspectionTool/1.0)'), true);
   assert.equal(isBot(iphone), false);
   assert.equal(requestMeta(new Headers({ 'x-vercel-ip-city': 'Mavelikara%20North', 'x-vercel-ip-country': 'IN' })).city, 'Mavelikara North');
 });
@@ -38,6 +44,13 @@ test('visitor hash is stable, 32 hex, host/ua sensitive', () => {
   assert.match(visitorHash(h('u')), /^[0-9a-f]{32}$/);
   assert.equal(visitorHash(h('u')), visitorHash(h('u')));
   assert.notEqual(visitorHash(h('u')), visitorHash(h('v')));
+});
+
+test('visitor hash ignores a spoofed x-forwarded-for first hop', () => {
+  process.env.ANALYTICS_SALT = 'x';
+  const h = (xff: string) => new Headers({ host: 'a.com', 'x-forwarded-for': xff, 'user-agent': 'u' });
+  assert.equal(visitorHash(h('6.6.6.6, 1.2.3.4')), visitorHash(h('7.7.7.7, 1.2.3.4')));
+  assert.notEqual(visitorHash(h('1.2.3.4, 5.5.5.5')), visitorHash(h('1.2.3.4, 1.2.3.4')));
 });
 
 test('same-origin', () => {

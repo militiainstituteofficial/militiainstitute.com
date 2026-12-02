@@ -13,6 +13,7 @@ async function read(): Promise<Testimonial[]> {
   'use cache';
   cacheTag(TESTIMONIALS_TAG);
   cacheLife('hours');
+  // No published filter here: anon has no grant on that column; the table's RLS policy returns only published rows.
   const { data, error } = await anon.from('testimonials').select('id, name, role, body, rating, featured, photo_path').order('position').order('created_at');
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ name: r.name, role: r.role, rating: r.rating, text: r.body, featured: r.featured, photo: r.photo_path ? testimonialPhotoUrl(r.photo_path) : undefined }));

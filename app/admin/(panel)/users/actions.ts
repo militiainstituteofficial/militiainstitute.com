@@ -4,10 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { adminClient } from '@/app/lib/supabase/admin';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
+import { DENIED, UUID } from '@/app/admin/(panel)/_data/action-utils';
+import { ROLE_LABELS } from '@/app/admin/(panel)/_data/constants';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DENIED = "You don't have permission.";
 const SELF = "You can't change your own access.";
 
 export type UserResult = { ok: true } | { error: string; field?: 'email' | 'password' };
@@ -19,7 +19,7 @@ async function otherAdminExists(db: ReturnType<typeof adminClient>, exceptId: st
 
 export async function createUser(email: string, password: string, role: string): Promise<UserResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   email =String(email).trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 254) return { error: 'Enter a valid email address.', field: 'email' };
   if (typeof password !== 'string' || password.length < 12 || password.length > 72)
@@ -45,8 +45,8 @@ export async function createUser(email: string, password: string, role: string):
 
 export async function setRole(userId: string, role: string): Promise<UserResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
-  if (!UUID.test(userId) || !['admin', 'viewer', 'none'].includes(role)) return { error: 'Could not update access.' };
+  if (!me) return DENIED;
+  if (!UUID.test(userId) || !Object.keys(ROLE_LABELS).includes(role)) return { error: 'Could not update access.' };
   if (userId === me.userId) return { error: SELF };
 
   const db = adminClient();
@@ -66,7 +66,7 @@ export async function setRole(userId: string, role: string): Promise<UserResult>
 
 export async function deleteUser(userId: string): Promise<UserResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (!UUID.test(userId)) return { error: 'Could not delete the user.' };
   if (userId === me.userId) return { error: SELF };
 

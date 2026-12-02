@@ -4,11 +4,10 @@ import BarList from '@/app/admin/(panel)/_components/ui/BarList';
 import NoData from '@/app/admin/(panel)/_components/NoData';
 import { fmt, pct } from '@/app/admin/(panel)/_data/analytics';
 import type { SourceRow, SourcesResult } from '@/app/admin/(panel)/_data/queries';
-import type { ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
 type Campaign = SourcesResult['campaigns'][number];
 
-export default function SourcesSection({ data }: { data: SourcesResult; range: ResolvedRange }) {
+export default function SourcesSection({ data }: { data: SourcesResult }) {
   if (data.empty) return <NoData />;
   const rows = [...data.rows].sort((a, b) => b.apps - a.apps || b.visits - a.visits);
   const topApps = rows[0].apps > 0 ? rows[0] : null;

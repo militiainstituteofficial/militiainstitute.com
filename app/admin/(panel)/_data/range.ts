@@ -18,17 +18,23 @@ export type ResolvedRange = {
   vs: string;
 };
 
-const DAY = 86400000;
+export const DAY_MS = 86400000;
+/** IST is UTC+5:30 with no daylight saving. */
+export const IST_OFFSET_MS = 19800000;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ms = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
-const add = (d: string, n: number) => iso(ms(d) + n * DAY);
-const diff = (a: string, b: string) => Math.round((ms(b) - ms(a)) / DAY);
+const add = (d: string, n: number) => iso(ms(d) + n * DAY_MS);
+const diff = (a: string, b: string) => Math.round((ms(b) - ms(a)) / DAY_MS);
 const valid = (s?: string): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(ms(s)) && iso(ms(s)) === s;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export const istToday = () => iso(Date.now() + 19800000);
-export const istDate = (timestamp: string) => iso(Date.parse(timestamp) + 19800000);
+export const istToday = () => iso(Date.now() + IST_OFFSET_MS);
+export const istDate = (timestamp: string) => iso(Date.parse(timestamp) + IST_OFFSET_MS);
+/** The day after an IST date, for exclusive upper bounds. */
+export const nextDay = (d: string) => add(d, 1);
+/** Start of an IST day as a timestamptz literal. */
+export const istStart = (d: string) => `${d}T00:00:00+05:30`;
 export const fmtDay = (d: string) => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
 // Add the year only when the span crosses one, so "Nov 26, 2025 – Nov 26, 2026" isn't read as a single day.
 const fmtSpan = (a: string, b: string) => {

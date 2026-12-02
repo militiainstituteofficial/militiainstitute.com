@@ -24,6 +24,7 @@ export type Feature = { icon: string; title: string; text: string };
 export type FactItem = { icon: string; text: string };
 export type Brand = { name: string; src: string };
 export type Service = { icon: string; title: string; text: string; sr: string };
+export type Faq = { q: string; a: string };
 export type Testimonial = { featured?: boolean; name: string; role: string; rating?: number; text: string; photo?: string };
 
 // Name, address, phone, hours and socials: one source for the Footer and the home JSON-LD.
@@ -67,6 +68,25 @@ export const orgNode = {
   sameAs: [org.facebook, org.instagram, org.youtube],
 };
 export const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
+/** WhatsApp chat link to the main number, with optional prefilled text. */
+export const waLink = (text?: string) => `https://wa.me/${org.phones[0].replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+export const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${org.name}, ${org.streetAddress}, ${org.locality}`)}`;
+
+// Opening hours text, derived from org.days / opens / closes so the sentence is written once.
+const t12 = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
+const firstDay = org.days[0];
+const lastDay = org.days[org.days.length - 1];
+export const hours = {
+  /** "Monday–Saturday 9am–10pm" */
+  line: `${firstDay}–${lastDay} ${t12(org.opens)}–${t12(org.closes)}`,
+  /** "Monday to Saturday, 9am to 10pm": use as `Open ${hours.spoken}.` */
+  spoken: `${firstDay} to ${lastDay}, ${t12(org.opens)} to ${t12(org.closes)}`,
+  /** "Mon–Sat" */
+  days: `${firstDay.slice(0, 3)}–${lastDay.slice(0, 3)}`,
+  /** "9am–10pm" */
+  time: `${t12(org.opens)}–${t12(org.closes)}`,
+  closed: 'Sunday closed',
+};
 
 // Ordered by visitor intent: courses first (primary goal), then events, trust, repairs, reading, contact.
 // Home is reached via the logo.
@@ -110,10 +130,37 @@ export const services: Service[] = [
   { icon: 'truck', title: 'Pick-up & delivery', text: 'We collect your smartphone, repair it, and deliver it back to you.', sr: 'about pick-up and delivery' },
 ];
 
-export const courses: string[] = [
+// The three course names, in level order. courses/data.ts builds the full course records on these.
+export const courseNames = [
   'Diploma in Smart Phone Engg',
   'Advanced Diploma in Smart Phone Engg',
   'Master Diploma in Smart Phone Engg',
+] as const;
+
+// Photos used on more than one page, defined once. Each has the alt text shown wherever it appears.
+export type Img = { src: string; width: number; height: number; alt: string };
+export const img = {
+  institution: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
+  lab: { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' },
+  board: { src: '/assets/hero-main.webp', width: 768, height: 512, alt: "Technician's gloved hand working a screwdriver on a phone's logic board" },
+  service: { src: '/assets/division-service.webp', width: 1600, height: 900, alt: 'Inauguration of the Militia service centre with a traditional lamp lighting' },
+  bench: { src: '/assets/student-featured.webp', width: 700, height: 700, alt: 'Technician repairing a phone board at a workbench' },
+  graduate: { src: '/assets/student-2.webp', width: 700, height: 700, alt: 'Graduate receiving a certificate from the Militia director' },
+  students: { src: '/assets/student-3.webp', width: 700, height: 700, alt: 'Two Militia students holding a certificate at the institute' },
+} satisfies Record<string, Img>;
+
+// Home page card copy.
+export type Division = { photo: Img; tag: string; title: string; text: string; cta: string; href: string };
+export const divisions: Division[] = [
+  { photo: img.institution, tag: 'Training', title: 'Our institution', text: 'A professional training facility that teaches you smartphone hardware, software and diagnostics — so you can start your career as a mobile technician.', cta: 'View courses', href: '/courses' },
+  { photo: img.service, tag: 'Repairs', title: 'Our service centre', text: 'A leading mobile phone service centre offering extraordinary service and repairs, using only high-quality parts.', cta: 'Book a repair', href: waLink() },
+];
+
+export type StudentStory = { photo: Img; tag: string; tone: string; icon: string; title: string; text: string };
+export const placement = { icon: 'brief', tag: 'Placement', title: 'Placement assistance', text: 'We help you find work at service centres after the course.' };
+export const studentStories: StudentStory[] = [
+  { photo: img.graduate, tag: 'Entrepreneur', tone: 'navy', icon: 'store', title: 'Start your own repair shop', text: 'Special training for entrepreneurs, plus help taking bank loans.' },
+  { photo: img.students, tag: 'Hands-on', tone: 'blue', icon: 'wrench', title: 'Train in a full lab', text: 'Modern equipment for both hardware and software classes.' },
 ];
 
 // Testimonials are managed in admin (Supabase `testimonials` table). This list is only the fallback

@@ -1,6 +1,7 @@
 import { createClient } from '@/app/lib/supabase/server';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
-import { resolveRange } from '@/app/admin/(panel)/_data/range';
+import { getPanelUser } from '@/app/admin/(panel)/_data/auth';
+import { istStart, nextDay, resolveRange } from '@/app/admin/(panel)/_data/range';
 
 // report -> analytics RPC (applications reads the leads table; RLS limits both to admins).
 const RPC: Record<string, string> = {
@@ -12,6 +13,7 @@ const RPC: Record<string, string> = {
   content: 'analytics_content',
   devices: 'analytics_devices',
 };
+const MAX_ROWS = 10000;
 const LEAD_COLS = 'created_at,kind,name,phone,course,district,town,status,channel,utm_source,utm_campaign';
 
 type Cell = unknown;
@@ -45,27 +47,28 @@ function blocks(data: unknown): string[][] {
 }
 
 export async function GET(req: Request) {
+  // Any admins-table user (admin or viewer) may export. Unauthenticated and non-panel users both get 403.
+  const me = await getPanelUser();
+  if (!me) return new Response('Forbidden', { status: 403 });
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return new Response('Unauthorized', { status: 401 });
-  const { data: admin } = await supabase.from('admins').select('role').eq('user_id', auth.claims.sub).maybeSingle();
-  if (!admin) return new Response('Forbidden', { status: 403 });
 
   const url = new URL(req.url);
   const report = url.searchParams.get('report') ?? '';
   const r = resolveRange(Object.fromEntries(url.searchParams));
 
   let data: unknown;
+  let truncated = false;
   if (report === 'applications') {
     const res = await supabase
       .from('leads')
       .select(LEAD_COLS)
-      .gte('created_at', `${r.from}T00:00:00+05:30`)
-      .lt('created_at', new Date(Date.parse(`${r.to}T00:00:00+05:30`) + 86400000).toISOString())
+      .gte('created_at', istStart(r.from))
+      .lt('created_at', istStart(nextDay(r.to)))
       .order('created_at', { ascending: false })
-      .limit(10000);
+      .limit(MAX_ROWS + 1); // one extra row tells us the cap was hit
     if (res.error) return new Response('Export failed', { status: 500 });
-    data = res.data;
+    truncated = res.data.length > MAX_ROWS;
+    data = truncated ? res.data.slice(0, MAX_ROWS) : res.data;
   } else if (RPC[report]) {
     const res = await supabase.rpc(RPC[report], { p_from: r.from, p_to: r.to });
     if (res.error) return new Response('Export failed', { status: 500 });
@@ -75,11 +78,13 @@ export async function GET(req: Request) {
   }
 
   await logAudit(
-    { userId: String(auth.claims.sub), email: String(auth.claims.email ?? '') },
+    me,
     { action: 'export.csv', targetType: 'report', targetId: report, targetLabel: report, details: { from: r.from, to: r.to } },
   );
 
-  const csv = blocks(data).filter((b) => b.length).map((b) => b.join('\r\n')).join('\r\n\r\n');
+  const parts = blocks(data).filter((b) => b.length).map((b) => b.join('\r\n'));
+  if (truncated) parts.push(line(['truncated', `Only the first ${MAX_ROWS} rows are included. Narrow the date range for the rest.`]));
+  const csv = parts.join('\r\n\r\n');
   return new Response(`﻿${csv}\r\n`, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',

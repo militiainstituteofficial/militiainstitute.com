@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react';
 import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { createUser } from '@/app/admin/(panel)/users/actions';
 
 const CHARS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -10,19 +11,6 @@ const CHARS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function generate() {
   const bytes = crypto.getRandomValues(new Uint32Array(16));
   return Array.from(bytes, (n) => CHARS[n % CHARS.length]).join('');
-}
-
-function FieldError({ id, text }: { id: string; text?: string }) {
-  if (!text) return null;
-  return (
-    <p id={id} className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-error">
-      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M6 1.5 11 10.5H1L6 1.5Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
-        <path d="M6 5v2.5M6 9v.01" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
-      </svg>
-      {text}
-    </p>
-  );
 }
 
 export default function AddUserForm() {
@@ -44,15 +32,19 @@ export default function AddUserForm() {
     setErrors(next);
     if (next.email || next.password) return;
     start(async () => {
-      const res = await createUser(email, password, role);
-      if ('error' in res) {
-        setErrors(res.field ? { [res.field]: res.error } : { form: res.error });
-        return;
+      try {
+        const res = await createUser(email, password, role);
+        if ('error' in res) {
+          setErrors(res.field ? { [res.field]: res.error } : { form: res.error });
+          return;
+        }
+        sileo.success({ title: 'User added' });
+        formRef.current?.reset();
+        setPassword('');
+        setErrors({});
+      } catch {
+        sileo.error({ title: 'Could not add the user. Check your connection and try again.' });
       }
-      sileo.success({ title: 'User added' });
-      formRef.current?.reset();
-      setPassword('');
-      setErrors({});
     });
   };
 
@@ -66,6 +58,7 @@ export default function AddUserForm() {
           type="email"
           autoComplete="off"
           required
+          maxLength={254}
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? `${uid}-email-err` : undefined}
           className={INPUT}
@@ -88,6 +81,7 @@ export default function AddUserForm() {
             autoComplete="new-password"
             required
             minLength={12}
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={!!errors.password}
@@ -110,11 +104,11 @@ export default function AddUserForm() {
         </div>
         <FieldError id={`${uid}-pw-err`} text={errors.password} />
         <p id={`${uid}-pw-hint`} className="mt-1.5 text-sm text-body">
-          At least 12 characters. Share the password privately; they can&apos;t change it themselves yet.
+          12 to 72 characters. Share the password privately; they can&apos;t change it themselves yet.
         </p>
       </div>
       {errors.form && (
-        <div className="sm:col-span-2" role="alert">
+        <div className="sm:col-span-2">
           <FieldError id={`${uid}-form-err`} text={errors.form} />
         </div>
       )}

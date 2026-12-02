@@ -1,7 +1,8 @@
 import Image from 'next/image';
+import { cacheLife } from 'next/cache';
 import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
-import { footerQuick, footerExplore, org, tel, type NavItem } from '@/app/data';
+import { footerQuick, footerExplore, hours, org, tel, type NavItem } from '@/app/data';
 
 function LinkCol({ id, title, links }: { id: string; title: string; links: NavItem[] }) {
   return (
@@ -16,7 +17,10 @@ function LinkCol({ id, title, links }: { id: string; title: string; links: NavIt
   );
 }
 
-export default function Footer() {
+// Cached so the year can be read under Cache Components; it refreshes daily.
+export default async function Footer() {
+  'use cache';
+  cacheLife('days');
   return (
     <footer className="footer" data-place="footer">
       <div className="container">
@@ -39,14 +43,13 @@ export default function Footer() {
               <li><address>{`${org.streetAddress}, ${org.locality}`}</address></li>
               <li><a className="ulink" href={tel(org.phones[0])}>{org.phones[0]}</a><br /><a className="ulink" href={tel(org.phones[1])}>{org.phones[1]}</a></li>
               <li><a className="ulink" href={`mailto:${org.email}`}>{org.email}</a></li>
-              <li>Monday–Saturday 9am–10pm<br />Sunday closed</li>
+              <li>{hours.line}<br />{hours.closed}</li>
             </ul>
           </div>
         </div>
         <div className="footer__bottom">
-          <p>© 2026 Militia Institute. All rights reserved.</p>
-          {/* TODO Privacy Policy / Terms pages do not exist yet: plain text until URLs are provided */}
-          <p>Privacy Policy &nbsp; · &nbsp; Terms</p>
+          <p>© {new Date().getFullYear()} Militia Institute. All rights reserved.</p>
+          {/* TODO add Privacy Policy / Terms links once those pages exist */}
         </div>
       </div>
     </footer>

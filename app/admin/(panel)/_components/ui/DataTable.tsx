@@ -18,7 +18,8 @@ export default function DataTable<T>({
   caption: string;
   columns: Column<T>[];
   rows: T[];
-  rowKey: (row: T) => string;
+  /** Must be unique per row; the index is there for rows with no natural id. */
+  rowKey: (row: T, index: number) => string;
   empty?: ReactNode;
 }) {
   if (rows.length === 0 && empty) return <>{empty}</>;
@@ -47,8 +48,8 @@ export default function DataTable<T>({
             </tr>
           </thead>
           <tbody className="divide-y divide-line text-sm">
-            {rows.map((row) => (
-              <tr key={rowKey(row)} className="transition-colors duration-200 hover:bg-lab">
+            {rows.map((row, ri) => (
+              <tr key={rowKey(row, ri)} className="transition-colors duration-200 hover:bg-lab">
                 {columns.map((c, i) => {
                   const cls = `px-3 py-3.5 first:pl-0 last:pr-0 ${c.align === 'right' ? 'text-right tabular-nums' : ''}`;
                   return i === 0 ? (
@@ -64,8 +65,8 @@ export default function DataTable<T>({
       </div>
 
       <ul className="divide-y divide-line sm:hidden" aria-label={caption}>
-        {rows.map((row) => (
-          <li key={rowKey(row)} className="py-3.5">
+        {rows.map((row, ri) => (
+          <li key={rowKey(row, ri)} className="py-3.5">
             <p className="text-sm font-semibold text-ink">{cell(row, primary)}</p>
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
               {meta.map((c) => (

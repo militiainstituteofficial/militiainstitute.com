@@ -58,3 +58,9 @@ export const MANAGE_HREFS = (NAV_GROUPS.find((g) => g.label === 'Manage site')?.
 /** Nav item a path belongs to: exact match, else the section it sits under ("/admin/blog/new" -> Blog). */
 export const navItemFor = (pathname: string) =>
   NAV_ITEMS.find((i) => i.href === pathname) ?? NAV_ITEMS.find((i) => i.href !== '/admin' && pathname.startsWith(`${i.href}/`));
+
+/** Whether the page filters by the header date range: the manager pages and the reports page do not. */
+export const showsRange = (pathname: string) => {
+  const href = navItemFor(pathname)?.href ?? '';
+  return !MANAGE_HREFS.includes(href) && href !== '/admin/reports';
+};

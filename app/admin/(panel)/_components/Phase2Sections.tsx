@@ -10,7 +10,7 @@ import type { ContactResult, ContentResult, DevicesResult } from '@/app/admin/(p
 import { rangeQuery, type ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
 /* ---------- Contact ---------- */
-export function ContactSection({ data: d }: { data: ContactResult; range: ResolvedRange }) {
+export function ContactSection({ data: d }: { data: ContactResult }) {
   if (d.empty) return <NoData />;
   const whatsapp = d.whatsappFloating + d.whatsappInline;
   const delta = (x: ContactResult['delta']['calls'], count: number) => ({ ...x, vs: d.vs, lowSample: count < LOW_SAMPLE });
@@ -74,7 +74,7 @@ export function ContactSection({ data: d }: { data: ContactResult; range: Resolv
 /* ---------- Content ---------- */
 type PageRow = ContentResult['pages'][number];
 
-export function ContentSection({ data }: { data: ContentResult; range: ResolvedRange }) {
+export function ContentSection({ data }: { data: ContentResult }) {
   if (data.empty) return <NoData />;
   return (
     <div className="space-y-6">
@@ -96,7 +96,7 @@ export function ContentSection({ data }: { data: ContentResult; range: ResolvedR
 }
 
 /* ---------- Devices ---------- */
-export function DevicesSection({ data: d }: { data: DevicesResult; range: ResolvedRange }) {
+export function DevicesSection({ data: d }: { data: DevicesResult }) {
   if (d.empty) return <NoData />;
   return (
     <div className="space-y-6">

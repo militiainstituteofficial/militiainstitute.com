@@ -12,7 +12,7 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // .reveal-group, data-count, ...), plus the lazy-image fade and the page intro
 // (announce -> nav -> H1 lines -> collage). Once the intro starts it reports how long it runs (setIntro), which Popup waits on.
 export default function RevealObserver() {
-  const { setIntro } = useOverlays();
+  const { setIntro, resetIntro } = useOverlays();
   useEffect(() => {
     const root = document.documentElement;
     const reduced = prefersReducedMotion();
@@ -164,6 +164,7 @@ export default function RevealObserver() {
 
     return () => {
       cancelled = true;
+      resetIntro(); // the next page (e.g. home again) starts its own intro; Popup and Toast wait on it
       timers.forEach(clearTimeout);
       cleanups.forEach((c) => c());
     };

@@ -3,19 +3,24 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import GithubSlugger from 'github-slugger';
-import Shell, { JsonLd } from '@/app/blog/Shell';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import PostCard from '@/app/blog/PostCard';
 import Prose from '@/app/blog/Prose';
 import TypeBadge from '@/app/events/TypeBadge';
 import Icon from '@/app/components/Icon';
-import { PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
+import { CtaPanel, PrimaryButton, Section, TextLink, Wrap } from '@/app/components/ui';
 import { upcoming } from '@/app/events/data';
-import { SITE, org, tel } from '@/app/data';
+import { SITE, org, tel, waLink } from '@/app/data';
 import { formatDate, getAllPosts, getPost, getRelated, isUnoptimized, postPath } from '@/app/lib/posts';
+import { headings } from '@/app/lib/headings';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const generateStaticParams = async () => (await getAllPosts()).map((p) => ({ slug: p.slug }));
+// Cache Components needs at least one param; the placeholder slug 404s (getPost finds nothing).
+export const generateStaticParams = async () => {
+  const all = await getAllPosts();
+  return all.length ? all.map((p) => ({ slug: p.slug })) : [{ slug: '_' }];
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
@@ -42,11 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Headings (outside code fences) as [level, plain text].
-function headings(md: string): [number, string][] {
-  return [...md.matchAll(/^(#{1,6})\s+(.+?)\s*$/gm)].map((m) => [m[1].length, m[2].replace(/\*\*|\[([^\]]*)\]\([^)]*\)/g, '$1').trim()]);
-}
-
 export default async function PostPage({ params }: Props) {
   const post = await getPost((await params).slug);
   if (!post) notFound();
@@ -62,7 +62,7 @@ export default async function PostPage({ params }: Props) {
   const related = await getRelated(post.slug);
   const allSlugs = new Set((await getAllPosts()).map((p) => p.slug));
   const hasEvents = (await upcoming()).length > 0;
-  const waHref = `https://wa.me/919562660320?text=${encodeURIComponent(`Hi, I read "${post.title}" and want to know about the mobile technician course.`)}`;
+  const waHref = waLink(`Hi, I read "${post.title}" and want to know about the mobile technician course.`);
 
   const blogPosting = {
     '@context': 'https://schema.org',
@@ -143,22 +143,17 @@ export default async function PostPage({ params }: Props) {
         </Section>
       </article>
 
-      <section aria-labelledby="post-cta-title" className="pb-sec-top">
-        <Wrap>
-          <div className="relative flex flex-col gap-8 overflow-hidden rounded-card bg-navy p-8 text-white md:flex-row md:items-center md:justify-between md:gap-12 md:p-16">
-            <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-3/5 size-225 rounded-full bg-blue/35" />
-            <div className="relative max-w-xl">
-              <h2 id="post-cta-title" className="text-h2 text-balance">Train to repair phones at Militia</h2>
-              <p className="mt-4 text-white/75">Ask about the Diploma, Advanced Diploma and Master Diploma in Smart Phone Engg. Message us on WhatsApp, or call and we will help.</p>
-              {hasEvents && <div className="mt-4"><TextLink light icon="cal" href="/events">Upcoming events</TextLink></div>}
-            </div>
-            <div className="relative grid flex-none justify-items-start gap-2">
-              <PrimaryButton href={waHref} target="_blank" rel="noopener" tone="white">Ask on WhatsApp</PrimaryButton>
-              <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
-            </div>
-          </div>
-        </Wrap>
-      </section>
+      <CtaPanel
+        title="Train to repair phones at Militia"
+        text="Ask about the Diploma, Advanced Diploma and Master Diploma in Smart Phone Engg. Message us on WhatsApp, or call and we will help."
+        extra={hasEvents && <div className="mt-4"><TextLink light icon="cal" href="/events">Upcoming events</TextLink></div>}
+        actions={
+          <>
+            <PrimaryButton href={waHref} target="_blank" rel="noopener" tone="white">Ask on WhatsApp</PrimaryButton>
+            <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
+          </>
+        }
+      />
 
       {related.length > 0 && (
         <Section className="bg-lab" aria-labelledby="related-title">

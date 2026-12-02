@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useTransition, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
 type Ctx = { pending: boolean; replace: (url: string) => void };
@@ -10,8 +10,8 @@ const PendingCtx = createContext<Ctx>({ pending: false, replace: () => {} });
 export function PendingProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const replace = (url: string) => start(() => router.replace(url, { scroll: false }));
-  return <PendingCtx.Provider value={{ pending, replace }}>{children}</PendingCtx.Provider>;
+  const value = useMemo(() => ({ pending, replace: (url: string) => start(() => router.replace(url, { scroll: false })) }), [pending, router]);
+  return <PendingCtx.Provider value={value}>{children}</PendingCtx.Provider>;
 }
 
 export const usePanelPending = () => useContext(PendingCtx);

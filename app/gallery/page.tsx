@@ -1,19 +1,14 @@
-import type { Metadata } from 'next';
-import Shell from '@/app/blog/Shell';
-import { Section, Wrap } from '@/app/events/ui';
+import Shell from '@/app/components/Shell';
+import { Section, Wrap } from '@/app/components/ui';
 import Gallery from '@/app/gallery/Gallery';
 import { photos } from '@/app/gallery/photos';
-import { org } from '@/app/data';
+import { img } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 
 const title = 'Gallery: inside the Militia lab and institute';
 const description = 'Photos from the Militia training lab, the service centre and our students in Mavelikara.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/gallery' },
-  openGraph: { type: 'website', siteName: org.name, locale: 'en_IN', title: `${title} | ${org.name}`, description, url: '/gallery', images: ['/assets/hero-lab.webp'] },
-};
+export const metadata = pageMeta({ title, description, path: '/gallery', image: img.lab.src });
 
 export default function GalleryPage() {
   return (

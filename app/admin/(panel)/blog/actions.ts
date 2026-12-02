@@ -5,18 +5,15 @@ import { POSTS_TAG } from '@/app/lib/posts';
 import { adminClient } from '@/app/lib/supabase/admin';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
-import { istDate } from '@/app/admin/(panel)/_data/range';
+import { istDate, istStart } from '@/app/admin/(panel)/_data/range';
 import { slugify } from '@/app/admin/(panel)/blog/slug';
+import { DENIED, isIsoDate, str } from '@/app/admin/(panel)/_data/action-utils';
+import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 
-const DENIED = "You don't have permission.";
-const CATEGORIES = ['Careers', 'Courses', 'Repair guides'];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export type PostResult = { ok: true; slug: string } | { error: string; fieldErrors?: Record<string, string> };
 export type DeleteResult = { ok: true } | { error: string };
-
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
 function validate(input: Record<string, unknown>, keepDate?: string) {
   const errors: Record<string, string> = {};
@@ -29,7 +26,7 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
   else if (slug.length > 120 || !SLUG.test(slug)) errors.slug = 'Use lowercase letters, numbers and single hyphens, up to 120 characters.';
 
   const category = str(input.category);
-  if (!CATEGORIES.includes(category)) errors.category = 'Choose a category.';
+  if (!(CATEGORIES as readonly string[]).includes(category)) errors.category = 'Choose a category.';
 
   const author = str(input.author);
   if (author.length > 80) errors.author = 'Use 80 characters or fewer.';
@@ -55,10 +52,10 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
 
   const day = str(input.date);
   let date = '';
-  if (!DAY.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`)) || new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) {
+  if (!isIsoDate(day)) {
     errors.date = 'Enter a valid date.';
   } else {
-    date = keepDate && istDate(keepDate) === day ? keepDate : `${day}T00:00:00+05:30`;
+    date = keepDate && istDate(keepDate) === day ? keepDate : istStart(day);
   }
 
   const content = typeof input.content === 'string' ? input.content : '';
@@ -86,7 +83,7 @@ const FAIL = 'Fix the highlighted fields.';
 
 export async function createPost(input: Record<string, unknown>): Promise<PostResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (!input || typeof input !== 'object') return { error: 'Could not save the post.' };
 
   const { errors, values } = validate(input);
@@ -104,7 +101,7 @@ export async function createPost(input: Record<string, unknown>): Promise<PostRe
 
 export async function updatePost(originalSlug: string, input: Record<string, unknown>): Promise<PostResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (typeof originalSlug !== 'string' || !SLUG.test(originalSlug) || !input || typeof input !== 'object') return { error: 'Could not save the post.' };
 
   const db = adminClient();
@@ -133,7 +130,7 @@ export async function updatePost(originalSlug: string, input: Record<string, unk
 
 export async function deletePost(slug: string): Promise<DeleteResult> {
   const me = await requireAdmin();
-  if (!me) return { error: DENIED };
+  if (!me) return DENIED;
   if (typeof slug !== 'string' || !SLUG.test(slug)) return { error: 'Could not delete this.' };
 
   const db = adminClient();

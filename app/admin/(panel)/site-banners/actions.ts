@@ -5,20 +5,16 @@ import { BANNER_DEFAULTS, BANNER_IDS, BANNERS_TAG, HAS_ICON, HAS_PHOTO, PHOTO_BU
 import { adminClient } from '@/app/lib/supabase/admin';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
+import { DENIED, isIsoDate, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
+import { MAX_PHOTO_BYTES } from '@/app/admin/(panel)/_data/constants';
 
 type FieldErrors = { title?: string; body?: string; icon?: string; startsOn?: string; endsOn?: string; photo?: string; alt?: string };
 export type BannerResult = { ok: true } | { error: string; fieldErrors?: FieldErrors };
 
-const MAX_PHOTO = 2 * 1024 * 1024;
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isDay = (v: string) => DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 const num = (v: unknown, min: number, max: number) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null;
 };
-/** WebP files start with "RIFF....WEBP"; the browser converts every upload to WebP before sending. */
-const isWebp = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP';
 
 /**
  * Saves one banner. FormData fields: enabled ("true"/"false"), title, body, icon, startsOn, endsOn,
@@ -26,7 +22,7 @@ const isWebp = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.suba
  */
 export async function saveBanner(id: string, form: FormData): Promise<BannerResult> {
   const me = await requireAdmin();
-  if (!me) return { error: "You don't have permission." };
+  if (!me) return DENIED;
   if (!BANNER_IDS.includes(id as BannerId) || !(form instanceof FormData)) return { error: 'Could not save this banner.' };
   const bid = id as BannerId;
 
@@ -41,9 +37,9 @@ export async function saveBanner(id: string, form: FormData): Promise<BannerResu
   if (body.length > 300) fieldErrors.body = 'Use 300 characters or fewer.';
   const icon = HAS_ICON.includes(bid) ? form.get('icon') : 'cap';
   if (!isBannerIcon(icon)) fieldErrors.icon = 'Choose an icon.';
-  if (!isDay(startsOn)) fieldErrors.startsOn = 'Enter a start date.';
-  if (endsOn && !isDay(endsOn)) fieldErrors.endsOn = 'Enter a valid date, or leave it empty.';
-  else if (endsOn && isDay(startsOn) && endsOn < startsOn) fieldErrors.endsOn = 'The end date must be on or after the start date.';
+  if (!isIsoDate(startsOn)) fieldErrors.startsOn = 'Enter a start date.';
+  if (endsOn && !isIsoDate(endsOn)) fieldErrors.endsOn = 'Enter a valid date, or leave it empty.';
+  else if (endsOn && isIsoDate(startsOn) && endsOn < startsOn) fieldErrors.endsOn = 'The end date must be on or after the start date.';
 
   // Photo: keep the current one, go back to the built-in one, or upload a new one. Crop is x/y/zoom.
   const mode = HAS_PHOTO.includes(bid) ? str(form.get('photo')) : 'keep';
@@ -58,7 +54,7 @@ export async function saveBanner(id: string, form: FormData): Promise<BannerResu
   if (mode === 'new') {
     const file = form.get('file');
     if (!(file instanceof File) || file.size === 0) fieldErrors.photo = 'Choose a photo.';
-    else if (file.size > MAX_PHOTO) fieldErrors.photo = 'This photo is too large. Use one under 2 MB.';
+    else if (file.size > MAX_PHOTO_BYTES) fieldErrors.photo = 'This photo is too large. Use one under 2 MB.';
     else {
       bytes = new Uint8Array(await file.arrayBuffer());
       if (!isWebp(bytes)) fieldErrors.photo = 'This file is not a supported image.';
@@ -109,7 +105,7 @@ export async function saveBanner(id: string, form: FormData): Promise<BannerResu
 /** Quick on/off from the banner card, without opening the edit form. */
 export async function setBannerEnabled(id: string, enabled: boolean): Promise<BannerResult> {
   const me = await requireAdmin();
-  if (!me) return { error: "You don't have permission." };
+  if (!me) return DENIED;
   if (!BANNER_IDS.includes(id as BannerId) || typeof enabled !== 'boolean') return { error: 'Could not update this banner.' };
   const { data, error } = await adminClient().from('banners').update({ enabled }).eq('id', id).select('id');
   if (error || !data?.length) return { error: 'Could not update this banner.' };

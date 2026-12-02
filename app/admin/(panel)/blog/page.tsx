@@ -16,11 +16,12 @@ export default async function Page() {
 
   if (error) return <EmptyState title="Could not load posts" hint="Reload the page to try again." />;
 
-  const posts: ListPost[] = (data ?? []).map((p) => ({
+  // The body is only read to count words: it stays on the server.
+  const posts: ListPost[] = (data ?? []).map(({ content, ...p }) => ({
     ...p,
     status: p.status === 'published' ? 'published' : 'draft',
     day: istDate(p.date),
-    words: p.content.trim() ? p.content.trim().split(/\s+/).length : 0,
+    words: content.trim() ? content.trim().split(/\s+/).length : 0,
   }));
 
   return <PostsList posts={posts} />;

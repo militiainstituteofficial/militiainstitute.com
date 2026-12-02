@@ -5,20 +5,15 @@ import { adminClient } from '@/app/lib/supabase/admin';
 import { EVENT_PHOTO_BUCKET, EVENT_TYPES, EVENTS_TAG, typeSlug, youtubeEmbed, type EventType } from '@/app/events/data';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
+import { DENIED, UUID, isIsoDate, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
+import { MAX_PHOTO_BYTES } from '@/app/admin/(panel)/_data/constants';
+import { istToday } from '@/app/admin/(panel)/_data/range';
 
 type FieldErrors = Partial<Record<'title' | 'type' | 'date' | 'start' | 'end' | 'fee' | 'summary' | 'photos' | 'videos', string>>;
 export type EventResult = { ok: true } | { error: string; fieldErrors?: FieldErrors };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_PHOTOS = 4, MAX_VIDEOS = 4;
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const DENIED = { error: "You don't have permission." } as const;
-const MAX_PHOTO = 2 * 1024 * 1024;
-/** WebP files start with "RIFF....WEBP"; the browser converts every photo to WebP before sending. */
-const isWebp = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP';
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 function done() {
   updateTag(EVENTS_TAG);
@@ -48,9 +43,9 @@ export async function saveEvent(id: string | null, form: FormData): Promise<Even
   if (!title) fieldErrors.title = 'Enter a title.';
   else if (title.length > 120) fieldErrors.title = 'Use 120 characters or fewer.';
   if (!EVENT_TYPES.includes(type)) fieldErrors.type = 'Choose a type.';
-  if (!DATE.test(date) || Number.isNaN(Date.parse(date))) fieldErrors.date = 'Choose a date.';
+  if (!isIsoDate(date)) fieldErrors.date = 'Choose a date.';
   if (start && !TIME.test(start)) fieldErrors.start = 'Enter a start time.';
-  else if (!start && date >= today()) fieldErrors.start = 'Upcoming events need a start time.';
+  else if (!start && date >= istToday()) fieldErrors.start = 'Upcoming events need a start time.';
   if (end && (!TIME.test(end) || !start || end <= start)) fieldErrors.end = 'End time must be after the start time.';
   if (fee.length > 60) fieldErrors.fee = 'Use 60 characters or fewer.';
   if (summary.length > 600) fieldErrors.summary = 'Use 600 characters or fewer.';
@@ -59,7 +54,7 @@ export async function saveEvent(id: string | null, form: FormData): Promise<Even
   const uploads: Uint8Array[] = [];
   if (keep.length + files.length > MAX_PHOTOS) fieldErrors.photos = `Add up to ${MAX_PHOTOS} photos.`;
   else for (const f of files) {
-    if (!(f instanceof File) || f.size === 0 || f.size > MAX_PHOTO) { fieldErrors.photos = 'One of the photos is too large.'; break; }
+    if (!(f instanceof File) || f.size === 0 || f.size > MAX_PHOTO_BYTES) { fieldErrors.photos = 'One of the photos is too large.'; break; }
     const b = new Uint8Array(await f.arrayBuffer());
     if (!isWebp(b)) { fieldErrors.photos = 'One of the files is not a supported image.'; break; }
     uploads.push(b);
