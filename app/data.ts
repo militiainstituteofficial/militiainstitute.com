@@ -11,6 +11,7 @@ export type Org = {
   locality: string;
   region: string;
   district: string;
+  postalCode: string;
   country: string;
   days: string[];
   opens: string;
@@ -28,7 +29,6 @@ export type Faq = { q: string; a: string };
 export type Testimonial = { featured?: boolean; name: string; role: string; rating?: number; text: string; photo?: string };
 
 // Name, address, phone, hours and socials: one source for the Footer and the home JSON-LD.
-// TODO PIN code unknown: add to `org.postalCode` when confirmed.
 export const org: Org = {
   name: 'Militia Smartphone Institute',
   url: SITE,
@@ -36,10 +36,11 @@ export const org: Org = {
   image: `${SITE}/assets/hero-institution.webp`,
   phones: ['+91 95626 60320', '+91 88919 80001'],
   email: 'militiamobilecare@gmail.com',
-  streetAddress: '1st Floor, Palamootil Golden Complex, Pulimoodu Jn.',
-  locality: 'Mavelikara',
+  streetAddress: '1st Floor, Plamoottil Golden Complex, Pulimoodu Jn.',
+  locality: 'Mavelikkara',
   region: 'Kerala',
   district: 'Alappuzha',
+  postalCode: '690101',
   country: 'IN',
   days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   opens: '09:00',
@@ -48,10 +49,12 @@ export const org: Org = {
   instagram: 'https://www.instagram.com/militiasmartphoneinstitute',
   youtube: 'https://www.youtube.com/@militiasmartphoneinstitute',
 };
-// TODO postalCode (PIN) unknown: omitted. TODO geo coordinates and Google Business Profile unknown: omitted.
+// Centre of plus code 6JXR6GXM+R8 ("6GXM+R8 Mavelikara"). TODO Google Business Profile URL unknown: add to sameAs.
+const geo = { '@type': 'GeoCoordinates', latitude: 9.2495625, longitude: 76.5333125 };
 // Shared by the home page (with @context) and /about (as mainEntity).
 export const orgNode = {
   '@type': 'EducationalOrganization',
+  '@id': `${SITE}/#org`,
   name: org.name,
   url: org.url,
   logo: org.logo,
@@ -62,15 +65,17 @@ export const orgNode = {
     streetAddress: org.streetAddress,
     addressLocality: org.locality,
     addressRegion: org.region,
+    postalCode: org.postalCode,
     addressCountry: org.country,
   },
+  geo,
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: org.days, opens: org.opens, closes: org.closes }],
   sameAs: [org.facebook, org.instagram, org.youtube],
 };
 export const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 /** WhatsApp chat link to the main number, with optional prefilled text. */
 export const waLink = (text?: string) => `https://wa.me/${org.phones[0].replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
-export const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${org.name}, ${org.streetAddress}, ${org.locality}`)}`;
+export const mapsHref = `https://maps.google.com/?q=${encodeURIComponent('6GXM+R8 Mavelikara, Kerala')}`;
 
 // Opening hours text, derived from org.days / opens / closes so the sentence is written once.
 const t12 = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
@@ -130,6 +135,26 @@ export const services: Service[] = [
   { icon: 'truck', title: 'Pick-up & delivery', text: 'We collect your smartphone, repair it, and deliver it back to you.', sr: 'about pick-up and delivery' },
 ];
 
+// The repair shop, a separate entity from the institute; emitted (with @context) on /repairs and /contact.
+export const serviceCentreNode = {
+  '@type': 'MobilePhoneStore',
+  '@id': `${SITE}/#service-centre`,
+  name: `${org.name} Service Centre`,
+  url: `${SITE}/repairs`,
+  image: org.image,
+  telephone: org.phones,
+  email: org.email,
+  address: orgNode.address,
+  geo,
+  openingHoursSpecification: orgNode.openingHoursSpecification,
+  parentOrganization: { '@id': `${SITE}/#org` },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Mobile phone repair services',
+    itemListElement: services.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.title, description: x.text } })),
+  },
+};
+
 // The three course names, in level order. courses/data.ts builds the full course records on these.
 export const courseNames = [
   'Diploma in Smart Phone Engg',
@@ -153,7 +178,7 @@ export const img = {
 export type Division = { photo: Img; tag: string; title: string; text: string; cta: string; href: string };
 export const divisions: Division[] = [
   { photo: img.institution, tag: 'Training', title: 'Our institution', text: 'A professional training facility that teaches you smartphone hardware, software and diagnostics — so you can start your career as a mobile technician.', cta: 'View courses', href: '/courses' },
-  { photo: img.service, tag: 'Repairs', title: 'Our service centre', text: 'A leading mobile phone service centre offering extraordinary service and repairs, using only high-quality parts.', cta: 'Book a repair', href: waLink() },
+  { photo: img.service, tag: 'Repairs', title: 'Our service centre', text: 'A leading mobile phone service centre offering extraordinary service and repairs, using only high-quality parts.', cta: 'See repair services', href: '/repairs' },
 ];
 
 export type StudentStory = { photo: Img; tag: string; tone: string; icon: string; title: string; text: string };

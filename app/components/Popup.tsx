@@ -25,12 +25,12 @@ export default function Popup({ enabled, title, body, photo }: { enabled: boolea
   const { intro, askToast } = useOverlays();
 
   // Once the hero intro is under way: open after it settles, or hand over to the corner toast
-  // (popup off, already seen, or the mobile menu sheet is open).
+  // (popup off, already seen, mobile viewport, or the mobile menu sheet is open).
   useEffect(() => {
     if (intro === null) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     timers.push(setTimeout(() => {
-      if (!enabled || store('local', 'militia-popup-seen') === '1' || !document.getElementById('sheet')?.hidden) {
+      if (!enabled || matchMedia('(max-width: 767px)').matches || store('local', 'militia-popup-seen') === '1' || !document.getElementById('sheet')?.hidden) {
         timers.push(setTimeout(askToast, 1500));
       } else {
         opener.current = document.activeElement;
