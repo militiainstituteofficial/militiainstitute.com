@@ -2,7 +2,7 @@
 
 # Output Discipline
 
-This section overrides any default tendency to narrate. Read it before anything else.
+This section overrides any default tendency to narrate. Read it before anything else..
 
 Produce no user-facing text until the task is complete.
 
