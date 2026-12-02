@@ -137,7 +137,7 @@ a.topbar__soc:hover { color: var(--white); background: var(--p600); }
 .nav.is-hidden { transform: translateY(-100%); }
 .nav__inner { height: calc(var(--nav-h) - 1px); display: flex; align-items: center; gap: 32px; }
 .nav__logo { margin-right: auto; display: block; padding: 2px 0; }
-.nav__logo img { width: 205px; }
+.nav__logo img { width: 205px; height: auto; }
 .nav__links { display: flex; gap: 36px; font-size: 16px; font-weight: 500; }
 .nav__links a { padding: 8px 0; }
 .nav__links .ulink::after { bottom: -1px; height: 2px; background: var(--p600); }
@@ -501,7 +501,7 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
 @media (max-width: 768px) {
   .topbar { display: none; }
   :root { --nav-h: 68px; }
-  .nav__logo img { width: 152px; }
+  .nav__logo img { width: 152px; height: auto; }
   /* Phones: one row (icon, headline up to 2 lines, Apply) instead of two centred rows; close sits in its own gutter. */
   .announce { font-size: 14px; }
   .announce__inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; justify-content: stretch; min-height: 56px; padding: 8px 48px 8px 16px; gap: 10px; text-align: left; }
@@ -580,6 +580,9 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--white); animation: splash-in .3s var(--ease) .15s both; }
 .splash__mark { display: block; width: min(46vw, 46vh, 260px); aspect-ratio: 720 / 781; pointer-events: none; }
 @keyframes splash-in { from { opacity: 0; } }
+/* Copy left by loading.tsx so a shown splash stays up at least 1s, then fades out. */
+.splash--hold { animation: none; transition: opacity .4s var(--ease); }
+.splash--out { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }
 /* Boot splash (layout.tsx): only with JS, visible from first paint, fades out once the page has loaded. */
 .splash--boot { display: none; animation: none; transition: opacity .4s var(--ease), visibility 0s linear .4s; }
