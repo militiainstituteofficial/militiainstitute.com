@@ -5,7 +5,8 @@ import { formatDate, isUnoptimized, type Post } from '@/app/lib/posts';
 
 // Selectable card. One link only: the title link stretches over the whole card (after:absolute inset-0).
 // Cover sizes are unknown, so the image fills a 16:9 box.
-export default function PostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
+// `heading` is the title's level: h3 under a section heading, h2 when the cards sit directly under the page h1.
+export default function PostCard({ post, featured = false, heading: Heading = 'h3' }: { post: Post; featured?: boolean; heading?: 'h2' | 'h3' }) {
   return (
     <li className={featured ? 'reveal md:col-span-2 lg:col-span-3' : 'reveal'}>
       <article className={`group relative grid h-full overflow-hidden rounded-card border border-line bg-white shadow-card transition-[translate,box-shadow] duration-500 ease-spring focus-within:shadow-lift hover:shadow-lift motion-safe:hover:-translate-y-1 motion-reduce:transition-none ${featured ? 'md:grid-cols-12' : 'content-start'}`}>
@@ -22,9 +23,9 @@ export default function PostCard({ post, featured = false }: { post: Post; featu
           <span className="absolute top-4 left-4"><TypeBadge>{post.category}</TypeBadge></span>
         </div>
         <div className={`grid content-start gap-3 p-5 ${featured ? 'md:col-span-5 md:content-center md:p-10' : ''}`}>
-          <h3 className={`font-semibold text-balance text-ink ${featured ? 'text-2xl leading-8 md:text-3xl md:leading-9' : 'text-xl leading-6'}`}>
+          <Heading className={`font-semibold text-balance text-ink ${featured ? 'text-2xl leading-8 md:text-3xl md:leading-9' : 'text-xl leading-6'}`}>
             <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 after:content-['']">{post.title}</Link>
-          </h3>
+          </Heading>
           <p className="text-body">{post.description}</p>
           <p className="text-sm leading-5 text-body">
             <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} min read

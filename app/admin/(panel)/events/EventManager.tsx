@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react';
 import { sileo } from 'sileo';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
-import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
-import { toWebp } from '@/app/admin/(panel)/site-banners/PhotoField';
+import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
+import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { toWebp } from '@/app/admin/(panel)/_components/image';
+import { istToday } from '@/app/admin/(panel)/_data/range';
 import { deleteEvent, saveEvent } from '@/app/admin/(panel)/events/actions';
-import type { EventType } from '@/app/events/data';
+import { EVENT_TYPES, type EventType } from '@/app/events/types';
 
 /** date "YYYY-MM-DD", start/end "HH:MM" or "". photos: saved storage paths with their public URLs. */
 export type EventRow = { id: string; slug: string; title: string; type: EventType; date: string; start: string; end: string; fee: string; summary: string; photos: { path: string; url: string }[]; videos: string[] };
@@ -16,8 +19,6 @@ type Errors = Partial<Record<'title' | 'type' | 'date' | 'start' | 'end' | 'fee'
 type Photo = { key: string; url: string; path?: string; blob?: Blob };
 
 const MAX = 4;
-// Same list as EVENT_TYPES in app/events/data.ts (not imported: that module is server-only).
-const TYPES: EventType[] = ['Workshop', 'Seminar', 'Admission day'];
 const EMPTY: EventRow = { id: '', slug: '', title: '', type: 'Workshop', date: '', start: '', end: '', fee: 'Free', summary: '', photos: [], videos: [] };
 const fmtDate = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -32,7 +33,7 @@ export default function EventManager({ rows, tab }: { rows: EventRow[]; tab: 'up
   const c = COPY[tab];
   return (
     <section aria-labelledby="ev-h" className="space-y-4">
-      <div className={`${CARD} flex flex-wrap items-start justify-between gap-3 p-4 sm:p-6`}>
+      <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
           <h2 id="ev-h" className="text-base font-semibold text-ink">{c.h}</h2>
           <p className="mt-1 text-sm text-body">{c.p} Changes go live as soon as you save.</p>
@@ -46,10 +47,7 @@ export default function EventManager({ rows, tab }: { rows: EventRow[]; tab: 'up
         </div>
       )}
       {rows.length === 0 && !adding ? (
-        <div className={`${CARD} p-8 text-center`}>
-          <p className="font-semibold text-ink">{c.empty}</p>
-          <p className="mt-1 text-sm text-body">{c.hint}</p>
-        </div>
+        <EmptyState title={c.empty} hint={c.hint} />
       ) : (
         <ul className="space-y-4">{rows.map((r) => <Item key={r.id} row={r} canEdit={canEdit} />)}</ul>
       )}
@@ -135,21 +133,32 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
   }
   const drop = (p: Photo) => { if (p.blob) URL.revokeObjectURL(p.url); setPhotos((all) => all.filter((x) => x !== p)); };
 
+  // Same rules as saveEvent: upcoming events (today or later) need a start time, and an end time needs a start before it.
+  const upcoming = !!date && date >= istToday();
+
   function submit(e: FormEvent) {
     e.preventDefault();
+    const next: Errors = {};
+    if (!start && upcoming) next.start = 'Upcoming events need a start time.';
+    if (end && (!start || end <= start)) next.end = 'End time must be after the start time.';
+    setErrors(next);
+    if (next.start || next.end) return;
     startSave(async () => {
       const f = new FormData();
       f.set('title', title); f.set('type', type); f.set('date', date); f.set('start', start); f.set('end', end); f.set('fee', fee); f.set('summary', summary); f.set('videos', videos);
       for (const p of photos) p.path ? f.append('keep', p.path) : f.append('file', p.blob!, 'photo.webp');
-      const res = await saveEvent(initial.id || null, f);
-      if ('error' in res) { setErrors(res.fieldErrors ?? {}); sileo.error({ title: res.error }); return; }
-      sileo.success({ title: initial.id ? 'Event saved' : 'Event added' });
-      onDone();
+      try {
+        const res = await saveEvent(initial.id || null, f);
+        if ('error' in res) { setErrors(res.fieldErrors ?? {}); sileo.error({ title: res.error }); return; }
+        sileo.success({ title: initial.id ? 'Event saved' : 'Event added' });
+        onDone();
+      } catch {
+        sileo.error({ title: 'Could not save the event. Check your connection and try again.' });
+      }
     });
   }
 
-  const err = (k: keyof Errors) => errors[k] && <p id={`${uid}-${k}-e`} role="alert" className="mt-1.5 text-sm text-ink">Error: {errors[k]}</p>;
-  const a11y = (k: keyof Errors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${uid}-${k}-e` : undefined });
+  const { err, a11y } = fieldErrors(uid, errors);
 
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
@@ -162,7 +171,7 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
         <div>
           <label htmlFor={`${uid}-ty`} className={LABEL}>Type</label>
           <select id={`${uid}-ty`} value={type} disabled={off} onChange={(e) => setType(e.target.value as EventType)} {...a11y('type')} className={INPUT}>
-            {TYPES.map((t) => <option key={t}>{t}</option>)}
+            {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
           {err('type')}
         </div>
@@ -175,7 +184,7 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
         </div>
         <div>
           <label htmlFor={`${uid}-st`} className={LABEL}>Start time <span className="font-normal text-body">(IST)</span></label>
-          <input id={`${uid}-st`} type="time" value={start} disabled={off} onChange={(e) => setStart(e.target.value)} {...a11y('start')} className={`${INPUT} tabular-nums`} />
+          <input id={`${uid}-st`} type="time" required={upcoming} value={start} disabled={off} onChange={(e) => setStart(e.target.value)} {...a11y('start')} className={`${INPUT} tabular-nums`} />
           {err('start')}
         </div>
         <div>

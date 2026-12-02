@@ -1,22 +1,17 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
-import Shell, { JsonLd } from '@/app/blog/Shell';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
-import { H2, IconTile, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/events/ui';
+import { CtaPanel, H2, IconTile, Photo, PrimaryButton, Section, TextLink, VisitDetails, Wrap } from '@/app/components/ui';
+import { keyFacts, principles } from '@/app/about/data';
 import { enquiryHref } from '@/app/courses/data';
 import { breadcrumbJsonLd } from '@/app/courses/ui';
-import { SITE, brands, org, orgNode, tel } from '@/app/data';
+import { SITE, hours, img, orgNode, org, tel } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 
 const title = 'About Militia: mobile training and service in Mavelikara';
 const description = 'Militia has trained mobile technicians and repaired phones in Mavelikara since 2017: a training institute and a working service centre under one roof.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/about' },
-  openGraph: { type: 'website', siteName: org.name, locale: 'en_IN', title: `${title} | ${org.name}`, description, url: '/about', images: ['/assets/hero-institution.webp'] },
-  twitter: { card: 'summary_large_image', title: `${title} | ${org.name}`, description, images: ['/assets/hero-institution.webp'] },
-};
+export const metadata = pageMeta({ title, description, path: '/about' });
 
 const aboutLd = {
   '@context': 'https://schema.org',
@@ -26,28 +21,6 @@ const aboutLd = {
   url: `${SITE}/about`,
   mainEntity: orgNode,
 };
-
-const img = {
-  institution: { src: '/assets/hero-institution.webp', width: 1600, height: 900, alt: 'Militia institute reception with the illuminated Militia logo' },
-  lab: { src: '/assets/hero-lab.webp', width: 1600, height: 900, alt: 'Militia training lab with workbenches and microscopes' },
-  service: { src: '/assets/division-service.webp', width: 1600, height: 900, alt: 'Inauguration of the Militia service centre with a traditional lamp lighting' },
-};
-
-const keyFacts: { label: string; value: string }[] = [
-  { label: 'Operating', value: 'Since 2017' },
-  { label: 'Diploma levels', value: '3' },
-  { label: 'Open', value: 'Mon–Sat, 9am–10pm' },
-  { label: 'Brands serviced', value: 'All major' }, // live About: "all branded smartphones and also base models"
-];
-
-const principles: { title: string; text: string }[] = [
-  { title: 'Hands-on first', text: 'Classes run in a lab with modern equipment, so you spend your time on the bench, not just in a classroom.' },
-  { title: 'Real devices', text: 'You work on real phones from brands such as iPhone, Samsung, Xiaomi, Oppo, HTC and Nokia.' },
-  { title: 'Working technicians', text: 'Your trainers have experience at smartphone companies, and the service centre shows how the job is done every day.' },
-  { title: 'Support for your career', text: 'We offer placement assistance, and special training for entrepreneurs, including help with taking bank loans.' },
-];
-
-const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${org.name}, ${org.streetAddress}, ${org.locality}`)}`;
 
 export default function AboutPage() {
   const wa = enquiryHref();
@@ -106,7 +79,7 @@ export default function AboutPage() {
               <span className="grid size-12 place-items-center rounded-btn bg-white/10 text-2xl text-white"><Icon name="store" /></span>
               <h3 className="text-xl leading-6 font-semibold">The Service Centre</h3>
               <p className="text-white/75">Mobile servicing, software updation, mobile unlocking, and pick-up and delivery, for iPhone, Samsung, Xiaomi, Oppo, HTC and Nokia.</p>
-              <div><TextLink light icon="arrow" href="/#services">See repair services</TextLink></div>
+              <div><TextLink light icon="arrow" href="/repairs">See repair services</TextLink></div>
             </article>
           </div>
           <p className="reveal mt-8 max-w-prose text-lead text-body">Why it matters for students: you learn on real devices, next to working technicians, instead of on demo units.</p>
@@ -123,10 +96,10 @@ export default function AboutPage() {
             {principles.map((p, i) => (
               <li key={p.title} className="reveal flex gap-6 border-b border-line px-4 py-5">
                 <span className="w-8 flex-none text-xl font-bold text-blue-deep tabular-nums">{i + 1}</span>
-                <span className="grid gap-1">
+                <div className="grid gap-1">
                   <h3 className="text-xl leading-6 font-semibold text-ink">{p.title}</h3>
                   <span className="text-body">{p.text}</span>
-                </span>
+                </div>
               </li>
             ))}
           </ol>
@@ -173,34 +146,21 @@ export default function AboutPage() {
             <H2 id="visit-title">Visit us</H2>
             <p className="reveal mt-4 max-w-prose text-lead text-body">Walk in to see the lab and the service counter.</p>
           </div>
-          {/* TODO address conflict (PRODUCT.md): the old contact page lists "Second floor, Vilayil building". Confirm with the client. This uses org.streetAddress, like the Footer. */}
-          <div className="reveal grid gap-4 md:col-span-7">
-            <address className="text-lead text-ink not-italic">{`${org.streetAddress}, ${org.locality}, ${org.district}`}</address>
-            <p className="text-body">Monday–Saturday 9am–10pm. Sunday closed.</p>
-            <p className="grid text-body">
-              {org.phones.map((p) => <a key={p} className="inline-flex min-h-11 items-center font-semibold text-navy hover:text-blue-deep" href={tel(p)}>{p}</a>)}
-            </p>
-            <div><TextLink icon="pin" href={mapsHref} target="_blank" rel="noopener">Open in Google Maps</TextLink></div>
-          </div>
+          <VisitDetails className="md:col-span-7" />
         </Wrap>
       </Section>
 
-      <section id="final-cta" aria-labelledby="cta-title" className="pb-sec-top">
-        <Wrap>
-          <div className="reveal relative flex transform-none flex-col gap-8 overflow-hidden rounded-card bg-navy p-8 text-white md:flex-row md:items-center md:justify-between md:gap-12 md:p-16">
-            <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-3/5 size-225 rounded-full bg-blue/35" />
-            <div className="relative max-w-xl">
-              <h2 id="cta-title" className="split text-h2 text-balance">Thinking of training with us?</h2>
-              <p className="mt-4 text-white/75">Message us and we will help you pick a level. Open Monday to Saturday, 9am to 10pm.</p>
-            </div>
-            <div className="relative grid flex-none justify-items-start gap-2">
-              <PrimaryButton href={wa} target="_blank" rel="noopener" tone="white">Talk to us on WhatsApp</PrimaryButton>
-              <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
-              <Link className="inline-flex min-h-11 items-center text-white/75 underline" href="/courses">Explore courses</Link>
-            </div>
-          </div>
-        </Wrap>
-      </section>
+      <CtaPanel
+        title="Thinking of training with us?"
+        text={`Message us and we will help you pick a level. Open ${hours.spoken}.`}
+        actions={
+          <>
+            <PrimaryButton href={wa} target="_blank" rel="noopener" tone="white">Talk to us on WhatsApp</PrimaryButton>
+            <TextLink light icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
+            <Link className="inline-flex min-h-11 items-center text-white/75 underline" href="/courses">Explore courses</Link>
+          </>
+        }
+      />
     </Shell>
   );
 }

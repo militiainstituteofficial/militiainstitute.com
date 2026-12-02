@@ -44,8 +44,8 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
               aria-label={`Open photo: ${p.caption}`}
               className="group relative block w-full overflow-hidden rounded-photo bg-navy shadow-card transition-[translate,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
-              <Image src={p.src} alt={p.alt} width={0} height={0} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" className="block h-auto w-full transition-transform duration-700 ease-out-expo group-hover:scale-104 motion-reduce:transition-none" />
-              <span className="absolute top-4 left-4"><TypeBadge>{p.cat}</TypeBadge></span>
+              <Image src={p.src} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" className="block h-auto w-full transition-transform duration-700 ease-out-expo group-hover:scale-104 motion-reduce:transition-none" />
+              <span className="absolute top-4 left-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:opacity-100"><TypeBadge>{p.cat}</TypeBadge></span>
               <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-navy/85 to-transparent p-5 pt-12 text-left font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:opacity-100">
                 {p.caption}
               </span>
@@ -64,7 +64,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
       >
         {current && (
           <figure className="grid gap-4">
-            <Image src={current.src} alt={current.alt} width={0} height={0} sizes="(max-width: 1024px) 100vw, 1024px" className="mx-auto block max-h-[75dvh] w-auto rounded-photo object-contain" />
+            <Image src={current.src} alt={current.alt} width={current.width} height={current.height} sizes="(max-width: 1024px) 100vw, 1024px" className="mx-auto block max-h-[75dvh] w-auto rounded-photo object-contain" />
             <figcaption className="flex flex-wrap items-center justify-between gap-4 text-white">
               <span className="grid">
                 <span className="font-semibold">{current.caption}</span>

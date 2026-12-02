@@ -1,15 +1,13 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { signOut } from '@/app/admin/(panel)/_components/actions';
 import NavList from '@/app/admin/(panel)/_components/NavList';
+import { RoleCtx, type AdminRole } from '@/app/admin/(panel)/_components/RoleContext';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
-export type AdminRole = 'admin' | 'viewer';
-
 type NavCtx = {
-  role: AdminRole;
   open: boolean;
   setOpen: (v: boolean) => void;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
@@ -26,12 +24,12 @@ function useNav() {
 export function AdminNavProvider({ role, children }: { role: AdminRole; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  return <Ctx.Provider value={{ role, open, setOpen, triggerRef }}>{children}</Ctx.Provider>;
-}
-
-/** Current admin's role; viewers must get read-only UI. */
-export function useRole() {
-  return useNav().role;
+  const value = useMemo(() => ({ open, setOpen, triggerRef }), [open]);
+  return (
+    <RoleCtx.Provider value={role}>
+      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+    </RoleCtx.Provider>
+  );
 }
 
 export function MobileNavButton() {
@@ -125,7 +123,7 @@ export default function AdminMobileNav() {
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
           <div className="flex items-center gap-3">
-            <Image src="/assets/logo.png" alt="Militia" width={105} height={28} sizes="105px" className="h-7 w-auto" />
+            <Image src="/assets/logo-horizontal.svg" alt="Militia" width={106} height={28} unoptimized className="h-7 w-auto" />
             <span className="text-sm font-medium text-body">Admin</span>
           </div>
           <button

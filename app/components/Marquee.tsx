@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from '@/app/lib/dom';
 
-// Client: the CSS marquee eases to a pause on hover. Its item lists are server-rendered children.
+// Client: the CSS marquee eases to a pause on hover; the button pauses it for good (WCAG 2.2.2, hidden under reduced motion). Its item lists are server-rendered children.
 export default function Marquee({ children }: { children: ReactNode }) {
   const marquee = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const m = marquee.current;
@@ -37,8 +38,13 @@ export default function Marquee({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="marquee" ref={marquee}>
-      <div className="marquee__track" ref={track}>{children}</div>
-    </div>
+    <>
+      <div className={paused ? 'marquee is-paused' : 'marquee'} ref={marquee}>
+        <div className="marquee__track" ref={track}>{children}</div>
+      </div>
+      <button className="spot__btn marquee__pause" type="button" aria-pressed={paused} aria-label="Pause brand scrolling" onClick={() => setPaused(!paused)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{paused ? <path d="M5 3l8 5-8 5z" /> : <path d="M4 3h3v10H4zM9 3h3v10H9z" />}</svg>
+      </button>
+    </>
   );
 }

@@ -4,14 +4,11 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
-import { navLinks, type NavItem } from '@/app/data';
+import { navLinks, org, tel, type NavItem } from '@/app/data';
 import { cx, prefersReducedMotion, type CSSVars, setInert, trapFocus } from '@/app/lib/dom';
 import useOverlay from '@/app/lib/useOverlay';
 
-// Scroll-spy: sections in page order, and the nav link each one highlights (null = none).
-const spy: [string, string | null][] = [['#services', '#services'], ['#divisions', '#divisions'], ['#students', null], ['#testimonials', '#testimonials'], ['#contact', '#contact']];
-
-// Client: smart-hide on scroll, scroll-spy active link, mobile menu sheet (focus trap, Esc, inert page).
+// Client: smart-hide on scroll, active link by route, mobile menu sheet (focus trap, Esc, inert page).
 export default function Nav() {
   const navRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -19,10 +16,8 @@ export default function Nav() {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastY = useRef(0);
   const pathname = usePathname();
-  const home = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [active, setActive] = useState<string | null>('#top');
   const sheet = useOverlay(300);
   const { hide } = sheet;
 
@@ -38,12 +33,6 @@ export default function Nav() {
         setHidden(down && !navRef.current?.contains(document.activeElement));
         lastY.current = y;
       }
-      let current: string | null = '#top';
-      spy.forEach(([id, href]) => {
-        const sec = document.querySelector(id);
-        if (sec && sec.getBoundingClientRect().top < innerHeight * 0.35) current = href;
-      });
-      setActive(current);
     };
     const onScrollEvt = () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } };
     addEventListener('scroll', onScrollEvt, { passive: true });
@@ -71,8 +60,7 @@ export default function Nav() {
     return () => mq.removeEventListener('change', onChange);
   }, [hide]);
 
-  // Home: scroll-spy decides ("/#services" -> "#services", "/" -> "#top"). Other routes: exact path match.
-  const isActive = (l: NavItem) => (home ? active === (l.href === '/' ? '#top' : l.href.slice(1)) : l.href === pathname || pathname.startsWith(l.href + '/'));
+  const isActive = (l: NavItem) => l.href === pathname || pathname.startsWith(l.href + '/');
 
   const closeSheet = (returnFocus = true) => {
     if (hide() && returnFocus) toggleRef.current?.focus();
@@ -88,7 +76,7 @@ export default function Nav() {
         onFocus={() => setHidden(false)}
       >
         <div className="container nav__inner">
-          <NavLink className="nav__logo" href="/" aria-label="Militia home"><Image src="/assets/logo.png" alt="Militia" width={201} height={54} sizes="201px" priority /></NavLink>
+          <NavLink className="nav__logo" href="/" aria-label="Militia home"><Image src="/assets/logo-horizontal.svg" alt="Militia" width={205} height={54} unoptimized priority /></NavLink>
           <nav className="nav__links" aria-label="Primary">
             {navLinks.map((l) => {
               const on = isActive(l);
@@ -97,7 +85,7 @@ export default function Nav() {
               );
             })}
           </nav>
-          <a className="btn btn--sm btn--shimmer nav__cta" href="/application" data-magnetic>Apply now <Icon name="arrow" /></a>
+          <NavLink className="btn btn--sm btn--shimmer nav__cta" href="/application" data-magnetic>Apply now <Icon name="arrow" /></NavLink>
           <button className="nav__toggle" type="button" aria-expanded={sheet.want} aria-controls="sheet" aria-label="Open menu" ref={toggleRef} onClick={sheet.show}><Icon name="menu" /></button>
         </div>
       </header>
@@ -111,7 +99,7 @@ export default function Nav() {
         onKeyDown={(e) => { if (e.key === 'Escape') closeSheet(); else if (sheetRef.current) trapFocus(sheetRef.current, e); }}
       >
         <div className="sheet__head">
-          <Image src="/assets/logo.png" alt="" width={149} height={40} sizes="149px" />
+          <Image src="/assets/logo-horizontal.svg" alt="" width={151} height={40} unoptimized />
           <button className="sheet__close" type="button" aria-label="Close menu" ref={closeBtnRef} onClick={() => closeSheet()}><Icon name="x" /></button>
         </div>
         <nav className="sheet__links" aria-label="Mobile">
@@ -120,8 +108,8 @@ export default function Nav() {
           ))}
         </nav>
         <div className="sheet__foot">
-          <a className="btn" href="/application" onClick={() => closeSheet(false)}>Apply now <Icon name="arrow" /></a>
-          <a className="tlink ulink hit" href="tel:+919562660320" onClick={() => closeSheet(false)}><Icon name="phone" /><span>Call +91 95626 60320</span></a>
+          <NavLink className="btn" href="/application" onClick={() => closeSheet(false)}>Apply now <Icon name="arrow" /></NavLink>
+          <a className="tlink ulink hit" href={tel(org.phones[0])} onClick={() => closeSheet(false)}><Icon name="phone" /><span>Call {org.phones[0]}</span></a>
         </div>
       </div>
     </>

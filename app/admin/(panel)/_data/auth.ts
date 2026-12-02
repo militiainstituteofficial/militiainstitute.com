@@ -1,8 +1,9 @@
 import { cache } from 'react';
 import { createClient } from '@/app/lib/supabase/server';
+import type { Role } from '@/app/admin/(panel)/_data/constants';
 
 /** Verified session + panel role, once per request (layout and pages share it). Null when not an admins-table user. */
-export const getPanelUser = cache(async (): Promise<{ userId: string; email: string; role: 'admin' | 'viewer' } | null> => {
+export const getPanelUser = cache(async (): Promise<{ userId: string; email: string; role: Exclude<Role, 'none'> } | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;

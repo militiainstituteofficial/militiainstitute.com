@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Icon from '@/app/components/Icon';
-import { features, facts } from '@/app/data';
+import { features, facts, waLink } from '@/app/data';
+import NavLink from '@/app/components/NavLink';
 
 export default function Hero() {
   return (
@@ -10,8 +11,8 @@ export default function Hero() {
           <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="accent">Technician</span> Course in Kerala</h1>
           <p className="lead fade-up">Learn chip-level smartphone repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
           <div className="hero__ctas fade-up">
-            <a className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></a>
-            <a className="tlink ulink hit" href="https://wa.me/919562660320" rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
+            <NavLink className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></NavLink>
+            <a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
           </div>
           <ul className="facts fade-up">
             {facts.map((f) => (

@@ -2,12 +2,7 @@
 
 import { Suspense, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import {
-  MANAGE_HREFS,
-  navItemFor,
-  RANGES,
-  type RangeKey,
-} from '@/app/admin/_components/nav';
+import { navItemFor, RANGES, showsRange, type RangeKey } from '@/app/admin/_components/nav';
 import { MobileNavButton } from '@/app/admin/(panel)/_components/AdminMobileNav';
 
 import { istToday, rangeQuery, resolveRange } from '@/app/admin/(panel)/_data/range';
@@ -89,6 +84,8 @@ export function Compare({ text }: { text: string }) {
 
 function ExportButton({ className }: { className: string }) {
   const { pathname, r } = useRange();
+  // The export route has no audit report.
+  if (pathname === '/admin/audit') return null;
   const report = pathname === '/admin' ? 'overview' : pathname.split('/').pop();
   return (
     <a
@@ -135,8 +132,7 @@ export default function AdminHeader() {
   const pathname = usePathname();
   const item = navItemFor(pathname);
   const title = item?.title ?? 'Admin';
-  const isManage = MANAGE_HREFS.includes(item?.href ?? '');
-  const showRange = !isManage && pathname !== '/admin/reports';
+  const showRange = showsRange(pathname);
   const ref = useRef<HTMLElement>(null);
   const { pending } = usePanelPending();
 

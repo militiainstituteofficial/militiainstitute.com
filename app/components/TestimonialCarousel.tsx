@@ -23,7 +23,8 @@ export default function TestimonialCarousel({ slides }: { slides: Slide[] }) {
     return () => clearTimeout(t);
   }, [active, playing, held, n]);
 
-  // GSAP entrance for the slide that just became visible; skipped on first paint and under reduced motion
+  // GSAP entrance for the slide that just became visible; skipped on first paint and under reduced motion.
+  // Static import + layout effect: a lazy import would paint the slide first, then snap it back to the start state.
   const root = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useLayoutEffect(() => {
@@ -31,12 +32,12 @@ export default function TestimonialCarousel({ slides }: { slides: Slide[] }) {
     const slide = root.current?.querySelector<HTMLElement>(`#tslide-${active}`);
     if (!slide || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.timeline({ defaults: { ease: 'power3.out' } })
-        .from('.spot__photo', { opacity: 0, scale: 0.92, rotate: -2, duration: 0.7 })
-        .from('.spot__photo > *', { scale: 1.15, duration: 0.9 }, '<')
-        .from('.stars .i', { opacity: 0, scale: 0.4, rotate: -30, stagger: 0.06, duration: 0.4 }, '<0.15')
-        .from('.spot__text', { opacity: 0, y: 24, duration: 0.6 }, '<0.05')
-        .from('.spot__quote figcaption', { opacity: 0, y: 12, duration: 0.5 }, '<0.15');
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+          .from('.spot__photo', { opacity: 0, scale: 0.92, rotate: -2, duration: 0.7 })
+          .from('.spot__photo > *', { scale: 1.15, duration: 0.9 }, '<')
+          .from('.stars .i', { opacity: 0, scale: 0.4, rotate: -30, stagger: 0.06, duration: 0.4 }, '<0.15')
+          .from('.spot__text', { opacity: 0, y: 24, duration: 0.6 }, '<0.05')
+          .from('.spot__quote figcaption', { opacity: 0, y: 12, duration: 0.5 }, '<0.15');
     }, slide);
     return () => ctx.revert();
   }, [active]);
@@ -56,7 +57,7 @@ export default function TestimonialCarousel({ slides }: { slides: Slide[] }) {
   return (
     <div className="spot reveal" ref={root} role="region" aria-roledescription="carousel" aria-label="Student testimonials" onFocus={(e) => setHeld(e.target.matches(':focus-visible'))} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
       {slides.map((s, i) => (
-        <div className="spot__slide" key={i} id={`tslide-${i}`} role="tabpanel" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} aria-live={playing ? 'off' : 'polite'} aria-labelledby={`ttab-${i}`} hidden={i !== active}>
+        <div className="spot__slide" key={i} id={`tslide-${i}`} role="tabpanel" aria-roledescription="slide" aria-live={playing ? 'off' : 'polite'} aria-labelledby={`ttab-${i}`} hidden={i !== active}>
           {s.body}
         </div>
       ))}

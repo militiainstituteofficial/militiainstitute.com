@@ -1,23 +1,18 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import Shell from '@/app/blog/Shell';
-import { Section, Wrap } from '@/app/events/ui';
+import Shell from '@/app/components/Shell';
+import { Section, Wrap } from '@/app/components/ui';
 import Icon from '@/app/components/Icon';
 import ApplicationForm from '@/app/application/ApplicationForm';
+import { STEPS } from '@/app/application/data';
 import { courses } from '@/app/courses/data';
-import { org } from '@/app/data';
+import { org, tel, waLink } from '@/app/data';
+import { pageMeta } from '@/app/lib/meta';
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Apply',
-  description: 'Apply for a smartphone engineering course at Militia Smartphone Institute in Mavelikara, Alappuzha, or send us an enquiry.',
-  alternates: { canonical: '/application' },
-};
-
-const STEPS = [
-  'We call you on the number you give.',
-  'You can ask us anything about the course before you decide.',
-  'You are welcome to visit the institute and see the lab.',
-];
+  description: `Apply for a smartphone engineering course at ${org.name} in Mavelikara, Alappuzha, or send us an enquiry.`,
+  path: '/application',
+});
 
 type SP = Promise<{ kind?: string | string[]; course?: string | string[] }>;
 
@@ -51,7 +46,7 @@ function Apply({ kind, match }: { kind: 'application' | 'enquiry'; match?: (type
           </div>
           <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="lg:col-span-7">
-              <ApplicationForm kind={kind} course={course} courseSlug={match?.slug} />
+              <ApplicationForm key={`${kind}:${course}`} kind={kind} course={course} courseSlug={match?.slug} />
             </div>
             <aside aria-label="After you send this form" className="grid gap-8 lg:sticky lg:top-28 lg:col-span-5">
               <div>
@@ -68,8 +63,8 @@ function Apply({ kind, match }: { kind: 'application' | 'enquiry'; match?: (type
               <div className="rounded-card border border-line bg-white p-5">
                 <h2 className="text-xl font-semibold text-ink">Prefer to talk now?</h2>
                 <ul className="mt-3 grid">
-                  <li><a className="tlink ulink hit tabular-nums" href={`tel:${phone.replace(/\s/g, '')}`}><Icon name="phone" /><span>Call {phone}</span></a></li>
-                  <li><a className="tlink ulink hit" href="https://wa.me/919562660320" rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a></li>
+                  <li><a className="tlink ulink hit tabular-nums" href={tel(phone)}><Icon name="phone" /><span>Call {phone}</span></a></li>
+                  <li><a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a></li>
                   <li className="flex items-start gap-2 pt-2 text-body"><span className="mt-0.5 text-lg text-blue"><Icon name="pin" /></span><address className="not-italic">{org.streetAddress}, {org.locality}, {org.district}</address></li>
                 </ul>
               </div>

@@ -7,12 +7,13 @@ import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
-import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
 import Link from 'next/link';
-import { CATEGORIES, type PostRow } from '@/app/admin/(panel)/blog/_components/PostEditor';
+import type { PostRow } from '@/app/admin/(panel)/blog/_components/PostEditor';
+import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 import { deletePost } from '@/app/admin/(panel)/blog/actions';
 
-export type ListPost = PostRow & { day: string; words: number };
+export type ListPost = Omit<PostRow, 'content'> & { day: string; words: number };
 
 export default function PostsList({ posts }: { posts: ListPost[] }) {
   const canEdit = useRole() === 'admin';

@@ -5,7 +5,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { sileo } from 'sileo';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
+import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 import { createPost, updatePost } from '@/app/admin/(panel)/blog/actions';
 import { slugify } from '@/app/admin/(panel)/blog/slug';
 import { istDate } from '@/app/admin/(panel)/_data/range';
@@ -29,7 +31,9 @@ export type PostRow = {
   status: 'draft' | 'published';
 };
 
-export const CATEGORIES = ['Careers', 'Courses', 'Repair guides'];
+const WORDS_PER_MIN = 200;
+// Same address rule as the server (blog/actions.ts): https:// or a site path starting with a single slash.
+const COVER_OK = (u: string) => !/\s/.test(u) && (/^https:\/\/[^/]+/i.test(u) || /^\/(?!\/)/.test(u));
 
 const init = (p?: PostRow) => ({
   title: p?.title ?? '',
@@ -46,19 +50,6 @@ const init = (p?: PostRow) => ({
 });
 type Values = ReturnType<typeof init>;
 
-function FieldError({ id, text }: { id: string; text?: string }) {
-  if (!text) return null;
-  return (
-    <p id={id} role="alert" className="mt-1.5 flex items-start gap-2 text-sm font-semibold text-error">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 flex-none">
-        <path d="M8.3 2.5h7.4l5.8 5.8v7.4l-5.8 5.8H8.3l-5.8-5.8V8.3z" />
-        <path d="M12 7.5v5.5M12 16.5h.01" />
-      </svg>
-      <span>{text}</span>
-    </p>
-  );
-}
-
 function CoverPreview({ url, alt }: { url: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <p className="mt-2 text-sm text-body">Couldn&apos;t load this image.</p>;
@@ -66,8 +57,7 @@ function CoverPreview({ url, alt }: { url: string; alt: string }) {
   return <img src={url} alt={alt} onError={() => setFailed(true)} className="mt-2 aspect-[2/1] w-full rounded-btn border border-line bg-lab object-cover" />;
 }
 
-// `slugs` is still passed by the pages (link normalisation was only needed by the old preview).
-export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] }) {
+export default function PostEditor({ post }: { post?: PostRow }) {
   const router = useRouter();
   const uid = useId();
   const [v, setV] = useState(init(post));
@@ -89,10 +79,20 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  // Leaving by a link would drop unsaved edits, so ask first (the beforeunload guard only covers reloads and tab closes).
+  const confirmLeave = (e: React.MouseEvent) => {
+    if (dirty && !window.confirm('Discard your unsaved changes?')) e.preventDefault();
+  };
   const set = <K extends keyof Values>(k: K, val: Values[K]) => setV((p) => ({ ...p, [k]: val }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cover = v.cover_image.trim();
+    if (cover && !COVER_OK(cover)) {
+      setErrs({ cover_image: 'Enter an image address starting with https://, or a site path starting with /.' });
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     setBusy(true);
     setErrs({});
     setFormErr('');
@@ -119,7 +119,7 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
   const words = v.content.replace(/!\[[^\]]*\]\([^)]*\)|[#>*_`~[\]()]+/g, ' ').split(/\s+/).filter(Boolean).length;
   const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   const slugPart = v.slug || slugify(v.title) || '…';
-  const readMin = Math.max(1, Math.round(words / 200));
+  const readMin = Math.max(1, Math.round(words / WORDS_PER_MIN));
   const p = (k: keyof Values) => ({
     id: `${uid}-${k}`,
     'aria-invalid': !!errs[k] || undefined,
@@ -143,7 +143,7 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
     <form onSubmit={save} noValidate className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/admin/blog" className={LINK_BTN}>
+          <Link href="/admin/blog" onClick={confirmLeave} className={LINK_BTN}>
             ← All posts
           </Link>
           <h2 className="text-lg font-semibold text-ink">{post ? 'Edit post' : 'New post'}</h2>
@@ -265,7 +265,7 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
             <h3 id={`${uid}-cov`} className="text-sm font-semibold text-ink">
               Cover image
             </h3>
-            {row('cover_image', 'Cover image URL', <input {...p('cover_image')} type="url" inputMode="url" value={v.cover_image} onChange={(e) => set('cover_image', e.target.value)} />)}
+            {row('cover_image', 'Cover image URL', <input {...p('cover_image')} type="url" inputMode="url" maxLength={1000} value={v.cover_image} onChange={(e) => set('cover_image', e.target.value)} />)}
             {row('cover_alt', 'Cover image alt text', <input {...p('cover_alt')} value={v.cover_alt} maxLength={300} onChange={(e) => set('cover_alt', e.target.value)} />)}
             {v.cover_image.trim() && (
               <div>
@@ -280,10 +280,10 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
             {row(
               'description',
               'Short description',
-              <textarea {...p('description')} rows={3} value={v.description} onChange={(e) => set('description', e.target.value)} />,
+              <textarea {...p('description')} rows={3} maxLength={320} value={v.description} onChange={(e) => set('description', e.target.value)} />,
               `${v.description.length} of 320 characters`,
             )}
-            {row('seo_title', 'SEO title', <input {...p('seo_title')} value={v.seo_title} onChange={(e) => set('seo_title', e.target.value)} />, `${v.seo_title.length} of 120 characters`)}
+            {row('seo_title', 'SEO title', <input {...p('seo_title')} maxLength={120} value={v.seo_title} onChange={(e) => set('seo_title', e.target.value)} />, `${v.seo_title.length} of 120 characters`)}
             <div>
               <p className="mb-1.5 text-sm font-medium text-ink">How it may look on Google</p>
               <div className="rounded-btn border border-line bg-lab p-3" aria-label="Google result preview" role="group">
@@ -319,7 +319,7 @@ export default function PostEditor({ post }: { post?: PostRow; slugs?: string[] 
           </span>
           {dirty ? <span> · Unsaved changes</span> : null}
         </span>
-        <Link href="/admin/blog" className={`${BTN_SECONDARY} flex-1 sm:flex-none`}>
+        <Link href="/admin/blog" onClick={confirmLeave} className={`${BTN_SECONDARY} flex-1 sm:flex-none`}>
           Cancel
         </Link>
         <button type="submit" disabled={busy} className={`${BTN_PRIMARY} flex-1 disabled:opacity-70 sm:flex-none`}>

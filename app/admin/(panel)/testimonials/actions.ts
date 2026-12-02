@@ -5,17 +5,12 @@ import { adminClient } from '@/app/lib/supabase/admin';
 import { TESTIMONIAL_BUCKET, TESTIMONIALS_TAG } from '@/app/lib/testimonials';
 import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
+import { DENIED, UUID, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
+import { MAX_AVATAR_BYTES } from '@/app/admin/(panel)/_data/constants';
 
 export type TestimonialInput = { name: string; role: string; body: string; rating: number; featured: boolean; published: boolean; photo: string | null };
 type FieldErrors = Partial<Record<'name' | 'role' | 'body' | 'rating' | 'photo', string>>;
 export type TestimonialResult = { ok: true } | { error: string; fieldErrors?: FieldErrors };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const DENIED = { error: "You don't have permission." } as const;
-const MAX_PHOTO = 512 * 1024;
-/** WebP files start with "RIFF....WEBP"; the browser crops and converts every photo to WebP before sending. */
-const isWebp = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP';
 
 function done() {
   updateTag(TESTIMONIALS_TAG);
@@ -46,7 +41,7 @@ export async function saveTestimonial(id: string | null, form: FormData): Promis
   if (mode === 'new') {
     const file = form.get('file');
     if (!(file instanceof File) || file.size === 0) fieldErrors.photo = 'Choose a photo.';
-    else if (file.size > MAX_PHOTO) fieldErrors.photo = 'This photo is too large.';
+    else if (file.size > MAX_AVATAR_BYTES) fieldErrors.photo = 'This photo is too large.';
     else {
       bytes = new Uint8Array(await file.arrayBuffer());
       if (!isWebp(bytes)) fieldErrors.photo = 'This file is not a supported image.';
@@ -66,11 +61,6 @@ export async function saveTestimonial(id: string | null, form: FormData): Promis
   }
   const dropNew = async () => { if (bytes && photoPath) await db.storage.from(TESTIMONIAL_BUCKET).remove([photoPath]); };
 
-  if (featured) {
-    const q = db.from('testimonials').update({ featured: false }).eq('featured', true);
-    const { error } = await (id ? q.neq('id', id) : q);
-    if (error) { await dropNew(); return { error: 'Could not save this testimonial.' }; }
-  }
   const row = { name, role, body, rating, featured, published, photo_path: photoPath, updated_at: new Date().toISOString() };
   let saved: string;
   if (id) {
@@ -86,6 +76,11 @@ export async function saveTestimonial(id: string | null, form: FormData): Promis
   // The replaced or removed photo is no longer used anywhere.
   if (old?.photo_path && old.photo_path !== photoPath) await db.storage.from(TESTIMONIAL_BUCKET).remove([old.photo_path]);
   await logAudit(me, { action: id ? 'testimonial.edit' : 'testimonial.create', targetType: 'testimonial', targetId: saved, targetLabel: name, details: { published, featured, ...(mode !== 'keep' ? { photo: mode === 'new' ? 'changed' : 'removed' } : {}) } });
+  // Un-feature the others only once this row is saved, so a failed save never leaves nothing featured.
+  if (featured) {
+    const { error } = await db.from('testimonials').update({ featured: false }).eq('featured', true).neq('id', saved);
+    if (error) { done(); return { error: 'Saved, but another testimonial is still featured. Turn Featured off on that one.' }; }
+  }
   return done();
 }
 

@@ -14,7 +14,7 @@ type SP = Promise<{ denied?: string }>;
 async function Denied({ searchParams }: { searchParams: SP }) {
   if ((await searchParams).denied !== '1') return null;
   return (
-    <p role="alert" className="mb-4 text-sm font-medium text-red-700">
+    <p role="alert" className="mb-4 text-sm font-medium text-error">
       This account has no admin access
     </p>
   );
@@ -28,7 +28,7 @@ export default function AdminLoginPage({ searchParams }: { searchParams: SP }) {
         className="w-full max-w-[420px] bg-white border border-line rounded-card p-6 sm:p-8"
       >
         <header className="mb-6">
-          <Image src="/assets/logo.png" alt="Militia" width={149} height={40} sizes="149px" priority />
+          <Image src="/assets/logo-horizontal.svg" alt="Militia" width={151} height={40} unoptimized priority />
           <h1 id="admin-heading" className="mt-5 text-xl font-bold text-ink leading-tight">
             Militia Admin
           </h1>

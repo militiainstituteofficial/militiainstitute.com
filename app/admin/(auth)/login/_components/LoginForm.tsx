@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/client';
 
@@ -12,7 +12,12 @@ export default function LoginForm() {
   const [error, setError] = useState('');
   const [fieldError, setFieldError] = useState({ email: false, password: false });
   const [shake, setShake] = useState({ email: false, password: false });
-  const [loading, setLoading] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  // Held until the navigation to /admin settles, so a stalled or redirected-back page does not leave the button stuck.
+  const [navigating, startNav] = useTransition();
+  const loading = signingIn || navigating;
+  const shakeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(shakeTimer.current), []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -30,19 +35,27 @@ export default function LoginForm() {
             ? 'Enter your email address.'
             : 'Enter your password.';
       setError(msg);
-      setTimeout(() => setShake({ email: false, password: false }), 400);
+      clearTimeout(shakeTimer.current);
+      shakeTimer.current = setTimeout(() => setShake({ email: false, password: false }), 400);
       return;
     }
 
-    setLoading(true);
-    const { error: err } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
-    if (err) {
-      setLoading(false);
-      setError('Invalid email or password.');
-      return;
+    setSigningIn(true);
+    try {
+      const { error: err } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+      if (err) {
+        setError('Invalid email or password.');
+        return;
+      }
+      startNav(() => {
+        router.replace('/admin');
+        router.refresh();
+      });
+    } catch {
+      setError('Could not sign in. Check your connection and try again.');
+    } finally {
+      setSigningIn(false);
     }
-    router.replace('/admin');
-    router.refresh();
   }
 
   return (
@@ -67,7 +80,7 @@ export default function LoginForm() {
           placeholder="admin@militia.com"
           className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-btn bg-lab border text-base text-ink placeholder:text-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 ${
             shake.email ? 'motion-safe:animate-shake ' : ''
-          }${fieldError.email ? 'border-red-600 ring-2 ring-red-600/20' : 'border-line'}`}
+          }${fieldError.email ? 'border-error ring-2 ring-error/20' : 'border-line'}`}
         />
       </div>
 
@@ -91,7 +104,7 @@ export default function LoginForm() {
             }}
             placeholder="••••••••"
             className={`w-full min-h-[48px] px-3.5 py-2.5 pr-16 rounded-btn bg-lab border text-base text-ink placeholder:text-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 ${
-              fieldError.password ? 'border-red-600 ring-2 ring-red-600/20' : 'border-line'
+              fieldError.password ? 'border-error ring-2 ring-error/20' : 'border-line'
             }`}
           />
           <button
@@ -126,7 +139,7 @@ export default function LoginForm() {
       </div>
 
       {error && (
-        <p id="admin-error" role="alert" className="flex items-start gap-2 text-sm font-medium text-red-700">
+        <p id="admin-error" role="alert" className="flex items-start gap-2 text-sm font-medium text-error">
           <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
           </svg>

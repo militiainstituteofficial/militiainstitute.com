@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { anon } from '@/app/lib/supabase/anon';
+import { SITE } from '@/app/data';
 
 export type Category = 'Careers' | 'Courses' | 'Repair guides';
 
@@ -79,8 +80,8 @@ export async function getRelated(slug: string, n = 3): Promise<Post[]> {
     .slice(0, n);
 }
 
-/** next/image optimizes only local paths and www.militiainstitute.com/images; any other https link must be unoptimized. */
-export const isUnoptimized = (src: string) => !(/^\/(?!\/)/.test(src) || src.startsWith('https://www.militiainstitute.com/images/'));
+/** next/image optimizes only local paths and the site's /images; any other https link must be unoptimized. */
+export const isUnoptimized = (src: string) => !(/^\/(?!\/)/.test(src) || src.startsWith(`${SITE}/images/`));
 
 export const postPath = (p: Post) => p.canonical ?? `/blog/${p.slug}`;
 

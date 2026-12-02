@@ -3,11 +3,12 @@ import { useEffect, useRef } from 'react';
 import BannerImage from '@/app/components/BannerImage';
 import type { BannerPhoto } from '@/app/lib/banners';
 import Icon from '@/app/components/Icon';
-import { courses } from '@/app/data';
+import { courseNames, org, waLink } from '@/app/data';
 import { cx, setInert, store, trapFocus } from '@/app/lib/dom';
 import { useOverlays } from '@/app/components/Overlays';
 import useOverlay from '@/app/lib/useOverlay';
 import { track } from '@/app/lib/track/client';
+import NavLink from '@/app/components/NavLink';
 
 // Client: first-visit admissions popup (localStorage flag, focus trap, Esc, backdrop click, focus restored).
 // Boot waits for the hero intro (RevealObserver sets it); closing it asks the corner toast to show.
@@ -80,7 +81,7 @@ export default function Popup({ enabled, title, body, photo }: { enabled: boolea
         <div className="modal__photo">
           <BannerImage src={photo?.src ?? '/assets/hero-institution.webp'} alt={photo ? photo.alt : 'Militia institute reception'} x={photo?.x} y={photo?.y} zoom={photo?.zoom} sizes="(max-width: 700px) 100vw, 360px" />
           <span className="tag tag--light modal__badge">New batch</span>
-          <p className="modal__caption"><strong>Militia Smartphone Institute</strong>Mavelikara, Alappuzha</p>
+          <p className="modal__caption"><strong>{org.name}</strong>{org.locality}, {org.district}</p>
         </div>
         <div className="modal__body">
           <button className="modal__close" type="button" aria-label="Close" ref={closeRef} onClick={close}><Icon name="x" /></button>
@@ -88,13 +89,13 @@ export default function Popup({ enabled, title, body, photo }: { enabled: boolea
           <h2 id="modal-title">{title}</h2>
           <p id="modal-desc">{body}</p>
           <ul className="modal__list">
-            {courses.map((c) => (
+            {courseNames.map((c) => (
               <li key={c}><span className="ck"><Icon name="check" /></span>{c}</li>
             ))}
           </ul>
           <div className="modal__btns">
-            <a className="btn btn--lg btn--shimmer" href="/application">Apply now <Icon name="arrow" /></a>
-            <a className="tlink ulink hit" href="https://wa.me/919562660320" rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
+            <NavLink className="btn btn--lg btn--shimmer" href="/application">Apply now <Icon name="arrow" /></NavLink>
+            <a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
           </div>
         </div>
       </div>

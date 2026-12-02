@@ -1,6 +1,8 @@
 import Image from 'next/image';
+import { cacheLife } from 'next/cache';
+import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
-import { footerQuick, footerExplore, org, tel, type NavItem } from '@/app/data';
+import { footerQuick, footerExplore, hours, org, tel, type NavItem } from '@/app/data';
 
 function LinkCol({ id, title, links }: { id: string; title: string; links: NavItem[] }) {
   return (
@@ -15,18 +17,21 @@ function LinkCol({ id, title, links }: { id: string; title: string; links: NavIt
   );
 }
 
-export default function Footer() {
+// Cached so the year can be read under Cache Components; it refreshes daily.
+export default async function Footer() {
+  'use cache';
+  cacheLife('days');
   return (
     <footer className="footer" data-place="footer">
       <div className="container">
         <div className="footer__grid">
           <div className="footer__brand">
-            <Image src="/assets/logo.png" alt="Militia" width={164} height={44} sizes="164px" />
+            <Image src="/assets/logo-horizontal.svg" alt="Militia" width={167} height={44} unoptimized />
             <p>Kerala’s mobile technician training institute and smartphone service centre in Mavelikara, Alappuzha.</p>
             <div className="footer__socials">
-              <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><span aria-hidden="true">f</span></a>
-              <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram">ig</a>
-              <a className="soc" href={org.youtube} rel="noopener" target="_blank" aria-label="YouTube">yt</a>
+              <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="fb" className="i-fill" /></a>
+              <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="ig" className="i-fill" /></a>
+              <a className="soc" href={org.youtube} rel="noopener" target="_blank" aria-label="YouTube"><Icon name="yt" className="i-fill" /></a>
             </div>
           </div>
           <LinkCol id="f-quick" title="Quick links" links={footerQuick} />
@@ -38,14 +43,13 @@ export default function Footer() {
               <li><address>{`${org.streetAddress}, ${org.locality}`}</address></li>
               <li><a className="ulink" href={tel(org.phones[0])}>{org.phones[0]}</a><br /><a className="ulink" href={tel(org.phones[1])}>{org.phones[1]}</a></li>
               <li><a className="ulink" href={`mailto:${org.email}`}>{org.email}</a></li>
-              <li>Monday–Saturday 9am–10pm<br />Sunday closed</li>
+              <li>{hours.line}<br />{hours.closed}</li>
             </ul>
           </div>
         </div>
         <div className="footer__bottom">
-          <p>© 2026 Militia Institute. All rights reserved.</p>
-          {/* TODO Privacy Policy / Terms pages do not exist yet: plain text until URLs are provided */}
-          <p>Privacy Policy &nbsp; · &nbsp; Terms</p>
+          <p>© {new Date().getFullYear()} Militia Institute. All rights reserved.</p>
+          {/* TODO add Privacy Policy / Terms links once those pages exist */}
         </div>
       </div>
     </footer>

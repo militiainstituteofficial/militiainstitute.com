@@ -1,4 +1,5 @@
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
+import { fmt } from '@/app/admin/(panel)/_data/analytics';
 import { LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
 
 /* ---------- Sparkline ---------- */
@@ -50,7 +51,6 @@ export function LineChart({ labels, series, summary }: { labels: string[]; serie
   const max = niceMax(Math.max(...series.flatMap((s) => s.values)));
   const ticks = [max, max / 2, 0];
   const xPct = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 50);
-  const fmt = (v: number) => v.toLocaleString('en-IN');
   // At most m evenly spaced x labels, always including both ends: 3 on phones, 5 from sm up.
   const pick = (m: number) => {
     const k = Math.min(n, m);
@@ -136,7 +136,7 @@ export function LineChart({ labels, series, summary }: { labels: string[]; serie
             const edge = n === 1 ? '-translate-x-1/2' : i === 0 ? 'translate-x-0' : i === n - 1 ? '-translate-x-full' : '-translate-x-1/2';
             const show = few.has(i) ? '' : 'hidden sm:block';
             return (
-              <span key={l} className={`absolute whitespace-nowrap ${edge} ${show}`} style={{ left: `${xPct(i)}%` }}>
+              <span key={i} className={`absolute whitespace-nowrap ${edge} ${show}`} style={{ left: `${xPct(i)}%` }}>
                 {l}
               </span>
             );
@@ -149,7 +149,7 @@ export function LineChart({ labels, series, summary }: { labels: string[]; serie
         <DataTable<Row>
           caption={summary}
           rows={rows}
-          rowKey={(r) => String(r.label)}
+          rowKey={(_, i) => String(i)}
           columns={[
             { key: 'label', label: 'Period', mobile: 'primary' },
             ...series.map((s) => ({

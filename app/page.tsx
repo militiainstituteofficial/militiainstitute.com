@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
+import { JsonLd } from '@/app/components/Shell';
 import IconSprite from '@/app/components/IconSprite';
 import AnnouncementBar from '@/app/components/AnnouncementBar';
 import Topbar from '@/app/components/Topbar';
@@ -37,7 +38,7 @@ export default async function Page() {
   const live = (id: keyof typeof b) => isLive(b[id]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={orgLd} />
       <IconSprite />
       <a className="skip" href="#main">Skip to content</a>
       {live('announcement-bar') && <AnnouncementBar title={b['announcement-bar'].title} body={b['announcement-bar'].body} icon={b['announcement-bar'].icon} />}

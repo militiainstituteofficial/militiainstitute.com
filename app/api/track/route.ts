@@ -11,8 +11,12 @@ export async function POST(req: Request) {
     const h = req.headers;
     const prefetch = h.get('purpose') === 'prefetch' || h.get('sec-purpose')?.includes('prefetch') || h.has('next-router-prefetch');
     if (!sameOrigin(req) || prefetch || isBot(h.get('user-agent') ?? '')) return new Response(null, { status: 204 });
-    if (Number(h.get('content-length') ?? 0) > MAX_BODY) return new Response(null, { status: 204 });
-    const parsed = parsePayload(await req.text(), h.get('x-forwarded-host') ?? h.get('host') ?? '');
+    // content-length is optional over HTTP/2, so a missing one is allowed and the body is checked after reading.
+    // shortcut: a chunked body is read in full before the size check (the platform caps request size); stream with a byte cap if abused.
+    if (Number(h.get('content-length')) > MAX_BODY) return new Response(null, { status: 413 });
+    const body = await req.text();
+    if (body.length > MAX_BODY) return new Response(null, { status: 413 });
+    const parsed = parsePayload(body, h.get('x-forwarded-host') ?? h.get('host') ?? '');
     if (parsed) {
       const visitor = visitorHash(h);
       const meta = requestMeta(h);
@@ -21,6 +25,6 @@ export async function POST(req: Request) {
         try { await anon.rpc('ingest_events', { secret: process.env.INGEST_SECRET, rows }); } catch {}
       });
     }
-  } catch {}
+  } catch (e) { console.error('track failed', e); } // e.g. ANALYTICS_SALT missing; never surface to the client
   return new Response(null, { status: 204 });
 }

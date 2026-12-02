@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 
@@ -14,7 +15,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     <div>
       <label htmlFor={id} className={LABEL}>{label}</label>
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? errId : undefined })}
-      {error && <p id={errId} role="alert" className="mt-1.5 text-sm text-ink">Error: {error}</p>}
+      <FieldError id={errId} text={error} />
     </div>
   );
 }
@@ -29,7 +30,6 @@ function NotConnected() {
 }
 
 const TOOLBAR = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between`;
-const LIST_CARD = `${CARD} p-5 sm:p-6`;
 
 type GalleryItem = { id: string; title: string; cat: string; url: string };
 

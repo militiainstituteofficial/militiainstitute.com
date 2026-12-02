@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Shell from '@/app/blog/Shell';
+import Shell from '@/app/components/Shell';
 import StatusBlock from '@/app/_status/StatusBlock';
-import { PrimaryButton, TextLink } from '@/app/events/ui';
+import { PrimaryButton, TextLink } from '@/app/components/ui';
+import { org, tel } from '@/app/data';
 
 export const metadata: Metadata = { title: 'Page not found', robots: { index: false } };
 
@@ -15,7 +16,7 @@ export default function NotFound() {
           <>
             <PrimaryButton href="/">Go to the home page</PrimaryButton>
             <TextLink icon="cap" href="/courses">See our courses</TextLink>
-            <TextLink icon="phone" href="tel:+919562660320">Call us</TextLink>
+            <TextLink icon="phone" href={tel(org.phones[0])}>Call us</TextLink>
           </>
         }
       >

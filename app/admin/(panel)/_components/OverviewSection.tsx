@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { LOW_SAMPLE, fmt, pct, type DeltaData } from '@/app/admin/(panel)/_data/analytics';
+import { LOW_SAMPLE, biggestDrop, fmt, pct, type DeltaData } from '@/app/admin/(panel)/_data/analytics';
 import {
   getOverviewDaily,
   getOverviewFunnel,
@@ -17,19 +17,6 @@ import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { CardSkeleton, KpiGridSkeleton, Pending } from '@/app/admin/(panel)/_components/ui/Skeleton';
 import { LineChart } from '@/app/admin/(panel)/_components/ui/charts';
 import { LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
-
-type Step = { label: string; count: number };
-
-/** Biggest step-to-step drop in the funnel, or null when there is none to show. */
-function biggestDrop(steps: Step[]) {
-  let best: { from: Step; to: Step; drop: number } | null = null;
-  for (let i = 1; i < steps.length; i++) {
-    if (!steps[i - 1].count) continue;
-    const drop = Math.round((1 - steps[i].count / steps[i - 1].count) * 100);
-    if (drop > 0 && (!best || drop > best.drop)) best = { from: steps[i - 1], to: steps[i], drop };
-  }
-  return best;
-}
 
 const span = (v: number[]) => `from ${fmt(v[0] ?? 0)} to ${fmt(v.at(-1) ?? 0)}`;
 
@@ -85,7 +72,7 @@ async function Attention({ k, range }: { k: OverviewKpis; range: ResolvedRange }
   const drop = biggestDrop(funnel);
   if (drop) {
     attention.push({
-      text: `${drop.drop}% of people at "${drop.from.label}" did not reach "${drop.to.label}" (${range.label})`,
+      text: `${drop.share}% of people at "${drop.from.label}" did not reach "${drop.to.label}" (${range.label})`,
       href: '/admin/funnel',
       cta: 'View funnel',
     });

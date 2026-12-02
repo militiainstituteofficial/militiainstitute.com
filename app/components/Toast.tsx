@@ -7,13 +7,15 @@ import { cx, store, type CSSVars } from '@/app/lib/dom';
 import { useOverlays } from '@/app/components/Overlays';
 import useOverlay from '@/app/lib/useOverlay';
 import { track } from '@/app/lib/track/client';
+import { MONTHS } from '@/app/lib/date';
+import { org, tel } from '@/app/data';
+import NavLink from '@/app/components/NavLink';
 
 // Client: corner toast. Shown when Popup asks (askToast, after it closes or is skipped); auto-hides after 12s,
 // pausing while hovered or focused. Dismissing stores a session flag.
 // Once it has been seen this session, a megaphone button stays in the corner to bring it back
 // (no auto-hide when opened that way). `badge` is "New" / "Ends soon" / "Last day" from the banner's dates.
 // A thin bar along the bottom shows the auto-hide countdown and freezes while paused.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const AUTO_MS = 12000;
 
 export default function Toast({ title, body, icon, badge, endsOn, photo }: { title: string; body: string; icon: string; badge: string | null; endsOn: string | null; photo: BannerPhoto | null }) {
@@ -66,7 +68,8 @@ export default function Toast({ title, body, icon, badge, endsOn, photo }: { tit
   const showRef = useRef<() => void>(() => {});
   useEffect(() => {
     showRef.current = () => {
-      if (store('session', 'militia-toast') === '1' || isWanted()) return;
+      // Auto-show once per session (dismissed or already shown); after that the launcher brings it back.
+      if (store('session', 'militia-toast') === '1' || store('session', 'militia-toast-seen') === '1' || isWanted()) return;
       manual.current = false;
       store('session', 'militia-toast-seen', '1');
       setSeen(true);
@@ -131,7 +134,7 @@ export default function Toast({ title, body, icon, badge, endsOn, photo }: { tit
       data-banner="corner-toast"
       className={cx('toast', toast.open && 'is-open')}
       id="toast"
-      aria-label="Announcement"
+      aria-label="Offer notice"
       hidden={toast.hidden}
       ref={el}
       onMouseEnter={pauseTimer}
@@ -148,10 +151,10 @@ export default function Toast({ title, body, icon, badge, endsOn, photo }: { tit
         <span className="toast__icon" aria-hidden="true"><Icon name={icon} /></span>
         <h2>{title}</h2>
         {body && <p>{body}</p>}
-        {endsOn && <p className="toast__until"><Icon name="clock" />Open until {+endsOn.slice(8, 10)} {MONTHS[+endsOn.slice(5, 7) - 1]}</p>}
+        {endsOn && <p className="toast__until"><Icon name="clock" />Open until {+endsOn.slice(8, 10)} {MONTHS[+endsOn.slice(5, 7) - 1].slice(0, 3)}</p>}
         <div className="toast__btns">
-          <a className="btn btn--sm toast__cta" href="/application">Apply now <Icon name="arrow" /></a>
-          <a className="toast__call ulink hit" href="tel:+919562660320"><Icon name="phone" />Call us</a>
+          <NavLink className="btn btn--sm toast__cta" href="/application">Apply now <Icon name="arrow" /></NavLink>
+          <a className="toast__call ulink hit" href={tel(org.phones[0])}><Icon name="phone" />Call us</a>
         </div>
       </div>
       {clock && <span key={clock.run} aria-hidden="true" className={cx('toast__timer', clock.paused && 'is-paused')} style={{ '--toast-ms': `${AUTO_MS}ms` } as CSSVars} />}

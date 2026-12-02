@@ -1,3 +1,4 @@
+import { fmt } from '@/app/admin/(panel)/_data/analytics';
 import { GROW } from '@/app/admin/(panel)/_components/ui/styles';
 
 export type BarItem = { label: string; sub?: string; value: number; display?: string; highlight?: boolean };
@@ -8,7 +9,7 @@ export default function BarList({ items, max, label }: { items: BarItem[]; max?:
     <>
       <ul className="space-y-4" aria-label={label}>
         {items.map((it) => {
-          const display = it.display ?? it.value.toLocaleString('en-IN');
+          const display = it.display ?? fmt(it.value);
           return (
             <li key={it.label}>
               <div className="mb-1.5 flex items-start justify-between gap-3">

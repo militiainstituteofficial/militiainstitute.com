@@ -5,22 +5,9 @@ import BarList from '@/app/admin/(panel)/_components/ui/BarList';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import NoData from '@/app/admin/(panel)/_components/NoData';
-import { fmt, pct } from '@/app/admin/(panel)/_data/analytics';
+import { biggestDrop, fmt, pct } from '@/app/admin/(panel)/_data/analytics';
 import type { FunnelResult } from '@/app/admin/(panel)/_data/queries';
 import type { ResolvedRange } from '@/app/admin/(panel)/_data/range';
-
-type Step = { label: string; count: number };
-
-/** Largest step-to-step drop, derived from the counts. Null when no step has a baseline. */
-function biggestDrop(steps: Step[]) {
-  let best: { from: Step; to: Step; share: number } | null = null;
-  for (let i = 1; i < steps.length; i++) {
-    if (!steps[i - 1].count) continue;
-    const share = Math.round((1 - steps[i].count / steps[i - 1].count) * 100);
-    if (share > 0 && (!best || share > best.share)) best = { from: steps[i - 1], to: steps[i], share };
-  }
-  return best;
-}
 
 type StatusRow = FunnelResult['statuses'][number];
 

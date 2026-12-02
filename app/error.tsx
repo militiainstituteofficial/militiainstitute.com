@@ -3,10 +3,11 @@
 import { useEffect } from 'react';
 import IconSprite from '@/app/components/IconSprite';
 import StatusBlock from '@/app/_status/StatusBlock';
-import { TextLink } from '@/app/events/ui';
+import { TextLink } from '@/app/components/ui';
+import { org, tel } from '@/app/data';
 
 // Shown when a page fails while rendering. The root layout (fonts, styles) is still in place.
-export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => { console.error(error); }, [error]);
   return (
     <main id="main">
@@ -18,7 +19,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           <>
             <button type="button" onClick={() => retry()} className="inline-flex h-13 items-center rounded-btn bg-blue px-6 text-base font-semibold text-white transition-colors hover:bg-blue-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">Try again</button>
             <TextLink icon="arrow" href="/">Go to the home page</TextLink>
-            <TextLink icon="phone" href="tel:+919562660320">Call us</TextLink>
+            <TextLink icon="phone" href={tel(org.phones[0])}>Call us</TextLink>
           </>
         }
       >

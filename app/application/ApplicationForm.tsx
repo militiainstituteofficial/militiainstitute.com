@@ -6,8 +6,8 @@ import { submitLead, type FormState } from '@/app/application/actions';
 import { courses } from '@/app/courses/data';
 import { DISTRICTS } from '@/app/application/fields';
 import Icon from '@/app/components/Icon';
+import { waLink } from '@/app/data';
 
-const WA = 'https://wa.me/919562660320';
 const input = 'block h-13 w-full rounded-btn border border-line bg-white px-4 text-base text-ink motion-safe:transition-colors hover:border-muted focus-visible:border-blue aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error aria-invalid:bg-error-bg';
 const legend = 'mb-5 text-xl font-semibold text-ink';
 
@@ -57,6 +57,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
   // Controlled so a failed submit does not clear what the visitor typed (React resets uncontrolled forms).
   const [v, setV] = useState({ name: '', phone: '', course, district: '', town: '', message: '' });
   const [consent, setConsent] = useState(false);
+  const submitLabel = kind === 'enquiry' ? 'Send enquiry' : 'Submit application';
   const doneRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (state.ok) doneRef.current?.focus(); }, [state.ok]);
   // After a failed submit, take keyboard and screen-reader users to the first problem.
@@ -78,7 +79,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
         <h2 ref={doneRef} tabIndex={-1} className="mt-5 text-h2 text-ink outline-none">{kind === 'enquiry' ? 'Enquiry received' : 'Application received'}</h2>
         <p className="mt-3 max-w-prose text-lead text-body">Thank you. We will contact you on the number you gave. If you would rather talk now, message us on WhatsApp.</p>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <a className="btn" href={WA} rel="noopener" target="_blank"><Icon name="wa" /> <span>Message us on WhatsApp</span></a>
+          <a className="btn" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /> <span>Message us on WhatsApp</span></a>
           <Link href="/courses" className="tlink ulink hit"><span>Browse courses</span></Link>
         </div>
       </div>
@@ -124,7 +125,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
           <Field id="phone" label="Mobile number" error={err.phone} hint="We call or WhatsApp you on this number.">
             <div className="relative">
               <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-semibold text-body tabular-nums">+91</span>
-              <input {...a11y('phone', true)} className={`${input} pl-14 tabular-nums`} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={14} placeholder="10-digit number" value={v.phone} onChange={set('phone')} />
+              <input {...a11y('phone', true)} className={`${input} pl-14 tabular-nums`} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={20} placeholder="10-digit number" value={v.phone} onChange={set('phone')} />
             </div>
           </Field>
         </fieldset>
@@ -171,7 +172,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
           {err.consent && <ErrorText id="consent-err">{err.consent}</ErrorText>}
         </div>
 
-        <button type="submit" disabled={pending} className="btn btn--lg w-full min-w-48 disabled:cursor-wait disabled:opacity-80 sm:w-auto sm:justify-self-start">{pending ? 'Sending…' : kind === 'enquiry' ? 'Send enquiry' : 'Submit application'}</button>
+        <button type="submit" disabled={pending} className="btn btn--lg w-full min-w-48 disabled:cursor-wait disabled:opacity-80 sm:w-auto sm:justify-self-start">{pending ? 'Sending…' : submitLabel}</button>
       </form>
     </div>
   );

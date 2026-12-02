@@ -2,10 +2,13 @@
 
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { sileo } from 'sileo';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
-import { useRole } from '@/app/admin/(panel)/_components/AdminMobileNav';
+import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
+import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import Switch from '@/app/admin/(panel)/_components/ui/Switch';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
 import AvatarField, { renderAvatar, type AvatarState } from '@/app/admin/(panel)/testimonials/AvatarField';
 import { deleteTestimonial, moveTestimonial, saveTestimonial, type TestimonialInput } from '@/app/admin/(panel)/testimonials/actions';
 
@@ -34,7 +37,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
 
   return (
     <section aria-labelledby="testimonials-h" className="space-y-4">
-      <div className={`${CARD} flex flex-wrap items-start justify-between gap-3 p-4 sm:p-6`}>
+      <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
           <h2 id="testimonials-h" className="text-base font-semibold text-ink">Testimonials on the home page</h2>
           <p className="mt-1 text-sm text-body">
@@ -52,10 +55,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
       )}
 
       {rows.length === 0 && !adding ? (
-        <div className={`${CARD} p-8 text-center`}>
-          <p className="font-semibold text-ink">No testimonials yet</p>
-          <p className="mt-1 text-sm text-body">The testimonials section is hidden on the home page until you add one.</p>
-        </div>
+        <EmptyState title="No testimonials yet" hint="The testimonials section is hidden on the home page until you add one." />
       ) : (
         <ol className="space-y-4">
           {rows.map((r, i) => <Item key={r.id} row={r} index={i} count={rows.length} canEdit={canEdit} />)}
@@ -71,8 +71,12 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
   const id = useId();
 
   const move = (dir: -1 | 1) => start(async () => {
-    const res = await moveTestimonial(row.id, dir);
-    if ('error' in res) sileo.error({ title: res.error });
+    try {
+      const res = await moveTestimonial(row.id, dir);
+      if ('error' in res) sileo.error({ title: res.error });
+    } catch {
+      sileo.error({ title: 'Could not move the testimonial. Check your connection and try again.' });
+    }
   });
   const remove = async () => {
     const res = await deleteTestimonial(row.id);
@@ -141,19 +145,22 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
           return;
         }
       }
-      const res = await saveTestimonial(id, f);
-      if ('error' in res) {
-        setErrors(res.fieldErrors ?? {});
-        sileo.error({ title: res.error });
-        return;
+      try {
+        const res = await saveTestimonial(id, f);
+        if ('error' in res) {
+          setErrors(res.fieldErrors ?? {});
+          sileo.error({ title: res.error });
+          return;
+        }
+        sileo.success({ title: id ? 'Testimonial saved' : 'Testimonial added' });
+        onDone();
+      } catch {
+        sileo.error({ title: 'Could not save the testimonial. Check your connection and try again.' });
       }
-      sileo.success({ title: id ? 'Testimonial saved' : 'Testimonial added' });
-      onDone();
     });
   }
 
-  const err = (k: keyof Errors) => errors[k] && <p id={`${uid}-${k}-e`} role="alert" className="mt-1.5 text-sm text-ink">Error: {errors[k]}</p>;
-  const a11y = (k: keyof Errors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${uid}-${k}-e` : undefined });
+  const { err, a11y } = fieldErrors(uid, errors);
 
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
@@ -199,15 +206,5 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
         <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>
     </form>
-  );
-}
-
-function Switch({ checked, disabled, onChange, label }: { checked: boolean; disabled: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-blue peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
-      {label}
-    </label>
   );
 }

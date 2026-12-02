@@ -4,11 +4,10 @@ import NoData from '@/app/admin/(panel)/_components/NoData';
 import { BulletBar } from '@/app/admin/(panel)/_components/ui/charts';
 import { fmt, type Banner } from '@/app/admin/(panel)/_data/analytics';
 import type { BannersResult } from '@/app/admin/(panel)/_data/queries';
-import type { ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
 const per1000 = (b: Banner) => (b.views ? ((b.apps / b.views) * 1000).toFixed(1) : '–');
 
-export default function BannersSection({ data }: { data: BannersResult; range: ResolvedRange }) {
+export default function BannersSection({ data }: { data: BannersResult }) {
   if (data.empty) return <NoData />;
   const { banners, avgCtr } = data;
   const maxCtr = Math.max(Math.ceil(Math.max(...banners.map((b) => b.ctr), avgCtr)), 1);
@@ -21,8 +20,8 @@ export default function BannersSection({ data }: { data: BannersResult; range: R
         description={`Each bar is compared with the all-banner average of ${avgCtr.toFixed(1)}%.`}
       >
         <ul className="space-y-5">
-          {[...banners].sort((a, b) => b.ctr - a.ctr).map((b) => (
-            <li key={b.name}>
+          {[...banners].sort((a, b) => b.ctr - a.ctr).map((b, i) => (
+            <li key={i}>
               <BulletBar value={b.ctr} target={avgCtr} max={maxCtr} label={b.type} targetLabel="average" />
               <p className="mt-1.5 text-xs tabular-nums text-body">
                 {b.apps} applications · {Math.round(b.close)}% closed it
@@ -36,7 +35,7 @@ export default function BannersSection({ data }: { data: BannersResult; range: R
         <DataTable
           caption="Banner and popup campaigns with views, clicks, click-through rate, close rate and applications"
           rows={banners}
-          rowKey={(b) => b.name}
+          rowKey={(_, i) => String(i)}
           columns={[
             { key: 'name', label: 'Banner', mobile: 'primary' },
             { key: 'type', label: 'Type' },
