@@ -8,7 +8,7 @@ import { CtaPanel, Faq, H2, IconTile, Photo, PrimaryButton, Section, TextLink, W
 import { APPLY, compareFacts, courses, enquiryHref, syllabusTopics, whyMilitia, type Course } from '@/app/courses/data';
 import ScrollTimeline from '@/app/courses/ScrollTimeline';
 import { LevelBadge, itemListJsonLd } from '@/app/courses/ui';
-import { hours, img, org, tel } from '@/app/data';
+import { faqJsonLd, hours, img, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
 const title = 'Mobile Phone Technician Course in Kerala';
@@ -59,6 +59,7 @@ export default async function CoursesPage() {
   return (
     <Shell>
       <JsonLd data={itemListJsonLd(courses)} />
+      <JsonLd data={faqJsonLd(faq)} />
       <section data-place="course" aria-labelledby="courses-title" className="pt-10 pb-sec-top md:pt-16">
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">

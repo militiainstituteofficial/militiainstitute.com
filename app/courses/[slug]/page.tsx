@@ -9,7 +9,7 @@ import { CtaPanel, FaqList, Fact, H2, Photo, PrimaryButton, Section, TextLink, W
 import { APPLY, courses, enquiryHref, getCourse, nextLevel } from '@/app/courses/data';
 import { LevelBadge, courseJsonLd } from '@/app/courses/ui';
 import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
-import { hours, org, tel } from '@/app/data';
+import { faqJsonLd, hours, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 import { getAllPosts, type Post } from '@/app/lib/posts';
 import NavLink from '@/app/components/NavLink';
@@ -40,6 +40,7 @@ export default async function CoursePage({ params }: Props) {
   return (
     <>
       <JsonLd data={courseJsonLd(c)} />
+      <JsonLd data={faqJsonLd(c.faq)} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Courses', path: '/courses' }, { name: c.name, path }])} />
       <Shell
         main={{ 'data-place': 'course', 'data-course': c.slug }}
