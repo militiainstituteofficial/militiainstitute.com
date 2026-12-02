@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Shell from '@/app/components/Shell';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
 import DateBlock from '@/app/events/DateBlock';
 import EventCard from '@/app/events/EventCard';
@@ -9,12 +9,13 @@ import TypeBadge from '@/app/events/TypeBadge';
 import { askHref, eventTypes, type Event, past, registerHref, typeSlug, upcoming, youtubeEmbed } from '@/app/events/data';
 import { H2, PrimaryButton, TextLink, Wrap } from '@/app/components/ui';
 import { img } from '@/app/data';
+import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { cx } from '@/app/lib/dom';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
-  title: 'Events',
-  description: 'Workshops, seminars and admission days at Militia, the mobile technician training institute in Mavelikara, Alappuzha.',
+  title: 'Mobile Repair Workshops & Events, Mavelikara',
+  description: 'Workshops, seminars and admission days at Militia, the mobile technician training institute in Mavelikara, Alappuzha, Kerala. See what is coming up.',
   path: '/events',
   image: img.lab.src,
 });
@@ -116,6 +117,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
   const [{ type, page }, up, done] = await Promise.all([searchParams, upcoming(), past()]);
   return (
     <Shell main={{ 'data-place': 'event' }}>
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Events', path: '/events' }])} />
       <section aria-labelledby="events-title" className="pt-10 md:pt-16">
         <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
           <h1 id="events-title" className="split text-h2 text-balance text-ink md:col-span-6">Events at Militia</h1>

@@ -32,7 +32,13 @@ const config: NextConfig = {
     ],
   }],
   // The old course landing page had no per-course pages; it now maps to the courses index.
-  redirects: async () => [{ source: '/mobile-phone-technician-course-in-alappuzha-kerala', destination: '/courses', permanent: true }, ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }))],
+  redirects: async () => [
+    { source: '/mobile-phone-technician-course-in-alappuzha-kerala', destination: '/courses', permanent: true },
+    // Old static-site pages still indexed by Google: keep their ranking by pointing each at its new home.
+    { source: '/index.html', destination: '/', permanent: true },
+    { source: '/our-institution', destination: '/about', permanent: true },
+    { source: '/contact-us', destination: '/contact', permanent: true },
+    ...['/services', '/mobile-repair', '/software-updation', '/Mobile-Unlocking', '/mobile-unlocking', '/pickup-delivery'].map((source) => ({ source, destination: '/repairs', permanent: true })), ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }))],
 };
 
 export default config;

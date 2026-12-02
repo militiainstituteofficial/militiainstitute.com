@@ -40,7 +40,7 @@ export default async function Footer() {
             <h2>Get in touch</h2>
             <ul>
               {/* Address confirmed on militiainstitute.com; only the old contact page still lists "Second floor, Vilayil building" */}
-              <li><address>{`${org.streetAddress}, ${org.locality}`}</address></li>
+              <li><address>{`${org.streetAddress}, ${org.locality} ${org.postalCode}`}</address></li>
               <li><a className="ulink" href={tel(org.phones[0])}>{org.phones[0]}</a><br /><a className="ulink" href={tel(org.phones[1])}>{org.phones[1]}</a></li>
               <li><a className="ulink" href={`mailto:${org.email}`}>{org.email}</a></li>
               <li>{hours.line}<br />{hours.closed}</li>

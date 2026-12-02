@@ -26,15 +26,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) return {};
   const url = postPath(post);
+  // Titles too long for the " | Militia" suffix to fit in ~60 characters drop the suffix instead of being cut off.
+  const absolute = post.seoTitle.length > 50;
+  const social = absolute ? post.seoTitle : `${post.seoTitle} | Militia`;
   return {
-    title: post.seoTitle,
+    title: absolute ? { absolute: post.seoTitle } : post.seoTitle,
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
       siteName: org.name,
       locale: 'en_IN',
-      title: post.seoTitle,
+      title: social,
       description: post.description,
       url,
       publishedTime: post.date,
@@ -43,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // Cover dimensions are unknown, so no width/height is declared.
       images: [{ url: post.coverImage, alt: post.coverAlt }],
     },
-    twitter: { card: 'summary_large_image', title: post.seoTitle, description: post.description, images: [post.coverImage] },
+    twitter: { card: 'summary_large_image', title: social, description: post.description, images: [post.coverImage] },
   };
 }
 
@@ -57,7 +60,8 @@ export default async function PostPage({ params }: Props) {
   const slugger = new GithubSlugger();
   const toc = post.words >= 1500 ? hs.filter(([l]) => l === minLevel).map(([, text]) => ({ text, id: slugger.slug(text) })) : [];
 
-  const url = `${SITE}${postPath(post)}`;
+  // Always this post's own address (postPath can be a canonical pointing elsewhere).
+  const url = `${SITE}/blog/${post.slug}`;
   const modified = post.updated ?? post.date;
   const related = await getRelated(post.slug);
   const allSlugs = new Set((await getAllPosts()).map((p) => p.slug));

@@ -4,11 +4,11 @@ import Icon from '@/app/components/Icon';
 import { CtaPanel, H2, IconTile, Photo, PrimaryButton, Section, TextLink, VisitDetails, Wrap } from '@/app/components/ui';
 import { keyFacts, principles } from '@/app/about/data';
 import { enquiryHref } from '@/app/courses/data';
-import { breadcrumbJsonLd } from '@/app/courses/ui';
+import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { SITE, hours, img, orgNode, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'About Militia: mobile training and service in Mavelikara';
+const title = 'About Militia Smartphone Institute, Mavelikara';
 const description = 'Militia has trained mobile technicians and repaired phones in Mavelikara since 2017: a training institute and a working service centre under one roof.';
 
 export const metadata = pageMeta({ title, description, path: '/about' });

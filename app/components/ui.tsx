@@ -138,11 +138,10 @@ export function FaqList({ items }: { items: FaqItem[] }) {
 }
 
 // Address, hours, phone numbers and map link, as on /about and /contact.
-// TODO address conflict (PRODUCT.md): the old contact page lists "Second floor, Vilayil building". Confirm with the client. This uses org.streetAddress, like the Footer.
 export function VisitDetails({ className }: { className?: string }) {
   return (
     <div className={cx('reveal grid gap-4', className)}>
-      <address className="text-lead text-ink not-italic">{`${org.streetAddress}, ${org.locality}, ${org.district}`}</address>
+      <address className="text-lead text-ink not-italic">{`${org.streetAddress}, ${org.locality}, ${org.district} ${org.postalCode}`}</address>
       <p className="text-body">{hours.line}. {hours.closed}.</p>
       <p className="grid text-body">
         {org.phones.map((p) => <a key={p} className="inline-flex min-h-11 items-center font-semibold text-navy hover:text-blue-deep" href={tel(p)}>{p}</a>)}

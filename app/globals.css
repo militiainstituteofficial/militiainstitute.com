@@ -404,16 +404,12 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
 /* Pattern 11 intro */
 .js .announce:not(.intro-done) { transform: translateY(-100%); }
 .js .announce { transition: transform .6s var(--ease); }
-.js .topbar, .js .nav__inner { transition: opacity .6s var(--ease); }
-.js:not(.is-loaded) .topbar, .js:not(.is-loaded) .nav__inner { opacity: 0; }
-.js.is-loaded .topbar { transition-delay: .12s; }
-.js.is-loaded .nav__inner { transition-delay: .2s; }
 
 .js img.fade-img { opacity: 0; transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .js img.fade-img.is-decoded { opacity: 1; }
 
 /* Pattern 1 masked lines */
-.js .split:not(.is-split) { opacity: 0; }
+.js .split:not(h1):not(.is-split) { opacity: 0; } /* h1 stays visible from first paint (LCP) */
 .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
 .line__in { display: block; transform: translateY(110%); transition: transform .9s var(--ease); transition-delay: calc(var(--l, 0) * 80ms); }
 .split.in .line__in { transform: none; }
@@ -427,6 +423,7 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
 .js .clip.in .px img { transform: none; }
 .js .clip.in.done { clip-path: none; }
 .js .clip.in.done .px img { transition: transform .6s var(--ease); transition-delay: 0ms; }
+.js .hero .clip { clip-path: none; } /* hero images paint at once (LCP); the img scale-in still plays */
 .js .card:hover .clip.in.done .px img, .js .featured.in.done:hover .px img { transform: scale(1.04); }
 
 /* Pattern 3 stats */
@@ -584,7 +581,7 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
 .splash--hold { animation: none; transition: opacity .4s var(--ease); }
 .splash--out { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }
-/* Boot splash (layout.tsx): only with JS, visible from first paint, fades out once the page has loaded. */
+/* Boot splash (layout.tsx): only with JS, visible from first paint, fades out ~300ms after navigation start. */
 .splash--boot { display: none; animation: none; transition: opacity .4s var(--ease), visibility 0s linear .4s; }
 .js .splash--boot { display: grid; }
 .loaded .splash--boot { opacity: 0; visibility: hidden; pointer-events: none; }

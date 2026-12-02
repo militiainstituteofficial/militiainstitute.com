@@ -112,6 +112,7 @@ export default function RevealObserver() {
     }
 
     const targets = $$('.split, .reveal, .clip, .stats')
+      .filter((el) => el.tagName !== 'H1') // h1 is never hidden or split: it must paint at once for LCP
       .filter((el) => !el.closest('.hero') || el.closest('.features'))
       .filter((el) => !el.classList.contains('clip') || !el.parentElement?.closest('.reveal')); // nested clips are shown by their card
     // A fully clipped element never "intersects", so clip targets are watched through their parent.
@@ -150,8 +151,6 @@ export default function RevealObserver() {
       }
       await wait(120);
       if (cancelled) return null;
-      const title = $('#hero-title');
-      if (title) revealLines(title);
       $$('.hero__copy .fade-up').forEach((el, i) => { el.style.setProperty('--d', `${300 + i * 90}ms`); el.classList.add('in'); });
       $$('.collage .clip').forEach((el, i) => { el.style.setProperty('--d', `${200 + i * 120}ms`); show(el); });
       const fc = $('.float-card');

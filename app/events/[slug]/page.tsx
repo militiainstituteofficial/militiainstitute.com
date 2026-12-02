@@ -8,6 +8,7 @@ import EventCard from '@/app/events/EventCard';
 import { eventStaticParams, getEvent, isPast, upcoming, registerHref, eventJsonLd, type AgendaItem } from '@/app/events/data';
 import { CtaPanel, FaqList, Fact, H2, IconTile, Photo, PrimaryButton, Section, TextLink, Wrap } from '@/app/components/ui';
 import { SITE, mapsHref, org, tel } from '@/app/data';
+import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,6 +44,7 @@ export default async function EventPage({ params }: Props) {
   return (
     <>
       {ld && <JsonLd data={ld} />}
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Events', path: '/events' }, { name: event.title, path: `/events/${event.slug}` }])} />
       <Shell
         main={{ 'data-place': 'event' }}
         footerClass={ended ? 'bg-lab' : 'bg-lab pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0'}
