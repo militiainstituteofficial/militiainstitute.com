@@ -26,7 +26,7 @@ import { getBannerSettings } from '@/app/lib/bannerSettings';
 export const metadata = pageMeta({
   title: `Best Mobile Technician Course in Kerala | ${org.name}`,
   absolute: true,
-  description: 'Best mobile technician course in Kerala: hands-on chip-level smartphone repair training at Militia, Mavelikara, Alappuzha, plus a mobile phone service centre.',
+  description: 'Best smartphone repairing and mobile technician course in Kerala: hands-on chip-level training at Militia, Mavelikara, Alappuzha, beside a working phone service centre.',
   path: '/',
 });
 

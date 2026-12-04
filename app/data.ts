@@ -64,8 +64,8 @@ export const orgNode = {
   telephone: org.phones[0],
   email: org.email,
   foundingDate: '2017',
-  areaServed: [{ '@type': 'City', name: org.locality, alternateName: 'Mavelikara' }, { '@type': 'AdministrativeArea', name: 'Alappuzha' }, { '@type': 'State', name: 'Kerala' }],
-  knowsAbout: ['Smartphone repair', 'Mobile phone technician training', 'Chip-level mobile repair', 'Mobile software troubleshooting'],
+  areaServed: [{ '@type': 'City', name: org.locality, alternateName: 'Mavelikara' }, ...['Kayamkulam', 'Chengannur', 'Haripad', 'Thiruvalla', 'Pandalam'].map((name) => ({ '@type': 'City', name })), { '@type': 'AdministrativeArea', name: 'Alappuzha' }, { '@type': 'AdministrativeArea', name: 'Pathanamthitta' }, { '@type': 'State', name: 'Kerala' }],
+  knowsAbout: ['Smartphone repair', 'Smartphone repairing course', 'Mobile phone technician training', 'Chip-level mobile repair', 'Mobile software troubleshooting'],
   contactPoint: org.phones.map((telephone) => ({ '@type': 'ContactPoint', telephone, contactType: 'customer service', areaServed: 'IN' })),
   address: {
     '@type': 'PostalAddress',
