@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="container hero__grid">
         <div className="hero__copy">
           <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="accent">Technician</span> Course in Kerala</h1>
-          <p className="lead fade-up">Learn chip-level smartphone repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
+          <p className="lead fade-up">A smartphone repairing course where you learn chip-level repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
           <div className="hero__ctas fade-up">
             <NavLink className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></NavLink>
             <a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
