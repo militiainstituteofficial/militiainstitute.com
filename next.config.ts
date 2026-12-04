@@ -38,7 +38,15 @@ const config: NextConfig = {
     { source: '/index.html', destination: '/', permanent: true },
     { source: '/our-institution', destination: '/about', permanent: true },
     { source: '/contact-us', destination: '/contact', permanent: true },
-    ...['/services', '/mobile-repair', '/software-updation', '/Mobile-Unlocking', '/mobile-unlocking', '/pickup-delivery'].map((source) => ({ source, destination: '/repairs', permanent: true })), ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }))],
+    ...['/services', '/mobile-repair', '/software-updation', '/Mobile-Unlocking', '/mobile-unlocking', '/pickup-delivery'].map((source) => ({ source, destination: '/repairs', permanent: true })), ...slugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true })),
+    // Old Laravel post routes whose slug changed (or whose post wasn't carried over); found 404ing after the domain moved.
+    { source: '/discover-how-to-fix-a-phone-in-3-easy-steps', destination: '/blog/discover-how-to-fix-a-phone-in-3easy-steps', permanent: true },
+    { source: '/exploring-career-paths-and-Job-opportunities', destination: '/blog/exploring-career-paths-and-job-opportunities-in-mobile-repairing-in-2024', permanent: true },
+    { source: '/exploring-career-paths-and-job-opportunities', destination: '/blog/exploring-career-paths-and-job-opportunities-in-mobile-repairing-in-2024', permanent: true },
+    { source: '/display-problem-and-screen-repair-services', destination: '/blog/display-problems-and-screen-repair-services', permanent: true },
+    { source: '/best-mobile-repairing-training-institute', destination: '/blog/best-mobile-technician-course-in-kerala', permanent: true },
+    { source: '/best-course-for-mobile-repairing', destination: '/courses', permanent: true },
+    ...['/how-to-increase-battery-life-of-smartphone', '/5-common-mobile-repair-mistakes-and-how-to-avoid-them'].map((source) => ({ source, destination: '/blog', permanent: true }))],
 };
 
 export default config;
