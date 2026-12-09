@@ -57,7 +57,7 @@ export const orgNode = {
   '@id': `${SITE}/#org`,
   name: org.name,
   alternateName: ['Militia', 'Militia Mobile Care'],
-  description: 'Mobile phone technician training institute in Mavelikara, Alappuzha, Kerala, offering three diploma levels in smartphone engineering, with a working phone service centre attached.',
+  description: 'Smartphone engineering and chip-level training institute in Mavelikara, Alappuzha, Kerala, offering a professional mobile technician course in three diploma levels, with a working phone service centre attached.',
   url: org.url,
   logo: org.logo,
   image: org.image,
@@ -109,13 +109,14 @@ export const hours = {
 // Ordered by visitor intent: courses first (primary goal), then events, trust, repairs, reading, contact.
 // Home is reached via the logo.
 export const navLinks: NavItem[] = [
-  { label: 'Courses', href: '/courses' },
-  { label: 'Events', href: '/events' },
   { label: 'About us', href: '/about' },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'Repairs', href: '/repairs' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Courses', href: '/courses' },
+  { label: 'Placements', href: '/placements' },
   { label: 'Testimonials', href: '/testimonials' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Events', href: '/events' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Repairs', href: '/repairs' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -126,9 +127,16 @@ export const features: Feature[] = [
   { icon: 'shield', title: 'Quality repairs', text: 'High-quality parts, every time' },
 ];
 
+// Client brochure copy, verbatim. No logos supplied: text only.
+export const certifications: { name: string; fullName: string; text: string }[] = [
+  { name: 'NCVET', fullName: 'National Council for Vocational Education and Training', text: 'NCVET (National Council for Vocational Education and Training) is the national regulatory body under the Government of India that promotes quality, standardization, and excellence in vocational education and skill development. It works to establish a unified framework for skill-based qualifications, helping learners gain industry-relevant competencies and improving employability across various sectors.' },
+  { name: 'STED Council', fullName: 'Scientific & Technical Education Development Council', text: 'STED Council (Scientific & Technical Education Development Council) is an organization dedicated to promoting skill development, vocational education, and technical training. It focuses on providing industry-oriented programs that enhance practical knowledge, professional competencies, and employability, helping learners build successful careers in various technical and service sectors.' },
+];
+
 export const facts: FactItem[] = [
-  { icon: 'award', text: 'Recognised certificate' },
-  { icon: 'brief', text: 'Placement assistance' },
+  { icon: 'award', text: 'NCVET & STED Council certification' },
+  { icon: 'brief', text: '100% placement assistance' },
+  { icon: 'users', text: '1,000+ successful learners' },
   { icon: 'cal', text: 'Since 2017' },
 ];
 
@@ -139,6 +147,24 @@ export const brands: Brand[] = [
   { name: 'Oppo', src: '/assets/brand-oppo.png' },
   { name: 'HTC', src: '/assets/brand-htc.png' },
   { name: 'Nokia', src: '/assets/brand-nokia.png' },
+];
+
+// From the institute brochure (page 7). Native size: the brochure only holds ~1073px for the whole page.
+// group: 'brand' = smartphone makers, 'retail' = retail and service chains (grouped for display only).
+export const placementPartners: { name: string; src: string; width: number; height: number; group: 'brand' | 'retail' }[] = [
+  { name: 'Oxygen', src: '/assets/partners/oxygen.webp', width: 266, height: 142, group: 'retail' },
+  { name: 'OPPO', src: '/assets/partners/oppo.webp', width: 240, height: 138, group: 'brand' },
+  { name: 'easy store', src: '/assets/partners/easy-store.webp', width: 316, height: 144, group: 'retail' },
+  { name: 'Motorola', src: '/assets/partners/motorola.webp', width: 270, height: 184, group: 'brand' },
+  { name: 'iPhone', src: '/assets/partners/iphone.webp', width: 246, height: 55, group: 'brand' },
+  { name: 'Samsung', src: '/assets/partners/samsung.webp', width: 252, height: 90, group: 'brand' },
+  { name: 'vivo', src: '/assets/partners/vivo.webp', width: 240, height: 69, group: 'brand' },
+  { name: 'OnePlus', src: '/assets/partners/oneplus.webp', width: 311, height: 78, group: 'brand' },
+  { name: 'Mi', src: '/assets/partners/mi.webp', width: 130, height: 130, group: 'brand' },
+  { name: 'realme', src: '/assets/partners/realme.webp', width: 222, height: 72, group: 'brand' },
+  { name: 'Nokia', src: '/assets/partners/nokia.webp', width: 243, height: 54, group: 'brand' },
+  { name: 'itel', src: '/assets/partners/itel.webp', width: 174, height: 143, group: 'brand' },
+  { name: 'iCare Mobile', src: '/assets/partners/icare.webp', width: 262, height: 148, group: 'retail' },
 ];
 
 export const services: Service[] = [
@@ -168,8 +194,9 @@ export const serviceCentreNode = {
   },
 };
 
-// The three course names, in level order. courses/data.ts builds the full course records on these.
+// The flagship programme, then the three diploma names in level order. courses/data.ts builds the full course records on these.
 export const courseNames = [
+  'AI Integrated Smartphone Engineering',
   'Diploma in Smart Phone Engg',
   'Advanced Diploma in Smart Phone Engg',
   'Master Diploma in Smart Phone Engg',
@@ -195,7 +222,7 @@ export const divisions: Division[] = [
 ];
 
 export type StudentStory = { photo: Img; tag: string; tone: string; icon: string; title: string; text: string };
-export const placement = { icon: 'brief', tag: 'Placement', title: 'Placement assistance', text: 'We help you find work at service centres after the course.' };
+export const placement = { icon: 'brief', tag: 'Placement', title: 'Placement assistance', text: '100% placement assistance, with opportunities across Kerala, Bangalore and Tamil Nadu.' };
 export const studentStories: StudentStory[] = [
   { photo: img.graduate, tag: 'Entrepreneur', tone: 'navy', icon: 'store', title: 'Start your own repair shop', text: 'Special training for entrepreneurs, plus help taking bank loans.' },
   { photo: img.students, tag: 'Hands-on', tone: 'blue', icon: 'wrench', title: 'Train in a full lab', text: 'Modern equipment for both hardware and software classes.' },
@@ -235,9 +262,10 @@ export const footerQuick: NavItem[] = [
 
 export const footerExplore: NavItem[] = [
   { label: 'Courses', href: '/courses' },
-  { label: 'Events', href: '/events' },
-  { label: 'Gallery', href: '/gallery' },
+  { label: 'Placements', href: '/placements' },
   { label: 'Testimonials', href: '/testimonials' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Events', href: '/events' },
   { label: 'Blog', href: '/blog' },
   { label: 'Apply now', href: '/application' },
 ];

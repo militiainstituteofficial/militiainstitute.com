@@ -2,8 +2,10 @@ import { hours } from '@/app/data';
 
 export const keyFacts: { label: string; value: string }[] = [
   { label: 'Operating', value: 'Since 2017' },
+  { label: 'Students trained', value: '1,000+' },
   { label: 'Diploma levels', value: '3' },
   { label: 'Open', value: `${hours.days}, ${hours.time}` },
+  { label: 'Placement', value: '100% assistance' },
   { label: 'Brands serviced', value: 'All major' }, // live About: "all branded smartphones and also base models"
 ];
 

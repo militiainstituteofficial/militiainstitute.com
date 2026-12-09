@@ -11,8 +11,8 @@ import { LevelBadge, itemListJsonLd } from '@/app/courses/ui';
 import { faqJsonLd, hours, img, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'Mobile Phone Technician Course in Kerala';
-const description = 'Smartphone repairing and mobile technician course in Kerala at Militia, Mavelikara, Alappuzha: Diploma, Advanced and Master levels. Compare and enquire.';
+const title = 'Smartphone Engineering Course in Kerala';
+const description = 'Smartphone engineering and smartphone repairing course in Kerala at Militia, Mavelikara: chip-level training from Diploma to Master level.';
 
 export const metadata = pageMeta({ title, description, path: '/courses', image: img.lab.src });
 
@@ -22,11 +22,11 @@ const tone = {
   plain: 'border-line bg-white',
 };
 
-// One path, level 1 to 3: a vertical timeline with the line on the left, animated by ScrollTimeline (GSAP).
+// The flagship programme, then the path from level 1 to 3: a vertical timeline with the line on the left, animated by ScrollTimeline (GSAP).
 function LevelStep({ c }: { c: Course }) {
   return (
     <li className="tl-step relative pl-14 md:pl-20">
-      <span aria-hidden="true" className="tl-node absolute top-0 left-5 grid size-10 -translate-x-1/2 place-items-center rounded-chip bg-blue text-lg font-bold text-white tabular-nums ring-8 ring-lab">{c.level}</span>
+      <span aria-hidden="true" className="tl-node absolute top-0 left-5 grid size-10 -translate-x-1/2 place-items-center rounded-chip bg-blue text-lg font-bold text-white tabular-nums ring-8 ring-lab">{c.level ?? <Icon name="star" />}</span>
       <article data-course={c.slug} className="tl-body group relative grid overflow-hidden rounded-card border border-line bg-white shadow-card transition-[translate,box-shadow] duration-500 ease-spring focus-within:shadow-lift hover:shadow-lift motion-safe:hover:-translate-y-1 motion-reduce:transition-none md:grid-cols-12">
         <div className="relative aspect-video overflow-hidden bg-navy md:col-span-5 md:aspect-auto md:min-h-64">
           <Image src={c.image.src} alt={c.image.alt} width={c.image.width} height={c.image.height} sizes="(max-width: 768px) 100vw, 420px" className="absolute inset-0 size-full h-full! object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out-expo motion-safe:group-hover:scale-105" />
@@ -54,7 +54,7 @@ function LevelStep({ c }: { c: Course }) {
 
 export default async function CoursesPage() {
   const next = (await upcoming()).slice(0, 2);
-  const faq = courses[0].faq;
+  const faq = courses[1].faq; // the shared answers; the flagship's differ on duration, eligibility and certificate
   const wa = enquiryHref();
   return (
     <Shell>
@@ -64,13 +64,14 @@ export default async function CoursesPage() {
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">
             <h1 id="courses-title" className="split text-display text-balance text-ink"><span className="text-blue">Smartphone engineering</span> courses in Mavelikara</h1>
-            <p className="reveal mt-6 max-w-prose text-lead text-body">Our mobile phone technician and smartphone repairing course in Kerala has three diploma levels, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla and Pathanamthitta. Tell us where you are starting from and we will point you to the right level.</p>
+            <p className="reveal mt-6 max-w-prose text-lead text-body">Our flagship AI Integrated Smartphone Engineering programme sits alongside our smartphone engineering course, a professional mobile technician course in Kerala with three diploma levels of chip-level mobile hardware and software training, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla and Pathanamthitta. Tell us where you are starting from and we will point you to the right level.</p>
             <div id="hero-cta" className="reveal mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <PrimaryButton href={wa} target="_blank" rel="noopener">Talk to us on WhatsApp</PrimaryButton>
+              <PrimaryButton href={APPLY}>Apply now</PrimaryButton>
+              <TextLink icon="wa" href={wa} target="_blank" rel="noopener">Chat on WhatsApp</TextLink>
               <TextLink icon="phone" href={tel(org.phones[0])}>or call {org.phones[0]}</TextLink>
             </div>
           </div>
-          <Photo photo={courses[0].image} badge="Training" priority sizes="(max-width: 768px) 100vw, 560px" className="aspect-4/3 md:col-span-6 md:aspect-square" />
+          <Photo photo={img.lab} badge="Training" priority sizes="(max-width: 768px) 100vw, 560px" className="aspect-4/3 md:col-span-6 md:aspect-square" />
         </Wrap>
       </section>
 
@@ -78,14 +79,15 @@ export default async function CoursesPage() {
         <Wrap>
           <div className="mb-10 grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
             <H2 id="compare-title" className="md:col-span-6">Choose your level</H2>
-            <p className="reveal max-w-prose text-lead text-body md:col-span-6">The three diplomas run in order, from level 1 to level 3.</p>
+            <p className="reveal max-w-prose text-lead text-body md:col-span-6">Start with our flagship programme, or take the three diplomas in order, from level 1 to level 3.</p>
           </div>
           <ScrollTimeline className="grid gap-10 md:gap-14">
             <span aria-hidden="true" className="absolute top-0 bottom-0 left-5 w-0.5 -translate-x-1/2 bg-line" />
             <span aria-hidden="true" className="tl-fill absolute top-0 bottom-0 left-5 w-0.5 -translate-x-1/2 bg-blue" />
             {courses.map((c) => <LevelStep key={c.slug} c={c} />)}
           </ScrollTimeline>
-          <div className="reveal mt-8"><TextLink icon="arrow" href={APPLY}>Apply now</TextLink></div>
+          <p className="reveal mt-8 max-w-prose text-body">The institute is certified by NCVET and STED Council. <Link className="font-semibold text-blue-deep underline" href="/about#certifications-title">About our certifications</Link></p>
+          <div className="reveal mt-4"><TextLink icon="arrow" href={APPLY}>Apply now</TextLink></div>
         </Wrap>
       </Section>
 
@@ -118,7 +120,7 @@ export default async function CoursesPage() {
           <div className="grid gap-6 md:sticky md:top-[calc(var(--nav-h)+2rem)] md:col-span-5">
             <H2 id="syllabus-title">What you study</H2>
             <p className="reveal max-w-prose text-lead text-body">Hands-on topics from the institute’s course page. Ask us for the level-by-level syllabus.</p>
-            <Photo photo={courses[1].image} badge="Lab" sizes="(max-width: 768px) 100vw, 460px" className="aspect-4/3" />
+            <Photo photo={img.board} badge="Lab" sizes="(max-width: 768px) 100vw, 460px" className="aspect-4/3" />
             <div className="reveal"><TextLink icon="wa" href={wa} target="_blank" rel="noopener">Ask for the full syllabus</TextLink></div>
           </div>
           <ul className="reveal-group grid gap-4 sm:grid-cols-2 md:col-span-7">

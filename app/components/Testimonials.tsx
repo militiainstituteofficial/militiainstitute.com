@@ -1,47 +1,50 @@
 import Image from 'next/image';
 import Icon from '@/app/components/Icon';
-import TestimonialCarousel from '@/app/components/TestimonialCarousel';
+import NavLink from '@/app/components/NavLink';
+import type { Testimonial } from '@/app/data';
 import { getTestimonials } from '@/app/lib/testimonials';
 
-// bare: no heading block, for /testimonials where the page h1 already names it.
-export default async function Testimonials({ bare = false }: { bare?: boolean }) {
-  const all = await getTestimonials();
-  if (!all.length) return null;
-  // Featured first, then the rest in admin order
-  const first = all.find((t) => t.featured) ?? all[0];
-  const testimonials = [first, ...all.filter((t) => t !== first)];
-  const slides = testimonials.map((t) => {
-    const stars = Array.from({ length: Math.min(5, Math.max(0, Math.round(t.rating ?? 5))) });
-    const initial = t.name[0] ?? '?';
-    return {
-      name: t.name,
-      thumb: t.photo ? <Image src={t.photo} alt="" width={52} height={52} sizes="52px" /> : initial,
-      body: (
-        <>
-          <div className="spot__photo" aria-hidden="true">
-            {t.photo ? <Image src={t.photo} alt="" fill sizes="(max-width: 900px) 360px, 420px" /> : <span>{initial}</span>}
-          </div>
-          <figure className="spot__quote">
-            <div className="stars" role="img" aria-label={`${stars.length} out of 5 stars`}>
-              {stars.map((_, i) => <Icon key={i} name="star" className="i-fill" />)}
-            </div>
-            <blockquote className="spot__text">{`“${t.text}”`}</blockquote>
-            <figcaption><strong>{t.name}</strong><small>{t.role}</small></figcaption>
-          </figure>
-        </>
-      ),
-    };
-  });
-
+/** One testimonial card: the only testimonial design on the site (home page and /testimonials). */
+export function TestimonialCard({ t }: { t: Testimonial }) {
   return (
-    <section className="section testimonials" id="testimonials" aria-labelledby={bare ? undefined : 'testimonials-title'}>
+    <figure className="flex h-full flex-col rounded-card border border-line bg-white p-6 md:p-8">
+      <span aria-hidden="true" className="t-quote">“</span>
+      <blockquote className="flex-1 text-body">{t.text}</blockquote>
+      <figcaption className="mt-6 flex items-center gap-4 border-t border-line pt-6">
+        <span className="t-avatar" aria-hidden="true">
+          {t.photo ? <Image src={t.photo} alt="" width={56} height={56} sizes="56px" /> : t.name[0]}
+        </span>
+        <span className="grid">
+          <strong className="font-semibold text-ink">{t.name}</strong>
+          <span className="text-sm text-body">{t.role}</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Published testimonials from admin (Manage site > Testimonials), featured one first, then admin order. */
+export async function getOrderedTestimonials() {
+  const all = await getTestimonials();
+  const first = all.find((t) => t.featured) ?? all[0];
+  return first ? [first, ...all.filter((t) => t !== first)] : [];
+}
+
+// Home page section: the first three cards and a link to the rest on /testimonials.
+export default async function Testimonials() {
+  const all = await getOrderedTestimonials();
+  if (!all.length) return null;
+  return (
+    <section className="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
       <div className="container">
-        {!bare && <div className="sec-head">
+        <div className="sec-head">
           <h2 className="h2 split" id="testimonials-title">Trained here. Working now.</h2>
-          <p className="lead reveal">Hear from students who learned mobile repair at Militia.</p>
-        </div>}
-        {/* Managed in admin (Manage site > Testimonials). The featured one is shown first. */}
-        <TestimonialCarousel slides={slides} />
+          <p className="lead reveal">Hear from students who trained at Militia, and the careers they have built since.</p>
+        </div>
+        <ul className="reveal-group grid gap-6 lg:grid-cols-3">
+          {all.slice(0, 3).map((t) => <li key={t.name + t.text.slice(0, 16)} className="reveal"><TestimonialCard t={t} /></li>)}
+        </ul>
+        {all.length > 3 && <div className="reveal mt-10"><NavLink className="btn" href="/testimonials">Read all {all.length} stories <Icon name="arrow" /></NavLink></div>}
       </div>
     </section>
   );

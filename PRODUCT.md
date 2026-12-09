@@ -44,7 +44,7 @@ Students train in a lab attached to a real, operating service centre, learning f
   - Facebook URL
   - privacy and terms pages
 - **Address conflict:** the live site lists both "1st Floor, Palamootil Golden Complex" and "Second floor, Vilayil building". The client must confirm which is current.
-- **Certificate:** the user confirmed it is recognised. The name of the recognising or affiliating body is still to be supplied, so it stays a placeholder until then.
+- **Certificate:** the user confirmed it is recognised. The client brochure supplies the certifying bodies: NCVET (National Council for Vocational Education and Training) and STED Council (Scientific & Technical Education Development Council). Text only, no logos supplied. Which course each body certifies is not stated, so the site presents them as the institute's certifications.
 
 ## Brand Commitments
 - Name "Militia" with the existing blue logo (`public/assets/logo.png`).

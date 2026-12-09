@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Icon from '@/app/components/Icon';
 import { features, facts, waLink } from '@/app/data';
+import { APPLY } from '@/app/courses/data';
 import NavLink from '@/app/components/NavLink';
 
 export default function Hero() {
@@ -8,11 +9,11 @@ export default function Hero() {
     <section data-place="hero" className="hero" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
-          <h1 className="display split" id="hero-title">Best <span className="accent">Mobile</span> <span className="accent">Technician</span> Course in Kerala</h1>
-          <p className="lead fade-up">A smartphone repairing course where you learn chip-level repair from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
+          <h1 className="display split" id="hero-title">Best <span className="accent">Smartphone</span> <span className="accent">Engineering</span> Institute in Kerala</h1>
+          <p className="lead fade-up">Join our smartphone engineering and smartphone repairing course in Kerala: chip-level mobile hardware and software training from working technicians, in a modern lab in Mavelikara, Alappuzha, with real devices. Train with us — or bring your phone to our service centre for fast, professional repairs.</p>
           <div className="hero__ctas fade-up">
-            <NavLink className="btn btn--lg" href="/courses" data-magnetic>Explore courses <Icon name="arrow" /></NavLink>
-            <a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>WhatsApp us</span></a>
+            <NavLink className="btn btn--lg" href={APPLY} data-magnetic>Apply now <Icon name="arrow" /></NavLink>
+            <a className="tlink ulink hit" href={waLink()} rel="noopener" target="_blank"><Icon name="wa" /><span>Chat on WhatsApp</span></a>
           </div>
           <ul className="facts fade-up">
             {facts.map((f) => (
