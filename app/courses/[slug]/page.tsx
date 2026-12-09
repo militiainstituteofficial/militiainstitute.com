@@ -128,7 +128,7 @@ export default async function CoursePage({ params }: Props) {
                 </>
               ) : (
                 <>
-                  <p className="text-lead text-body">This is the highest of the three levels. See how all three compare.</p>
+                  <p className="text-lead text-body">{c.level ? 'This is the highest of the three levels. See how all three compare.' : 'See how this programme compares with our three diploma levels.'}</p>
                   <div><TextLink icon="arrow" href="/courses">Compare the courses</TextLink></div>
                 </>
               )}

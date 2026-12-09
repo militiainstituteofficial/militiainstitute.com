@@ -2,8 +2,8 @@ import { SITE, org, orgNode } from '@/app/data';
 import type { Course } from '@/app/courses/data';
 
 // Level badge on cards and photos (labels are uppercase only on badges).
-export function LevelBadge({ level }: { level: number }) {
-  return <span className="inline-flex h-7 items-center rounded-chip bg-mist px-3 text-[13px] leading-none font-semibold tracking-[1.5px] text-blue-deep uppercase">Level {level} of 3</span>;
+export function LevelBadge({ level }: { level?: number }) {
+  return <span className="inline-flex h-7 items-center rounded-chip bg-mist px-3 text-[13px] leading-none font-semibold tracking-[1.5px] text-blue-deep uppercase">{level ? `Level ${level} of 3` : 'Flagship programme'}</span>;
 }
 
 // Same entity as the home page org node (matched by @id).
@@ -19,7 +19,8 @@ export function courseJsonLd(c: Course) {
     description: c.metaDescription,
     url,
     provider,
-    educationalCredentialAwarded: c.certificate,
+    // The flagship's certificate wording makes no recognition claim, so it stays out of the credential property.
+    ...(c.level && { educationalCredentialAwarded: c.certificate }),
     ...(c.feeInr != null && { offers: { '@type': 'Offer', price: c.feeInr, priceCurrency: 'INR', category: 'Paid', url } }),
     hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Onsite', ...(c.durationIso && { courseWorkload: c.durationIso }), location: { '@type': 'Place', name: org.name, address: orgNode.address } },
   };

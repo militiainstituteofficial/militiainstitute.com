@@ -5,11 +5,11 @@ import { CtaPanel, H2, IconTile, Photo, PrimaryButton, Section, TextLink, VisitD
 import { keyFacts, principles } from '@/app/about/data';
 import { enquiryHref } from '@/app/courses/data';
 import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
-import { SITE, hours, img, orgNode, org, tel } from '@/app/data';
+import { SITE, certifications, hours, img, orgNode, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
 const title = 'About Militia Smartphone Institute, Mavelikara';
-const description = 'Militia has trained mobile technicians and repaired phones in Mavelikara since 2017: a training institute and a working service centre under one roof.';
+const description = 'Militia, a smartphone engineering institute in Kerala, has run its mobile repairing course and service centre in Mavelikara since 2017. Our history, vision and mission.';
 
 export const metadata = pageMeta({ title, description, path: '/about' });
 
@@ -46,7 +46,7 @@ export default function AboutPage() {
       <Section className="bg-lab" aria-labelledby="story-title">
         <Wrap className="grid gap-10 md:grid-cols-12 md:gap-16">
           <div className="md:col-span-5">
-            <H2 id="story-title">Our story</H2>
+            <H2 id="story-title">Our history</H2>
           </div>
           <div className="reveal grid max-w-prose gap-4 text-lead text-body md:col-span-7">
             <p>Militia started in 2017 with a simple aim: make good mobile phone service available to everyone. We opened a service centre at Pulimoodu Junction, Mavelikara, offering quality service for all branded smartphones and base models.</p>
@@ -54,7 +54,7 @@ export default function AboutPage() {
           </div>
         </Wrap>
         <Wrap>
-          <dl className="reveal-group mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line shadow-card md:grid-cols-4">
+          <dl className="reveal-group mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line shadow-card md:grid-cols-3">
             {keyFacts.map((f) => (
               <div key={f.label} className="reveal grid gap-1 bg-white p-5 md:p-6">
                 <dt className="text-sm leading-5 text-body">{f.label}</dt>
@@ -62,6 +62,38 @@ export default function AboutPage() {
               </div>
             ))}
           </dl>
+        </Wrap>
+        <Wrap>
+          <div className="reveal-group mt-12 grid gap-6 md:grid-cols-2">
+            <article className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
+              <IconTile name="star" />
+              <h3 className="text-xl leading-6 font-semibold text-ink">Our Vision</h3>
+              <p className="text-lead font-semibold text-blue-deep">Shaping the Future of Smartphone Technology</p>
+              <p className="max-w-prose text-body">Our vision is to become a leading centre for smartphone engineering education and technical excellence. At Militia Smartphone Institute, we aspire to create a generation of skilled professionals who can innovate, adapt, and excel in the ever-growing smartphone industry. We strive to bridge the gap between education and industry through advanced practical learning, modern training facilities, and career-focused development.</p>
+            </article>
+            <article className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
+              <IconTile name="award" />
+              <h3 className="text-xl leading-6 font-semibold text-ink">Our Mission</h3>
+              <p className="text-lead font-semibold text-blue-deep">Building Skilled Smartphone Engineering Professionals</p>
+              <p className="max-w-prose text-body">At Militia Smartphone Institute, our mission is to empower aspiring individuals with industry-focused smartphone engineering education. Through practical training in hardware, software, and chip-level technology, we aim to develop highly skilled technicians who are ready to meet the evolving demands of the mobile technology industry. We are committed to transforming passion into professional skills and creating opportunities for a successful future.</p>
+            </article>
+          </div>
+        </Wrap>
+      </Section>
+
+      <Section aria-labelledby="certifications-title">
+        <Wrap>
+          <H2 id="certifications-title">Certifications</H2>
+          <div className="reveal-group mt-10 grid gap-6 md:grid-cols-2">
+            {certifications.map((c) => (
+              <article key={c.name} className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
+                <IconTile name="award" />
+                <h3 className="text-xl leading-6 font-semibold text-ink">{c.name}</h3>
+                <p className="text-lead font-semibold text-blue-deep">{c.fullName}</p>
+                <p className="max-w-prose text-body">{c.text}</p>
+              </article>
+            ))}
+          </div>
         </Wrap>
       </Section>
 

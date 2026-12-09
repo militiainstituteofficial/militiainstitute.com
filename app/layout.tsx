@@ -8,18 +8,18 @@ import { SITE, org } from '@/app/data';
 
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-outfit' });
 
-const desc = 'Best mobile technician course in Kerala: chip-level smartphone repair training in Mavelikara, Alappuzha. Diploma to Master level, plus a mobile service centre.';
+const desc = 'Best smartphone engineering institute in Kerala: chip-level training institute for mobile hardware and software in Mavelikara, Alappuzha. Diploma to Master level.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: `${org.name} | Best Mobile Technician Course in Kerala`, template: '%s | Militia' },
+  title: { default: `${org.name} | Best Smartphone Engineering Institute in Kerala`, template: '%s | Militia' },
   description: desc,
   icons: { icon: { url: '/assets/icon.png', type: 'image/png' }, apple: '/assets/apple-icon.png' },
   openGraph: {
     type: 'website',
     siteName: org.name,
-    title: 'Best Mobile Technician Course in Kerala | Militia',
-    description: 'Mobile technician training and smartphone service centre in Mavelikara, Alappuzha.',
+    title: 'Best Smartphone Engineering Institute in Kerala | Militia',
+    description: 'Mobile repairing course in Kerala and smartphone service centre in Mavelikara, Alappuzha.',
     url: '/',
     locale: 'en_IN',
     images: [{ url: '/assets/og.jpg', width: 1200, height: 630, alt: 'Militia institute reception with the illuminated Militia logo' }],

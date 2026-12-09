@@ -1,7 +1,7 @@
 // Course data. Unknown facts show a "contact us" prompt until the client confirms them (see PRODUCT.md).
 // The live site lists only the three course names; per-level fees, durations, eligibility and syllabus are unknown.
 // To add a course: append an object to `courses` (spread `defaults`, set slug, name, level, summary, description,
-// modules, image, seoTitle and metaDescription).
+// modules, image, seoTitle and metaDescription). Omit `level` for a programme outside the three-diploma path.
 // feeInr / durationIso: set to a real value (INR number, ISO 8601 duration like 'P6M') to add `offers` /
 // `hasCourseInstance` to the JSON-LD. While null they stay out of it.
 
@@ -13,7 +13,8 @@ export type Module = { title: string; text: string };
 export type Course = {
   slug: string;
   name: string;
-  level: 1 | 2 | 3;
+  /** Diploma level; omitted for the flagship programme, which sits outside the three levels. */
+  level?: 1 | 2 | 3;
   summary: string;
   /** Body paragraphs. */
   description: string[];
@@ -26,7 +27,7 @@ export type Course = {
   durationIso: string | null;
   fee: string;
   feeInr: number | null;
-  /** Shown to readers; also the JSON-LD credential, since the certificate is confirmed as recognised. */
+  /** Shown to readers. Also the JSON-LD credential for the levelled diplomas, whose certificate is confirmed as recognised. */
   certificate: string;
   image: CourseImage;
   faq: Faq[];
@@ -75,19 +76,60 @@ const defaults = {
     { q: 'How much does the course cost?', a: 'We share the current fee on request. Message us on WhatsApp or call and we will tell you the fee for this course.' },
     { q: 'How long is the course?', a: 'Ask us on WhatsApp or by phone for the duration and current batch details.' },
     { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. Contact us for the exact eligibility.' },
-    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. Ask us for the details of the awarding body.' },
+    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The institute is certified by NCVET and STED Council.' },
     { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
-    { q: 'Is there placement help?', a: 'Yes, we offer placement assistance. We do not publish placement numbers until they are verified.' },
+    { q: 'Is there placement help?', a: 'Yes, we offer 100% placement assistance, with opportunities across Kerala, Bangalore and Tamil Nadu. See our Placements page for what the support includes.' },
     { q: 'I want to open my own shop. Can you help?', a: 'Yes. We offer special training for entrepreneurs, including help with taking bank loans.' },
     { q: 'How do I apply?', a: `Use the application page, or message us on WhatsApp and we will guide you. We are open ${hours.spoken}.` },
   ] satisfies Faq[],
 };
 
+// Flagship FAQ: the shared answers, with the confirmed facts in place of "contact us".
+const flagshipFaq: Record<string, string> = {
+  'How long is the course?': 'The programme runs for 9 months. Ask us on WhatsApp or by phone for current batch details.',
+  'Who can join?': 'Eligibility is 10th or Plus Two.',
+  'Will I get a certificate?': 'Certification is as per institute affiliation and programme requirements. Ask us for the details.',
+};
+
 export const courses: Course[] = [
   {
     ...defaults,
-    slug: 'diploma-in-smart-phone-engineering',
+    slug: 'ai-integrated-smartphone-engineering',
     name: courseNames[0],
+    summary: 'Advanced Technical Education for the Next Generation of Smartphone Engineers',
+    description: [
+      'Militia Smartphone Institute offers a comprehensive AI Integrated Smartphone Engineering programme designed to equip students with the technical expertise and practical competencies required in the rapidly evolving smartphone industry.',
+      'The programme integrates structured technical education with hands-on training in smartphone hardware, software, motherboard diagnostics, advanced troubleshooting, and chip-level engineering. With AI-integrated learning facilities and industry-oriented training methodologies, students gain the knowledge and practical skills to meet modern smartphone servicing and repair requirements.',
+    ],
+    modules: [
+      { title: 'AI-Integrated Learning Environment', text: 'Training in AI-integrated learning facilities.' },
+      { title: 'Smartphone Hardware and Software Engineering', text: 'Structured technical education in smartphone hardware and software.' },
+      { title: 'Advanced Chip-Level Technology', text: 'Hands-on training in chip-level engineering.' },
+      { title: 'Motherboard Diagnostics and Repair', text: 'Motherboard diagnostics, advanced troubleshooting and repair.' },
+      { title: 'Practical Technical Training', text: 'Hands-on training to meet modern smartphone servicing and repair requirements.' },
+      { title: 'Industry-Oriented Skill Development', text: 'Industry-oriented training methodologies that build practical skills.' },
+      { title: 'Career and Placement Assistance', text: 'Support to move from training into a career in smartphone engineering.' },
+    ],
+    outcomes: [
+      'Work with smartphone hardware and software',
+      'Diagnose and repair motherboards',
+      'Troubleshoot faults with advanced and chip-level techniques',
+      'Meet modern smartphone servicing and repair requirements',
+      '100% placement assistance when you finish',
+    ],
+    duration: '9 Months',
+    durationIso: 'P9M',
+    eligibility: '10th / Plus Two',
+    certificate: 'As per institute affiliation and programme requirements',
+    faq: defaults.faq.map((f) => ({ ...f, a: flagshipFaq[f.q] ?? f.a })),
+    image: img.bench,
+    seoTitle: 'AI Integrated Smartphone Engineering Course',
+    metaDescription: 'AI Integrated Smartphone Engineering programme in Mavelikara, Kerala: 9 months of chip-level hardware and software training, with placement assistance.',
+  },
+  {
+    ...defaults,
+    slug: 'diploma-in-smart-phone-engineering',
+    name: courseNames[1],
     level: 1,
     summary: 'The first of three levels at Militia and the starting point of our mobile repair course: learn repair and software troubleshooting on real devices.',
     description: [
@@ -108,7 +150,7 @@ export const courses: Course[] = [
   {
     ...defaults,
     slug: 'advanced-diploma-in-smart-phone-engineering',
-    name: courseNames[1],
+    name: courseNames[2],
     level: 2,
     summary: 'The second of three levels of the Militia mobile repair course. Message us for the syllabus of this level.',
     description: [
@@ -123,7 +165,7 @@ export const courses: Course[] = [
   {
     ...defaults,
     slug: 'master-diploma-in-smart-phone-engineering',
-    name: courseNames[2],
+    name: courseNames[3],
     level: 3,
     summary: 'The third and highest level of the Militia mobile repair course. Message us for the syllabus of this level.',
     description: [
@@ -138,7 +180,7 @@ export const courses: Course[] = [
 ];
 
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
-export const nextLevel = (c: Course) => courses.find((x) => x.level === c.level + 1);
+export const nextLevel = (c: Course) => (c.level ? courses.find((x) => x.level === c.level! + 1) : undefined);
 
 export const enquiryHref = (c?: Course) =>
   waLink(c ? `Hi, I'd like to know about the ${c.name} course (fee, duration and next batch). Name: ` : "Hi, I'd like to know about your courses (fee, duration and next batch). Name: ");
