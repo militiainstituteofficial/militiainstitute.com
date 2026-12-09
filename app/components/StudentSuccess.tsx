@@ -8,8 +8,8 @@ export default function StudentSuccess() {
     <section data-place="students" className="section students" id="students" aria-labelledby="students-title">
       <div className="container">
         <div className="sec-head">
-          <h2 className="h2 split" id="students-title">Where our students go next</h2>
-          <p className="lead reveal">Our students go on to work as mobile technicians, join service centres, and open repair shops of their own.</p>
+          <h2 className="h2 split" id="students-title">Transforming Skills into Successful Careers</h2>
+          <p className="lead reveal">At Militia Smartphone Institute, student success is at the heart of everything we do. Through industry-focused training, hands-on practical experience, and expert guidance, we empower students to turn their passion for technology into rewarding career opportunities.</p>
         </div>
         <div className="bento">
           <article className="featured clip card">
@@ -23,7 +23,8 @@ export default function StudentSuccess() {
           <div className="stats reveal">
             <dl className="stats__row">
               <div><dt>Training since</dt><dd className="stat-num">2017</dd></div>
-              <div><dt>Diploma levels</dt><dd className="stat-num" data-count="3">3</dd></div>
+              {/* No data-count: the counter has no thousands separator, so it would read "1000+" */}
+              <div><dt>Students trained</dt><dd className="stat-num">1,000+</dd></div>
               <div><dt>Open {hours.time}</dt><dd className="stat-num">{hours.days}</dd></div>
             </dl>
             <NavLink className="btn btn--lg" href="/application" data-magnetic>Start your journey <Icon name="arrow" /></NavLink>

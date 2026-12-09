@@ -6,6 +6,9 @@ import Topbar from '@/app/components/Topbar';
 import Nav from '@/app/components/Nav';
 import Hero from '@/app/components/Hero';
 import Brands from '@/app/components/Brands';
+import CoursesOffered from '@/app/components/CoursesOffered';
+import Certifications from '@/app/components/Certifications';
+import PlacementPartners from '@/app/components/PlacementPartners';
 import Services from '@/app/components/Services';
 import Divisions from '@/app/components/Divisions';
 import StudentSuccess from '@/app/components/StudentSuccess';
@@ -24,16 +27,16 @@ import { bannerBadge, isLive } from '@/app/lib/banners';
 import { getBannerSettings } from '@/app/lib/bannerSettings';
 
 export const metadata = pageMeta({
-  title: `Best Mobile Technician Course in Kerala | ${org.name}`,
+  title: `Best Smartphone Engineering Institute in Kerala | ${org.name}`,
   absolute: true,
-  description: 'Best mobile technician course in Kerala: hands-on chip-level smartphone repair training at Militia, Mavelikara, Alappuzha, plus a mobile phone service centre.',
+  description: 'Best smartphone engineering institute in Kerala: mobile repairing course with chip-level mobile hardware and software training at Militia, Mavelikara, Alappuzha.',
   path: '/',
 });
 
 const orgLd = { '@context': 'https://schema.org', ...orgNode };
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: 'Militia', url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#org` } };
 
-// Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee, TestimonialCarousel
+// Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.
 export default async function Page() {
   // Cached and re-rendered hourly so a banner's start/end date (checked against today) takes effect without a save.
@@ -53,10 +56,13 @@ export default async function Page() {
       <main id="main">
         <Hero />
         <Brands />
-        <Services />
-        <Divisions />
+        <CoursesOffered />
+        <Certifications />
         <StudentSuccess />
+        <PlacementPartners />
         <Testimonials />
+        <Divisions />
+        <Services />
         <EnquiryCta />
       </main>
       <Footer />
