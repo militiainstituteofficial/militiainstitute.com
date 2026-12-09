@@ -29,7 +29,7 @@ import { getBannerSettings } from '@/app/lib/bannerSettings';
 export const metadata = pageMeta({
   title: `Best Smartphone Engineering Institute in Kerala | ${org.name}`,
   absolute: true,
-  description: 'Best smartphone engineering institute in Kerala: mobile repairing course with chip-level mobile hardware and software training at Militia, Mavelikara, Alappuzha.',
+  description: 'Best smartphone engineering institute in Kerala: smartphone repairing course with hands-on chip-level training at Militia, Mavelikara, Alappuzha.',
   path: '/',
 });
 

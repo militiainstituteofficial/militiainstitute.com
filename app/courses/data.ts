@@ -77,6 +77,7 @@ const defaults = {
     { q: 'How long is the course?', a: 'Ask us on WhatsApp or by phone for the duration and current batch details.' },
     { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. Contact us for the exact eligibility.' },
     { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The institute is certified by NCVET and STED Council.' },
+    { q: 'Can I join from outside Mavelikara?', a: 'Yes. Militia is in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla, Pandalam and Pathanamthitta, and our smartphone repairing course is open to students from anywhere in Kerala. Message us on WhatsApp for batch timings.' },
     { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
     { q: 'Is there placement help?', a: 'Yes, we offer 100% placement assistance, with opportunities across Kerala, Bangalore and Tamil Nadu. See our Placements page for what the support includes.' },
     { q: 'I want to open my own shop. Can you help?', a: 'Yes. We offer special training for entrepreneurs, including help with taking bank loans.' },

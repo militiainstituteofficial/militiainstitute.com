@@ -12,7 +12,7 @@ import { faqJsonLd, hours, img, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
 const title = 'Smartphone Engineering Course in Kerala';
-const description = 'Smartphone engineering and mobile repairing course in Kerala at Militia, Mavelikara: chip-level mobile hardware and software training, from Diploma to Master level.';
+const description = 'Smartphone engineering and smartphone repairing course in Kerala at Militia, Mavelikara: chip-level training from Diploma to Master level.';
 
 export const metadata = pageMeta({ title, description, path: '/courses', image: img.lab.src });
 
@@ -64,7 +64,7 @@ export default async function CoursesPage() {
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">
             <h1 id="courses-title" className="split text-display text-balance text-ink"><span className="text-blue">Smartphone engineering</span> courses in Mavelikara</h1>
-            <p className="reveal mt-6 max-w-prose text-lead text-body">Our flagship AI Integrated Smartphone Engineering programme sits alongside our smartphone engineering course, a professional mobile technician course in Kerala with three diploma levels of chip-level mobile hardware and software training, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha. Tell us where you are starting from and we will point you to the right level.</p>
+            <p className="reveal mt-6 max-w-prose text-lead text-body">Our flagship AI Integrated Smartphone Engineering programme sits alongside our smartphone engineering course, a professional mobile technician course in Kerala with three diploma levels of chip-level mobile hardware and software training, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla and Pathanamthitta. Tell us where you are starting from and we will point you to the right level.</p>
             <div id="hero-cta" className="reveal mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
               <PrimaryButton href={APPLY}>Apply now</PrimaryButton>
               <TextLink icon="wa" href={wa} target="_blank" rel="noopener">Chat on WhatsApp</TextLink>
