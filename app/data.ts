@@ -127,14 +127,23 @@ export const features: Feature[] = [
   { icon: 'shield', title: 'Quality repairs', text: 'High-quality parts, every time' },
 ];
 
-// Client brochure copy, verbatim. No logos supplied: text only.
-export const certifications: { name: string; fullName: string; text: string }[] = [
+// NCVET and STED copy: client brochure, verbatim. ESSC copy: from the institute's Training Provider certificate.
+// `doc`: the certificate scan shown on /about.
+type CertDoc = { src: string; width: number; height: number; alt: string; caption: string };
+export const certifications: { name: string; fullName: string; text: string; doc?: CertDoc; facts?: { label: string; value: string }[] }[] = [
+  { name: 'ESSC', fullName: 'Electronics Sector Skills Council of India', text: 'Militia Smartphone Institute is an approved Training Provider of the Electronics Sector Skills Council of India (ESSC). ESSC works with NSDC and NCVET under the Skill India mission to set industry standards for training and certification in the electronics sector.',
+    facts: [{ label: 'TP ID', value: 'TP/498' }, { label: 'Effective from', value: '1 April 2026' }, { label: 'Valid till', value: '31 March 2027' }],
+    doc: { src: '/assets/certs/essc-training-provider.webp', width: 1600, height: 1152, alt: 'ESSC Training Provider Certificate for Militia Smartphone Institute, TP ID TP/498, valid till 31 March 2027', caption: 'ESSC Training Provider Certificate, TP/498' } },
   { name: 'NCVET', fullName: 'National Council for Vocational Education and Training', text: 'NCVET (National Council for Vocational Education and Training) is the national regulatory body under the Government of India that promotes quality, standardization, and excellence in vocational education and skill development. It works to establish a unified framework for skill-based qualifications, helping learners gain industry-relevant competencies and improving employability across various sectors.' },
-  { name: 'STED Council', fullName: 'Scientific & Technical Education Development Council', text: 'STED Council (Scientific & Technical Education Development Council) is an organization dedicated to promoting skill development, vocational education, and technical training. It focuses on providing industry-oriented programs that enhance practical knowledge, professional competencies, and employability, helping learners build successful careers in various technical and service sectors.' },
+  { name: 'STED Council', fullName: 'Scientific & Technical Education Development Council', text: 'STED Council (Scientific & Technical Education Development Council) is an organization dedicated to promoting skill development, vocational education, and technical training. It focuses on providing industry-oriented programs that enhance practical knowledge, professional competencies, and employability, helping learners build successful careers in various technical and service sectors.',
+    doc: { src: '/assets/certs/sted-certificate-specimen.webp', width: 1100, height: 1556, alt: 'Specimen of a STED Council certificate', caption: 'STED Council certificate (specimen copy)' } },
 ];
 
+// Skill India, NCVET and NSDC marks, as on the ESSC certificate.
+export const accreditationLogos = { src: '/assets/certs/accreditation-logos.webp', width: 1200, height: 411, alt: 'Skill India, NCVET and NSDC logos' };
+
 export const facts: FactItem[] = [
-  { icon: 'award', text: 'NCVET & STED Council certification' },
+  { icon: 'award', text: 'ESSC, NCVET & STED Council certified' },
   { icon: 'brief', text: '100% placement assistance' },
   { icon: 'users', text: '1,000+ successful learners' },
   { icon: 'cal', text: 'Since 2017' },

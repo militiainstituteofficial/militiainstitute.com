@@ -11,7 +11,7 @@ export async function GET() {
   const body = [
     `# ${org.name}`,
     '',
-    `> Mobile phone technician training institute in ${org.locality} (also spelled Mavelikara), ${org.district}, ${org.region}, India, running since 2017. A 9-month AI Integrated Smartphone Engineering programme and three diploma levels (with a recognised certificate; the institute is certified by NCVET and STED Council) in smartphone engineering, taught hands-on in a lab attached to a working phone service centre, with 100% placement assistance.`,
+    `> Mobile phone technician training institute in ${org.locality} (also spelled Mavelikara), ${org.district}, ${org.region}, India, running since 2017. A 9-month AI Integrated Smartphone Engineering programme and three diploma levels (with a recognised certificate; the institute is an ESSC Training Provider (TP/498), certified by NCVET and STED Council) in smartphone engineering, taught hands-on in a lab attached to a working phone service centre, with 100% placement assistance.`,
     '',
     '## Key facts',
     `- Address: ${org.streetAddress}, ${org.locality}, ${org.district}, ${org.region} ${org.postalCode}, India`,

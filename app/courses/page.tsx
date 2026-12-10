@@ -86,7 +86,7 @@ export default async function CoursesPage() {
             <span aria-hidden="true" className="tl-fill absolute top-0 bottom-0 left-5 w-0.5 -translate-x-1/2 bg-blue" />
             {courses.map((c) => <LevelStep key={c.slug} c={c} />)}
           </ScrollTimeline>
-          <p className="reveal mt-8 max-w-prose text-body">The institute is certified by NCVET and STED Council. <Link className="font-semibold text-blue-deep underline" href="/about#certifications-title">About our certifications</Link></p>
+          <p className="reveal mt-8 max-w-prose text-body">The institute is an ESSC Training Provider (TP/498), certified by NCVET and STED Council. <Link className="font-semibold text-blue-deep underline" href="/about#certifications-title">About our certifications</Link></p>
           <div className="reveal mt-4"><TextLink icon="arrow" href={APPLY}>Apply now</TextLink></div>
         </Wrap>
       </Section>
