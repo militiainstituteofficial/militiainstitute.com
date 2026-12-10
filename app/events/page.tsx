@@ -14,7 +14,7 @@ import { cx } from '@/app/lib/dom';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
-  title: 'Mobile Repair Workshops & Events, Mavelikara',
+  title: 'Mobile Repair Workshops & Events in Kerala',
   description: 'Workshops, seminars and admission days at Militia, the mobile technician training institute in Mavelikara, Alappuzha, Kerala. See what is coming up.',
   path: '/events',
   image: img.lab.src,

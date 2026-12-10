@@ -4,7 +4,7 @@ import { Outfit } from 'next/font/google';
 import '@/app/tailwind.css';
 import Analytics from '@/app/components/Analytics';
 import { OverlaysProvider } from '@/app/components/Overlays';
-import { SITE, org } from '@/app/data';
+import { SITE, org, seoKeywords } from '@/app/data';
 
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-outfit' });
 
@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: `${org.name} | Best Smartphone Engineering Institute in Kerala`, template: '%s | Militia' },
   description: desc,
+  keywords: seoKeywords,
+  applicationName: org.name,
   icons: { icon: { url: '/assets/icon.png', type: 'image/png' }, apple: '/assets/apple-icon.png' },
   openGraph: {
     type: 'website',

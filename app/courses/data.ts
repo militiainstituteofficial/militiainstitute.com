@@ -124,7 +124,7 @@ export const courses: Course[] = [
     certificate: 'As per institute affiliation and programme requirements',
     faq: defaults.faq.map((f) => ({ ...f, a: flagshipFaq[f.q] ?? f.a })),
     image: img.bench,
-    seoTitle: 'AI Integrated Smartphone Engineering Course',
+    seoTitle: 'AI Integrated Smartphone Engineering Course in Kerala',
     metaDescription: 'AI Integrated Smartphone Engineering programme in Mavelikara, Kerala: 9 months of chip-level hardware and software training, with placement assistance.',
   },
   {
@@ -145,8 +145,8 @@ export const courses: Course[] = [
       { title: 'Tools and equipment', text: 'Test equipment, soldering tools and diagnostic software.' },
     ],
     image: img.lab,
-    seoTitle: 'Diploma in Smart Phone Engg: Mobile Repair Course',
-    metaDescription: 'Level 1 mobile repair course in Mavelikara, Alappuzha: learn smartphone repair and software troubleshooting on real devices, with placement assistance.',
+    seoTitle: 'Diploma in Smartphone Engineering, Kerala',
+    metaDescription: 'Level 1 mobile repairing course in Kerala at Militia, Mavelikara: learn smartphone repair and software troubleshooting on real devices, with placement assistance.',
   },
   {
     ...defaults,
@@ -160,8 +160,8 @@ export const courses: Course[] = [
     ],
     modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
     image: img.board,
-    seoTitle: 'Advanced Diploma in Smart Phone Engg, Mavelikara',
-    metaDescription: 'Level 2 mobile repair course in Mavelikara, Alappuzha: advanced smartphone engineering training in a lab with trainers from smartphone companies.',
+    seoTitle: 'Advanced Diploma in Smartphone Engineering, Kerala',
+    metaDescription: 'Level 2 mobile repairing course in Kerala at Militia, Mavelikara: advanced smartphone engineering training in a lab with trainers from smartphone companies.',
   },
   {
     ...defaults,
@@ -175,8 +175,8 @@ export const courses: Course[] = [
     ],
     modules: [{ title: pending.syllabus, text: 'Ask us on WhatsApp or by phone for the current syllabus.' }],
     image: img.institution,
-    seoTitle: 'Master Diploma in Smart Phone Engg, Mavelikara',
-    metaDescription: 'Level 3 mobile repair course in Mavelikara, Alappuzha: the highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
+    seoTitle: 'Master Diploma in Smartphone Engineering, Kerala',
+    metaDescription: 'Level 3 mobile repairing course in Kerala at Militia, Mavelikara: the highest smartphone engineering diploma, with placement assistance and bank-loan guidance.',
   },
 ];
 

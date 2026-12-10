@@ -6,7 +6,7 @@ import { img } from '@/app/data';
 import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'Gallery: Mobile Repair Training Lab, Mavelikara';
+const title = 'Gallery: Smartphone Engineering Training Lab in Kerala';
 const description = 'Photos of the Militia mobile repair training lab, the phone service centre and our students in Mavelikara, Alappuzha, Kerala. Tap a photo to enlarge.';
 
 export const metadata = pageMeta({ title, description, path: '/gallery', image: img.lab.src });

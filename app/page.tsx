@@ -21,7 +21,7 @@ import Toast from '@/app/components/Toast';
 import RevealObserver from '@/app/components/RevealObserver';
 import Parallax from '@/app/components/Parallax';
 import Magnetic from '@/app/components/Magnetic';
-import { SITE, org, orgNode } from '@/app/data';
+import { SITE, navLinks, org, orgNode } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 import { bannerBadge, isLive } from '@/app/lib/banners';
 import { getBannerSettings } from '@/app/lib/bannerSettings';
@@ -34,7 +34,10 @@ export const metadata = pageMeta({
 });
 
 const orgLd = { '@context': 'https://schema.org', ...orgNode };
-const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: 'Militia', url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#org` } };
+const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: org.name, alternateName: ['Militia', 'Militia Institute', 'Militia Smartphone Engineering Institute Kerala'], url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#org` } };
+
+// Main sections for Google: sitelinks are Google's choice, this plus the nav, footer and sitemap are the signals it reads.
+const navLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Main navigation', itemListElement: navLinks.map((l, i) => ({ '@type': 'SiteNavigationElement', position: i + 1, name: l.label, url: `${SITE}${l.href}` })) };
 
 // Sections are server components; only Nav, AnnouncementBar, Popup, Toast, Marquee
 // and the render-nothing motion components (RevealObserver, Parallax, Magnetic) are client components.
@@ -48,6 +51,7 @@ export default async function Page() {
     <>
       <JsonLd data={orgLd} />
       <JsonLd data={siteLd} />
+      <JsonLd data={navLd} />
       <IconSprite />
       <a className="skip" href="#main">Skip to content</a>
       {live('announcement-bar') && <AnnouncementBar title={b['announcement-bar'].title} body={b['announcement-bar'].body} icon={b['announcement-bar'].icon} />}

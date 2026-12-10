@@ -6,7 +6,7 @@ import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
-  title: 'Contact Militia Institute, Mavelikara',
+  title: 'Contact Militia, Mavelikara, Kerala',
   description: 'Contact Militia in Mavelikara, Alappuzha: call, WhatsApp or visit our mobile technician training institute and mobile phone repair service centre.',
   path: '/contact',
 });

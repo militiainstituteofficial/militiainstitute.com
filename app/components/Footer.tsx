@@ -27,7 +27,7 @@ export default async function Footer() {
         <div className="footer__grid">
           <div className="footer__brand">
             <Image src="/assets/logo-horizontal.svg" alt="Militia" width={167} height={44} unoptimized />
-            <p>Kerala’s mobile technician training institute and smartphone service centre in Mavelikara, Alappuzha.</p>
+            <p>Kerala’s smartphone engineering and chip-level mobile repairing institute, with a smartphone service centre in Mavelikara, Alappuzha. Students join from across Kerala, from Thiruvananthapuram to Kasaragod.</p>
             <div className="footer__socials">
               <a className="soc" href={org.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="fb" className="i-fill" /></a>
               <a className="soc" href={org.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="ig" className="i-fill" /></a>
