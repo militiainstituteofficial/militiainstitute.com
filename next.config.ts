@@ -34,6 +34,8 @@ const config: NextConfig = {
   // The old course landing page had no per-course pages; it now maps to the courses index.
   redirects: async () => [
     { source: '/mobile-phone-technician-course-in-alappuzha-kerala', destination: '/courses', permanent: true },
+    // Cut-off copies of the old course URL that Google crawled (Search Console 5xx report, Dec 2026).
+    { source: '/:path(mobile-phone-.*)', destination: '/courses', permanent: true },
     // Old static-site pages still indexed by Google: keep their ranking by pointing each at its new home.
     { source: '/index.html', destination: '/', permanent: true },
     { source: '/our-institution', destination: '/about', permanent: true },
