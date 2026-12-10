@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
@@ -5,13 +6,39 @@ import { CtaPanel, H2, IconTile, Photo, PrimaryButton, Section, TextLink, VisitD
 import { keyFacts, principles } from '@/app/about/data';
 import { enquiryHref } from '@/app/courses/data';
 import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
-import { SITE, certifications, hours, img, orgNode, org, tel } from '@/app/data';
+import { SITE, accreditationLogos, certifications, hours, img, orgNode, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
 const title = 'About Militia Smartphone Institute, Mavelikara';
 const description = 'Militia, a smartphone engineering institute in Kerala, has run its mobile repairing course and service centre in Mavelikara since 2017. Our history, vision and mission.';
 
 export const metadata = pageMeta({ title, description, path: '/about' });
+
+type Cert = (typeof certifications)[number];
+const cert = (name: string) => certifications.find((c) => c.name === name)!;
+const [essc, ncvet, sted] = ['ESSC', 'NCVET', 'STED Council'].map(cert);
+
+function CertHead({ c }: { c: Cert }) {
+  return (
+    <>
+      <IconTile name="award" />
+      <h3 className="text-xl leading-6 font-semibold text-ink">{c.name}</h3>
+      <p className="text-lead font-semibold text-blue-deep">{c.fullName}</p>
+    </>
+  );
+}
+
+// Opens the full-size scan in a new tab.
+function CertDoc({ doc, sizes, className }: { doc: NonNullable<Cert['doc']>; sizes: string; className?: string }) {
+  return (
+    <figure className={`grid content-start gap-2 ${className ?? ''}`}>
+      <a href={doc.src} target="_blank" rel="noopener" aria-label={`${doc.caption} (opens full size)`} className="block overflow-hidden rounded-btn border border-line bg-white p-2 transition-transform duration-500 hover:-translate-y-1">
+        <Image className="h-auto w-full rounded-md" src={doc.src} width={doc.width} height={doc.height} alt={doc.alt} sizes={sizes} />
+      </a>
+      <figcaption className="text-sm leading-5 text-body">{doc.caption}</figcaption>
+    </figure>
+  );
+}
 
 const aboutLd = {
   '@context': 'https://schema.org',
@@ -82,17 +109,44 @@ export default function AboutPage() {
       </Section>
 
       <Section aria-labelledby="certifications-title">
-        <Wrap>
-          <H2 id="certifications-title">Certifications</H2>
-          <div className="reveal-group mt-10 grid gap-6 md:grid-cols-2">
-            {certifications.map((c) => (
-              <article key={c.name} className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
-                <IconTile name="award" />
-                <h3 className="text-xl leading-6 font-semibold text-ink">{c.name}</h3>
-                <p className="text-lead font-semibold text-blue-deep">{c.fullName}</p>
-                <p className="max-w-prose text-body">{c.text}</p>
-              </article>
-            ))}
+        <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-16">
+          <H2 id="certifications-title" className="md:col-span-6">Certifications</H2>
+          <p className="reveal max-w-prose text-lead text-body md:col-span-6">Militia is an approved ESSC Training Provider, certified by NCVET and STED Council. Tap a certificate to see it in full.</p>
+        </Wrap>
+        <Wrap className="reveal-group mt-10 grid gap-6 md:mt-12">
+          <article className="reveal grid gap-8 rounded-card border border-line bg-white p-6 shadow-card md:grid-cols-12 md:items-center md:gap-12 md:p-10">
+            <div className="grid content-start gap-4 md:col-span-5">
+              <CertHead c={essc} />
+              <p className="max-w-prose text-body">{essc.text}</p>
+              {essc.facts && (
+                <dl className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-btn border border-line bg-line">
+                  {essc.facts.map((f) => (
+                    <div key={f.label} className="grid gap-1 bg-lab p-3">
+                      <dt className="text-sm leading-5 text-body">{f.label}</dt>
+                      <dd className="leading-6 font-semibold text-ink tabular-nums">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            {essc.doc && <CertDoc doc={essc.doc} className="md:col-span-7" sizes="(min-width: 768px) 640px, 100vw" />}
+          </article>
+          <div className="grid gap-6 md:grid-cols-2">
+            <article className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
+              <CertHead c={ncvet} />
+              <p className="max-w-prose text-body">{ncvet.text}</p>
+              <figure className="mt-2 grid gap-2 border-t border-line pt-6">
+                <Image className="h-auto w-full max-w-sm rounded-btn" {...accreditationLogos} sizes="384px" />
+                <figcaption className="text-sm leading-5 text-body">Under the Skill India mission</figcaption>
+              </figure>
+            </article>
+            <article className="reveal grid gap-6 rounded-card border border-line bg-white p-6 shadow-card sm:grid-cols-[1fr_minmax(0,0.8fr)] md:p-10">
+              <div className="grid content-start gap-4">
+                <CertHead c={sted} />
+                <p className="max-w-prose text-body">{sted.text}</p>
+              </div>
+              {sted.doc && <CertDoc doc={sted.doc} sizes="(min-width: 768px) 240px, 50vw" />}
+            </article>
           </div>
         </Wrap>
       </Section>

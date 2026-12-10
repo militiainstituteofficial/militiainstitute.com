@@ -233,14 +233,23 @@ a.topbar__soc:hover { color: var(--white); background: var(--p600); }
 .course-lvl .more { padding-top: 12px; }
 .courses__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-top: 40px; }
 
-/* Certifications strip */
-.certs { padding: 32px 0; }
-.certs__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; }
-.certs__label { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--p700); }
-.certs__list { display: flex; flex-wrap: wrap; gap: 8px 40px; flex: 1; }
-.certs__list li { display: flex; flex-direction: column; }
-.certs__list strong { color: var(--navy); }
-.certs__list span { font-size: 14px; line-height: 20px; color: var(--body); }
+/* Certifications */
+.certs__wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; }
+.certs__list { display: grid; gap: 20px; margin-bottom: 32px; }
+.certs__list li { display: flex; align-items: center; gap: 16px; }
+.certs__list div { display: flex; flex-direction: column; }
+.certs__list strong { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--navy); }
+.certs__list div span { font-size: 14px; line-height: 20px; color: var(--body); }
+.certs__logos { margin: 0 0 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+.certs__logos img { width: 100%; max-width: 360px; height: auto; border-radius: 12px; }
+.certs__logos figcaption { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--body); }
+/* Columns in the certificates' aspect ratios (ESSC 1.39, STED .71) so both render at the same height. */
+.certs__docs { display: grid; grid-template-columns: 1.39fr .71fr; gap: 24px; align-items: end; }
+.certs__docs a { position: relative; display: block; overflow: hidden; background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 12px; box-shadow: var(--sh-sm); transition: transform .5s var(--spring), box-shadow .3s var(--ease); }
+.certs__docs a:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); }
+.certs__docs img { width: 100%; height: auto; border-radius: 8px; }
+.certs__docs .tag { position: absolute; top: 20px; left: 20px; z-index: 1; }
+.certs__cap { display: block; margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--body); }
 
 /* Testimonial card quote mark (plain CSS: unlayered home rules would override a utility). */
 .t-avatar { flex: none; width: 56px; height: 56px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--p50); color: var(--p700); font-size: 20px; font-weight: 600; }
@@ -496,7 +505,7 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
   .features { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
   .features li:nth-child(3) { border-left: 0; }
   .cards4 { grid-template-columns: repeat(2, 1fr); }
-  .partners__wrap { grid-template-columns: 1fr; gap: 40px; }
+  .partners__wrap, .certs__wrap { grid-template-columns: 1fr; gap: 40px; }
   .cta__circle { left: 60%; }
 }
 @media (max-width: 900px) {
@@ -564,6 +573,7 @@ a.soc:hover { border-color: var(--p600); color: var(--p600); transform: translat
   .features li:first-child { border-top: 0; }
   .cards4 { grid-template-columns: 1fr; }
   .partners__grid { --cols: 2; }
+  .certs__docs { grid-template-columns: 1fr; }
   .partners__grid--retail { --cols: 3; }
   .partner { height: 84px; padding: 0 12px; }
   .partner { --k: .8; }
