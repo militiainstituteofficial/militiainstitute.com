@@ -8,7 +8,7 @@ import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
-  title: 'Student Testimonials: Mobile Course, Alappuzha',
+  title: 'Student Reviews: Smartphone Course in Kerala',
   description: 'Student success stories from Militia, Mavelikara: alumni now working at Apple, OPPO service centres and in Dubai, Malaysia and Bahrain.',
   path: '/testimonials',
 });

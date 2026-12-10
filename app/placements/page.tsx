@@ -7,8 +7,8 @@ import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { SITE, hours, img, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'Career Opportunities & Placement Support';
-const description = 'Placement support at Militia, Mavelikara: career guidance, interview preparation and opportunities across Kerala, Bangalore and Tamil Nadu.';
+const title = 'Mobile Technician Jobs & Placements in Kerala';
+const description = 'Mobile technician placements from Militia, Kerala\'s smartphone engineering institute: career guidance, interview preparation and jobs across Kerala, Bangalore and Tamil Nadu.';
 
 export const metadata = pageMeta({ title, description, path: '/placements', image: img.graduate.src });
 

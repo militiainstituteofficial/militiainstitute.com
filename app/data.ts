@@ -50,6 +50,32 @@ export const org: Org = {
   youtube: 'https://www.youtube.com/@militiasmartphoneinstitute',
 };
 // Centre of plus code 6JXR6GXM+R8 ("6GXM+R8 Mavelikara"). TODO Google Business Profile URL unknown: add to sameAs.
+// Students come from across the state, so every district is listed in areaServed.
+const keralaDistricts = ['Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam', 'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod'];
+// Search phrases for the keywords meta tag (Bing reads it; Google ignores it, it ranks on visible text and titles).
+export const seoKeywords = [
+  'best smartphone engineering institute in Kerala', 'smartphone engineering course Kerala', 'best mobile repairing institute in Kerala',
+  'mobile phone repairing course Kerala', 'mobile repairing course near me', 'mobile repairing training centre Kerala', 'mobile technician course Kerala',
+  'chip level mobile repairing course Kerala', 'chip level training institute Kerala', 'motherboard repair course', 'mobile hardware course', 'mobile software course',
+  'smartphone repair training', 'iPhone repair course Kerala', 'Android repair course', 'diploma in mobile repairing Kerala', 'diploma in smartphone engineering',
+  'advanced diploma in mobile repairing', 'mobile repairing course with placement', 'mobile repairing course with certificate', 'ESSC certified mobile repairing course',
+  'NCVET mobile technician course', 'AI integrated smartphone engineering course', 'mobile service training institute', 'mobile phone repair shop Mavelikara',
+  'mobile repairing course Mavelikara', 'mobile repairing course Alappuzha', 'Militia Smartphone Institute', 'Militia Mobile Care',
+  'മൊബൈൽ റിപ്പയറിങ് കോഴ്സ്', 'മൊബൈൽ ഫോൺ റിപ്പയറിങ് പഠനം കേരളം',
+  'top mobile repairing institute in Kerala', 'no 1 mobile repairing institute in Kerala', 'best mobile repairing course in Kerala', 'best mobile phone training institute Kerala',
+  'mobile repairing institute in Kerala', 'mobile repairing classes Kerala', 'mobile repairing course fees Kerala', 'mobile repairing course duration',
+  'mobile repairing course after 10th', 'mobile repairing course after 12th', 'mobile repairing course for beginners', 'short term mobile repairing course',
+  'professional mobile repairing course', 'certified mobile technician course', 'smartphone technician course', 'smartphone servicing course',
+  'cell phone repair course', 'phone repair training institute', 'mobile repair job oriented course', 'mobile technician jobs Kerala', 'mobile technician jobs abroad',
+  'advanced chip level training', 'BGA rework training', 'IC level mobile repairing', 'mobile board level repair course', 'micro soldering course',
+  'iPhone chip level repair course', 'iPhone motherboard repair training', 'Samsung repair training', 'mobile software flashing course', 'FRP unlock course',
+  'mobile unlocking course', 'mobile display replacement training', 'mobile water damage repair course', 'laptop and mobile repairing course',
+  'skill development course Kerala', 'Skill India mobile repairing course', 'NSDC mobile repairing course', 'vocational course Kerala', 'self employment course Kerala',
+  'start your own mobile shop', 'mobile repairing course with hostel', 'mobile repairing course with bank loan',
+  'മൊബൈൽ ഫോൺ ടെക്നീഷ്യൻ കോഴ്സ്', 'ചിപ്പ് ലെവൽ മൊബൈൽ റിപ്പയറിങ്', 'മൊബൈൽ റിപ്പയറിങ് പഠിക്കാം', 'മാവേലിക്കര മൊബൈൽ റിപ്പയറിങ്',
+  'mobile repair shop Mavelikara', 'phone repair near me Mavelikara', 'iPhone repair Mavelikara', 'mobile service centre Alappuzha', 'screen replacement Mavelikara', 'battery replacement Mavelikara',
+  ...['Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Kottayam', 'Idukki', 'Ernakulam', 'Kochi', 'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod', 'Kayamkulam', 'Chengannur', 'Haripad', 'Thiruvalla', 'Pandalam', 'Adoor', 'Karunagappally', 'Kottarakkara'].flatMap((p) => [`mobile repairing course ${p}`, `mobile repairing institute ${p}`, `chip level training ${p}`]),
+];
 const geo = { '@type': 'GeoCoordinates', latitude: 9.2495625, longitude: 76.5333125 };
 // Shared by the home page (with @context) and /about (as mainEntity).
 export const orgNode = {
@@ -57,15 +83,16 @@ export const orgNode = {
   '@id': `${SITE}/#org`,
   name: org.name,
   alternateName: ['Militia', 'Militia Mobile Care'],
-  description: 'Smartphone engineering and chip-level training institute in Mavelikara, Alappuzha, Kerala, offering a professional mobile technician course in three diploma levels, with a working phone service centre attached.',
+  description: 'Best smartphone engineering and chip-level mobile repairing training institute in Kerala, based in Mavelikara, Alappuzha, Kerala, offering a professional mobile technician course in three diploma levels, with a working phone service centre attached.',
   url: org.url,
   logo: org.logo,
   image: org.image,
   telephone: org.phones[0],
   email: org.email,
   foundingDate: '2017',
-  areaServed: [{ '@type': 'City', name: org.locality, alternateName: 'Mavelikara' }, ...['Kayamkulam', 'Chengannur', 'Haripad', 'Thiruvalla', 'Pandalam'].map((name) => ({ '@type': 'City', name })), { '@type': 'AdministrativeArea', name: 'Alappuzha' }, { '@type': 'AdministrativeArea', name: 'Pathanamthitta' }, { '@type': 'State', name: 'Kerala' }],
-  knowsAbout: ['Smartphone repair', 'Smartphone repairing course', 'Mobile phone technician training', 'Chip-level mobile repair', 'Mobile software troubleshooting'],
+  areaServed: [{ '@type': 'City', name: org.locality, alternateName: 'Mavelikara' }, ...['Kayamkulam', 'Chengannur', 'Haripad', 'Thiruvalla', 'Pandalam'].map((name) => ({ '@type': 'City', name })), ...keralaDistricts.map((name) => ({ '@type': 'AdministrativeArea', name })), { '@type': 'State', name: 'Kerala' }],
+  slogan: 'Best Smartphone Engineering Institute in Kerala',
+  knowsAbout: ['Smartphone engineering', 'Mobile repairing course in Kerala', 'Chip-level training', 'Motherboard repair', 'iPhone and Android repair', 'Mobile hardware and software', 'Smartphone repair', 'Smartphone repairing course', 'Mobile phone technician training', 'Chip-level mobile repair', 'Mobile software troubleshooting'],
   contactPoint: org.phones.map((telephone) => ({ '@type': 'ContactPoint', telephone, contactType: 'customer service', areaServed: 'IN' })),
   address: {
     '@type': 'PostalAddress',

@@ -9,7 +9,7 @@ import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { SITE, accreditationLogos, certifications, hours, img, orgNode, org, tel } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'About Militia Smartphone Institute, Mavelikara';
+const title = 'About Militia: Smartphone Engineering Institute in Kerala';
 const description = 'Militia, a smartphone engineering institute in Kerala, has run its mobile repairing course and service centre in Mavelikara since 2017. Our history, vision and mission.';
 
 export const metadata = pageMeta({ title, description, path: '/about' });
