@@ -76,7 +76,7 @@ const defaults = {
     { q: 'How much does the course cost?', a: 'We share the current fee on request. Message us on WhatsApp or call and we will tell you the fee for this course.' },
     { q: 'How long is the course?', a: 'Ask us on WhatsApp or by phone for the duration and current batch details.' },
     { q: 'Who can join?', a: 'The course suits people with varying levels of technical experience, from complete beginners to working technicians. Contact us for the exact eligibility.' },
-    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The institute is an ESSC Training Provider (TP/498), certified by NCVET and STED Council.' },
+    { q: 'Will I get a certificate?', a: 'Yes, you receive a recognised certificate. The institute is an ESSC Training Provider (TP/498) and a STED Council Authorised Training Centre (486/ALY/17), certified by NCVET.' },
     { q: 'Can I join from outside Mavelikara?', a: 'Yes. Militia is in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla, Pandalam and Pathanamthitta, and our smartphone repairing course is open to students from anywhere in Kerala. Message us on WhatsApp for batch timings.' },
     { q: 'Do I practise on real devices?', a: 'Yes. You train in a lab with modern equipment for hardware and software classes, attached to our working service centre in Mavelikara, with trainers who have experience at smartphone companies.' },
     { q: 'Is there placement help?', a: 'Yes, we offer 100% placement assistance, with opportunities across Kerala, Bangalore and Tamil Nadu. See our Placements page for what the support includes.' },
@@ -90,6 +90,13 @@ const flagshipFaq: Record<string, string> = {
   'How long is the course?': 'The programme runs for 9 months. Ask us on WhatsApp or by phone for current batch details.',
   'Who can join?': 'Eligibility is 10th or Plus Two.',
   'Will I get a certificate?': 'Certification is as per institute affiliation and programme requirements. Ask us for the details.',
+};
+
+// Diploma FAQ: duration, eligibility and approval from the STED Course Approval Certificate (valid to 31 Dec 2026).
+const diplomaFaq: Record<string, string> = {
+  'How long is the course?': 'The Diploma runs for 6 months, in regular offline classes. Ask us on WhatsApp or by phone for current batch details.',
+  'Who can join?': 'Eligibility is SSLC (10th). The course suits complete beginners as well as working technicians.',
+  'Will I get a certificate?': 'Yes. The Diploma in Smartphone Engineering is a STED Council approved course, and Militia is a STED Council Authorised Training Centre (486/ALY/17). The institute is also an ESSC Training Provider (TP/498), certified by NCVET.',
 };
 
 export const courses: Course[] = [
@@ -132,6 +139,11 @@ export const courses: Course[] = [
     slug: 'diploma-in-smart-phone-engineering',
     name: courseNames[1],
     level: 1,
+    duration: '6 Months',
+    durationIso: 'P6M',
+    eligibility: 'SSLC (10th)',
+    certificate: 'Recognised certificate, STED Council approved course',
+    faq: defaults.faq.map((f) => ({ ...f, a: diplomaFaq[f.q] ?? f.a })),
     summary: 'The first of three levels at Militia and the starting point of our mobile repair course: learn repair and software troubleshooting on real devices.',
     description: [
       'The Diploma in Smart Phone Engg is the first of Militia’s three diploma levels. Mobile technicians are in high demand as more people rely on their smartphones every day, and this course teaches the skills to repair and maintain them.',

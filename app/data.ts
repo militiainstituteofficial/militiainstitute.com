@@ -59,7 +59,7 @@ export const seoKeywords = [
   'chip level mobile repairing course Kerala', 'chip level training institute Kerala', 'motherboard repair course', 'mobile hardware course', 'mobile software course',
   'smartphone repair training', 'iPhone repair course Kerala', 'Android repair course', 'diploma in mobile repairing Kerala', 'diploma in smartphone engineering',
   'advanced diploma in mobile repairing', 'mobile repairing course with placement', 'mobile repairing course with certificate', 'ESSC certified mobile repairing course',
-  'NCVET mobile technician course', 'AI integrated smartphone engineering course', 'mobile service training institute', 'mobile phone repair shop Mavelikara',
+  'NCVET mobile technician course', 'STED approved smartphone engineering diploma', 'AI integrated smartphone engineering course', 'mobile service training institute', 'mobile phone repair shop Mavelikara',
   'mobile repairing course Mavelikara', 'mobile repairing course Alappuzha', 'Militia Smartphone Institute', 'Militia Mobile Care',
   'മൊബൈൽ റിപ്പയറിങ് കോഴ്സ്', 'മൊബൈൽ ഫോൺ റിപ്പയറിങ് പഠനം കേരളം',
   'top mobile repairing institute in Kerala', 'no 1 mobile repairing institute in Kerala', 'best mobile repairing course in Kerala', 'best mobile phone training institute Kerala',
@@ -155,15 +155,18 @@ export const features: Feature[] = [
 ];
 
 // NCVET and STED copy: client brochure, verbatim. ESSC copy: from the institute's Training Provider certificate.
-// `doc`: the certificate scan shown on /about.
+// `doc`: the certificate scan shown on home and /about; `approval`: a second scan shown on /about only.
 type CertDoc = { src: string; width: number; height: number; alt: string; caption: string };
-export const certifications: { name: string; fullName: string; text: string; doc?: CertDoc; facts?: { label: string; value: string }[] }[] = [
+export const certifications: { name: string; fullName: string; text: string; doc?: CertDoc; approval?: CertDoc; facts?: { label: string; value: string }[] }[] = [
   { name: 'ESSC', fullName: 'Electronics Sector Skills Council of India', text: 'Militia Smartphone Institute is an approved Training Provider of the Electronics Sector Skills Council of India (ESSC). ESSC works with NSDC and NCVET under the Skill India mission to set industry standards for training and certification in the electronics sector.',
     facts: [{ label: 'TP ID', value: 'TP/498' }, { label: 'Effective from', value: '1 April 2026' }, { label: 'Valid till', value: '31 March 2027' }],
     doc: { src: '/assets/certs/essc-training-provider.webp', width: 1600, height: 1152, alt: 'ESSC Training Provider Certificate for Militia Smartphone Institute, TP ID TP/498, valid till 31 March 2027', caption: 'ESSC Training Provider Certificate, TP/498' } },
   { name: 'NCVET', fullName: 'National Council for Vocational Education and Training', text: 'NCVET (National Council for Vocational Education and Training) is the national regulatory body under the Government of India that promotes quality, standardization, and excellence in vocational education and skill development. It works to establish a unified framework for skill-based qualifications, helping learners gain industry-relevant competencies and improving employability across various sectors.' },
   { name: 'STED Council', fullName: 'Scientific & Technical Education Development Council', text: 'STED Council (Scientific & Technical Education Development Council) is an organization dedicated to promoting skill development, vocational education, and technical training. It focuses on providing industry-oriented programs that enhance practical knowledge, professional competencies, and employability, helping learners build successful careers in various technical and service sectors.',
-    doc: { src: '/assets/certs/sted-certificate-specimen.webp', width: 1100, height: 1556, alt: 'Specimen of a STED Council certificate', caption: 'STED Council certificate (specimen copy)' } },
+    // Facts from the STED Authorised Training Partner and Course Approval certificates.
+    facts: [{ label: 'ATC code', value: '486/ALY/17' }, { label: 'Approved course', value: 'Diploma in Smartphone Engineering' }, { label: 'Valid till', value: '31 December 2026' }],
+    doc: { src: '/assets/certs/sted-authorised-training-centre.webp', width: 1100, height: 1556, alt: 'STED Council Authorised Training Partner certificate for Militia Smartphone Institute, Alappuzha, ATC code 486/ALY/17, renewal date 31 December 2026', caption: 'STED Council Authorised Training Partner, 486/ALY/17' },
+    approval: { src: '/assets/certs/sted-course-approval.webp', width: 1100, height: 1556, alt: 'STED Council Course Approval Certificate, ATC code 486/ALY/17: Diploma in Smartphone Engineering (SSLC, 6 months) approved for regular offline training, valid up to 31 December 2026', caption: 'STED Council Course Approval Certificate' } },
 ];
 
 // Skill India, NCVET and NSDC marks, as on the ESSC certificate.
