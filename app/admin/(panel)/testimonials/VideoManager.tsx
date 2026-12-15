@@ -1,0 +1,150 @@
+'use client';
+
+import { useId, useState, useTransition, type FormEvent } from 'react';
+import { sileo } from 'sileo';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
+import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
+import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
+import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import Switch from '@/app/admin/(panel)/_components/ui/Switch';
+import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import type { VideoTestimonial } from '@/app/lib/videoTestimonials';
+import { deleteVideoTestimonial, moveVideoTestimonial, saveVideoTestimonial, type VideoInput } from '@/app/admin/(panel)/testimonials/video-actions';
+
+type Errors = Partial<Record<'link', string>>;
+
+const ICON_BTN = `grid size-11 place-items-center rounded-btn border border-line bg-white text-ink transition-colors hover:border-blue hover:text-blue-deep disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`;
+const EMPTY: VideoInput = { link: '', published: true };
+const watchUrl = (id: string) => `https://youtu.be/${id}`;
+
+/** Video testimonials: a separate kind (a YouTube Short or video), shown as reels on the home and testimonials pages. */
+export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[]; failed: boolean }) {
+  const canEdit = useRole() === 'admin';
+  const [adding, setAdding] = useState(false);
+  const shown = rows.filter((r) => r.published).length;
+
+  return (
+    <section aria-labelledby="videos-h" className="space-y-4">
+      <div className={CARD_HEAD}>
+        <div className="min-w-0 max-w-2xl">
+          <h2 id="videos-h" className="text-base font-semibold text-ink">Video testimonials</h2>
+          <p className="mt-1 text-sm text-body">
+            {shown} of {rows.length} shown. Paste a student&rsquo;s YouTube Short or video; it plays as a reel on the home and testimonials pages in this order. Optional: with none shown, the reels are hidden.
+          </p>
+        </div>
+        {canEdit && !adding && !failed && <button type="button" onClick={() => setAdding(true)} className={BTN_PRIMARY}>Add video</button>}
+      </div>
+
+      {adding && (
+        <div className={`${CARD} p-4 sm:p-6`}>
+          <h3 className="text-base font-semibold text-ink">New video testimonial</h3>
+          <EditForm id={null} initial={EMPTY} onDone={() => setAdding(false)} />
+        </div>
+      )}
+
+      {failed ? (
+        <EmptyState title="Could not load the videos" hint="Reload the page to try again." />
+      ) : rows.length === 0 && !adding ? (
+        <EmptyState title="No video testimonials yet" hint="Add a student's YouTube Short to show it as a reel on the site." />
+      ) : (
+        <ol className="space-y-4">
+          {rows.map((r, i) => <Item key={r.id} row={r} label={`Video ${i + 1}`} index={i} count={rows.length} canEdit={canEdit} />)}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; label: string; index: number; count: number; canEdit: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [pending, start] = useTransition();
+  const id = useId();
+
+  const move = (dir: -1 | 1) => start(async () => {
+    try {
+      const res = await moveVideoTestimonial(row.id, dir);
+      if ('error' in res) sileo.error({ title: res.error });
+    } catch {
+      sileo.error({ title: 'Could not move the video. Check your connection and try again.' });
+    }
+  });
+  const remove = async () => {
+    const res = await deleteVideoTestimonial(row.id);
+    if ('error' in res) sileo.error({ title: res.error });
+    else sileo.success({ title: 'Video deleted' });
+  };
+
+  return (
+    <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
+      <div className="flex flex-wrap items-start gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from YouTube */}
+        <img src={`https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`} alt="" className="h-20 w-[45px] shrink-0 rounded-[10px] bg-mist object-cover" />
+        <div className="min-w-0 flex-1">
+          <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
+            {label}
+            {!row.published && <StatusTag tone="neutral">Hidden</StatusTag>}
+          </h3>
+          {!editing && <a href={watchUrl(row.videoId)} target="_blank" rel="noopener noreferrer" className={`mt-2 inline-block text-sm font-medium text-blue-deep underline ${FOCUS}`}>Watch on YouTube</a>}
+        </div>
+        {canEdit && !editing && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => move(-1)} disabled={pending || index === 0} aria-label={`Move ${label} up`} className={ICON_BTN}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+            </button>
+            <button type="button" onClick={() => move(1)} disabled={pending || index === count - 1} aria-label={`Move ${label} down`} className={ICON_BTN}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+            </button>
+            <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${label}`} className={BTN_SECONDARY}>Edit</button>
+            <ConfirmDelete name={label} what="video" onConfirm={remove} disabled={pending} />
+          </div>
+        )}
+      </div>
+      {editing && <EditForm id={row.id} initial={{ link: watchUrl(row.videoId), published: row.published }} onDone={() => setEditing(false)} />}
+    </li>
+  );
+}
+
+function EditForm({ id, initial, onDone }: { id: string | null; initial: VideoInput; onDone: () => void }) {
+  const uid = useId();
+  const [v, setV] = useState<VideoInput>(initial);
+  const [errors, setErrors] = useState<Errors>({});
+  const [pending, start] = useTransition();
+  const set = (p: Partial<VideoInput>) => setV((o) => ({ ...o, ...p }));
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    start(async () => {
+      try {
+        const res = await saveVideoTestimonial(id, v);
+        if ('error' in res) {
+          setErrors(res.fieldErrors ?? {});
+          sileo.error({ title: res.error });
+          return;
+        }
+        sileo.success({ title: id ? 'Video saved' : 'Video added' });
+        onDone();
+      } catch {
+        sileo.error({ title: 'Could not save the video. Check your connection and try again.' });
+      }
+    });
+  }
+
+  const { err, a11y } = fieldErrors(uid, errors);
+
+  return (
+    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+      <div>
+        <label htmlFor={`${uid}-l`} className={LABEL}>YouTube link</label>
+        <p id={`${uid}-lh`} className="mb-2 text-sm text-body">A YouTube Shorts or video link. Shorts fill the reel best.</p>
+        <input id={`${uid}-l`} type="text" inputMode="url" autoComplete="off" required maxLength={300} autoFocus value={v.link} placeholder="https://youtube.com/shorts/…" disabled={pending} onChange={(e) => set({ link: e.target.value })} {...a11y('link')} aria-describedby={errors.link ? `${uid}-lh ${uid}-link-e` : `${uid}-lh`} className={INPUT} />
+        {err('link')}
+      </div>
+      <Switch checked={v.published} disabled={pending} onChange={(published) => set({ published })} label="Show on site" />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : id ? 'Save changes' : 'Add video'}</button>
+        <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
+      </div>
+    </form>
+  );
+}

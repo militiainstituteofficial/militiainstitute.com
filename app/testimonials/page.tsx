@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Shell, { JsonLd } from '@/app/components/Shell';
 import { TestimonialCard, getOrderedTestimonials } from '@/app/components/Testimonials';
+import { getVideoTestimonials } from '@/app/lib/videoTestimonials';
+import VideoReels from '@/app/components/VideoReels';
 import { CtaPanel, H2, PrimaryButton, Section, TextLink, Wrap } from '@/app/components/ui';
 import { APPLY, enquiryHref } from '@/app/courses/data';
 import { hours, org, tel } from '@/app/data';
@@ -22,6 +24,7 @@ const stats = [
 export default async function TestimonialsPage() {
   const all = await getOrderedTestimonials();
   const faces = all.filter((t) => t.photo).slice(0, 7);
+  const reels = await getVideoTestimonials();
   const wa = enquiryHref();
   return (
     <Shell>
@@ -60,6 +63,18 @@ export default async function TestimonialsPage() {
           </figure>
         </Wrap>
       </section>
+
+      {reels.length > 0 && (
+        <Section aria-labelledby="reels-title">
+          <Wrap>
+            <div className="grid gap-4 md:grid-cols-12 md:items-end md:gap-12">
+              <H2 id="reels-title" className="md:col-span-7">Watch their stories</H2>
+              <p className="reveal max-w-prose text-lead text-body md:col-span-5">Our students, in their own words. Tap a video to play it.</p>
+            </div>
+            <div className="reveal mt-12"><VideoReels reels={reels} /></div>
+          </Wrap>
+        </Section>
+      )}
 
       {all.length > 0 && (
         <Section className="bg-lab" aria-labelledby="stories-title">
