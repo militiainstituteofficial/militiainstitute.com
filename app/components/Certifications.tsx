@@ -10,7 +10,7 @@ export default function Certifications() {
       <div className="container">
         <div className="sec-head">
           <h2 className="h2 split" id="certs-title">Certified training, on paper</h2>
-          <p className="lead reveal">Militia is an approved Training Provider of the Electronics Sector Skills Council of India, and is certified by NCVET and STED Council.</p>
+          <p className="lead reveal">Militia is an approved Training Provider of the Electronics Sector Skills Council of India and a STED Council Authorised Training Centre, and is certified by NCVET.</p>
         </div>
         <div className="certs__wrap">
           <div className="certs__intro reveal">

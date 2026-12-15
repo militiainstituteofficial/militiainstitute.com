@@ -3,6 +3,8 @@ import Icon from '@/app/components/Icon';
 import NavLink from '@/app/components/NavLink';
 import type { Testimonial } from '@/app/data';
 import { getTestimonials } from '@/app/lib/testimonials';
+import VideoReels from '@/app/components/VideoReels';
+import { getVideoTestimonials } from '@/app/lib/videoTestimonials';
 
 /** One testimonial card: the only testimonial design on the site (home page and /testimonials). */
 export function TestimonialCard({ t }: { t: Testimonial }) {
@@ -33,7 +35,8 @@ export async function getOrderedTestimonials() {
 // Home page section: the first three cards and a link to the rest on /testimonials.
 export default async function Testimonials() {
   const all = await getOrderedTestimonials();
-  if (!all.length) return null;
+  const reels = await getVideoTestimonials();
+  if (!all.length && !reels.length) return null;
   return (
     <section className="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
       <div className="container">
@@ -41,9 +44,17 @@ export default async function Testimonials() {
           <h2 className="h2 split" id="testimonials-title">Trained here. Working now.</h2>
           <p className="lead reveal">Hear from students who trained at Militia, and the careers they have built since.</p>
         </div>
-        <ul className="reveal-group grid gap-6 lg:grid-cols-3">
-          {all.slice(0, 3).map((t) => <li key={t.name + t.text.slice(0, 16)} className="reveal"><TestimonialCard t={t} /></li>)}
-        </ul>
+        {all.length > 0 && (
+          <ul className="reveal-group grid gap-6 lg:grid-cols-3">
+            {all.slice(0, 3).map((t) => <li key={t.name + t.text.slice(0, 16)} className="reveal"><TestimonialCard t={t} /></li>)}
+          </ul>
+        )}
+        {reels.length > 0 && (
+          <div className={`reveal ${all.length ? 'mt-12' : ''}`}>
+            <h3 className="mb-6 text-xl leading-6 font-semibold text-ink">Watch their stories</h3>
+            <VideoReels reels={reels} />
+          </div>
+        )}
         {all.length > 3 && <div className="reveal mt-10"><NavLink className="btn" href="/testimonials">Read all {all.length} stories <Icon name="arrow" /></NavLink></div>}
       </div>
     </section>

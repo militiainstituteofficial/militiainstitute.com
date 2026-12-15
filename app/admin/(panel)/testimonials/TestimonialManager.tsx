@@ -39,7 +39,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
     <section aria-labelledby="testimonials-h" className="space-y-4">
       <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
-          <h2 id="testimonials-h" className="text-base font-semibold text-ink">Testimonials on the home page</h2>
+          <h2 id="testimonials-h" className="text-base font-semibold text-ink">Written testimonials</h2>
           <p className="mt-1 text-sm text-body">
             {shown} of {rows.length} shown. The featured one appears as the large card; the rest scroll beside it in this order. Changes go live as soon as you save.
           </p>

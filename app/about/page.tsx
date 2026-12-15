@@ -28,6 +28,32 @@ function CertHead({ c }: { c: Cert }) {
   );
 }
 
+// Text and facts beside the certificate scan(s); a second scan sits next to the first.
+function CertCard({ c }: { c: Cert }) {
+  const docs = [c.doc, c.approval].filter((d) => d !== undefined);
+  return (
+    <article className="reveal grid gap-8 rounded-card border border-line bg-white p-6 shadow-card md:grid-cols-12 md:items-center md:gap-12 md:p-10">
+      <div className="grid content-start gap-4 md:col-span-5">
+        <CertHead c={c} />
+        <p className="max-w-prose text-body">{c.text}</p>
+        {c.facts && (
+          <dl className="mt-2 grid gap-px sm:grid-cols-3 overflow-hidden rounded-btn border border-line bg-line">
+            {c.facts.map((f) => (
+              <div key={f.label} className="grid content-start gap-1 bg-lab p-3">
+                <dt className="text-sm leading-5 text-body">{f.label}</dt>
+                <dd className="leading-6 font-semibold text-ink tabular-nums">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      <div className={`grid gap-6 md:col-span-7 ${docs.length > 1 ? 'grid-cols-2' : ''}`}>
+        {docs.map((d) => <CertDoc key={d.src} doc={d} sizes={docs.length > 1 ? '(min-width: 768px) 320px, 50vw' : '(min-width: 768px) 640px, 100vw'} />)}
+      </div>
+    </article>
+  );
+}
+
 // Opens the full-size scan in a new tab.
 function CertDoc({ doc, sizes, className }: { doc: NonNullable<Cert['doc']>; sizes: string; className?: string }) {
   return (
@@ -111,43 +137,21 @@ export default function AboutPage() {
       <Section aria-labelledby="certifications-title">
         <Wrap className="grid gap-4 md:grid-cols-12 md:items-end md:gap-16">
           <H2 id="certifications-title" className="md:col-span-6">Certifications</H2>
-          <p className="reveal max-w-prose text-lead text-body md:col-span-6">Militia is an approved ESSC Training Provider, certified by NCVET and STED Council. Tap a certificate to see it in full.</p>
+          <p className="reveal max-w-prose text-lead text-body md:col-span-6">Militia is an approved ESSC Training Provider and a STED Council Authorised Training Centre, certified by NCVET. Tap a certificate to see it in full.</p>
         </Wrap>
         <Wrap className="reveal-group mt-10 grid gap-6 md:mt-12">
+          <CertCard c={essc} />
+          <CertCard c={sted} />
           <article className="reveal grid gap-8 rounded-card border border-line bg-white p-6 shadow-card md:grid-cols-12 md:items-center md:gap-12 md:p-10">
-            <div className="grid content-start gap-4 md:col-span-5">
-              <CertHead c={essc} />
-              <p className="max-w-prose text-body">{essc.text}</p>
-              {essc.facts && (
-                <dl className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-btn border border-line bg-line">
-                  {essc.facts.map((f) => (
-                    <div key={f.label} className="grid gap-1 bg-lab p-3">
-                      <dt className="text-sm leading-5 text-body">{f.label}</dt>
-                      <dd className="leading-6 font-semibold text-ink tabular-nums">{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-            {essc.doc && <CertDoc doc={essc.doc} className="md:col-span-7" sizes="(min-width: 768px) 640px, 100vw" />}
-          </article>
-          <div className="grid gap-6 md:grid-cols-2">
-            <article className="reveal grid content-start gap-4 rounded-card border border-line bg-white p-6 shadow-card md:p-10">
+            <div className="grid content-start gap-4 md:col-span-7">
               <CertHead c={ncvet} />
               <p className="max-w-prose text-body">{ncvet.text}</p>
-              <figure className="mt-2 grid gap-2 border-t border-line pt-6">
-                <Image className="h-auto w-full max-w-sm rounded-btn" {...accreditationLogos} sizes="384px" />
-                <figcaption className="text-sm leading-5 text-body">Under the Skill India mission</figcaption>
-              </figure>
-            </article>
-            <article className="reveal grid gap-6 rounded-card border border-line bg-white p-6 shadow-card sm:grid-cols-[1fr_minmax(0,0.8fr)] md:p-10">
-              <div className="grid content-start gap-4">
-                <CertHead c={sted} />
-                <p className="max-w-prose text-body">{sted.text}</p>
-              </div>
-              {sted.doc && <CertDoc doc={sted.doc} sizes="(min-width: 768px) 240px, 50vw" />}
-            </article>
-          </div>
+            </div>
+            <figure className="grid gap-2 md:col-span-5">
+              <Image className="h-auto w-full max-w-sm rounded-btn" {...accreditationLogos} sizes="384px" />
+              <figcaption className="text-sm leading-5 text-body">Under the Skill India mission</figcaption>
+            </figure>
+          </article>
         </Wrap>
       </Section>
 
