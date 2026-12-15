@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { BANNER_DEFAULTS, BANNER_IDS, BANNERS_TAG, HAS_ICON, HAS_PHOTO, PHOTO_BUCKET, isBannerIcon, type BannerId } from '@/app/lib/banners';
 import { adminClient } from '@/app/lib/supabase/admin';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { DENIED, isIsoDate, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
 import { MAX_PHOTO_BYTES } from '@/app/admin/(panel)/_data/constants';
@@ -21,7 +21,7 @@ const num = (v: unknown, min: number, max: number) => {
  * and for photo banners: photo ("keep" | "default" | "new"), file (when "new"), x, y, zoom, alt.
  */
 export async function saveBanner(id: string, form: FormData): Promise<BannerResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('site-banners');
   if (!me) return DENIED;
   if (!BANNER_IDS.includes(id as BannerId) || !(form instanceof FormData)) return { error: 'Could not save this banner.' };
   const bid = id as BannerId;
@@ -104,7 +104,7 @@ export async function saveBanner(id: string, form: FormData): Promise<BannerResu
 
 /** Quick on/off from the banner card, without opening the edit form. */
 export async function setBannerEnabled(id: string, enabled: boolean): Promise<BannerResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('site-banners');
   if (!me) return DENIED;
   if (!BANNER_IDS.includes(id as BannerId) || typeof enabled !== 'boolean') return { error: 'Could not update this banner.' };
   const { data, error } = await adminClient().from('banners').update({ enabled }).eq('id', id).select('id');

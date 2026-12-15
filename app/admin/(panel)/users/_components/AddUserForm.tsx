@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react';
 import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import SectionPicker from '@/app/admin/(panel)/users/_components/SectionPicker';
 import { createUser } from '@/app/admin/(panel)/users/actions';
 
 const CHARS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -18,6 +19,8 @@ export default function AddUserForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const [role, setRole] = useState('viewer');
+  const [sections, setSections] = useState<string[]>([]);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [pending, start] = useTransition();
 
@@ -25,7 +28,6 @@ export default function AddUserForm() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get('email') ?? '').trim();
-    const role = String(fd.get('role'));
     const next: typeof errors = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email address.';
     if (password.length < 12) next.password = 'Use at least 12 characters.';
@@ -33,7 +35,7 @@ export default function AddUserForm() {
     if (next.email || next.password) return;
     start(async () => {
       try {
-        const res = await createUser(email, password, role);
+        const res = await createUser(email, password, role, sections);
         if ('error' in res) {
           setErrors(res.field ? { [res.field]: res.error } : { form: res.error });
           return;
@@ -41,6 +43,8 @@ export default function AddUserForm() {
         sileo.success({ title: 'User added' });
         formRef.current?.reset();
         setPassword('');
+        setRole('viewer');
+        setSections([]);
         setErrors({});
       } catch {
         sileo.error({ title: 'Could not add the user. Check your connection and try again.' });
@@ -67,11 +71,17 @@ export default function AddUserForm() {
       </div>
       <div>
         <label htmlFor={`${uid}-role`} className={LABEL}>Access</label>
-        <select id={`${uid}-role`} name="role" defaultValue="viewer" className={INPUT}>
+        <select id={`${uid}-role`} value={role} onChange={(e) => setRole(e.target.value)} className={INPUT}>
           <option value="viewer">Viewer (read only)</option>
-          <option value="admin">Admin (can change things)</option>
+          <option value="editor">Editor (changes only chosen sections)</option>
+          <option value="admin">Admin (can change everything)</option>
         </select>
       </div>
+      {role === 'editor' && (
+        <div className="sm:col-span-2">
+          <SectionPicker value={sections} onChange={setSections} />
+        </div>
+      )}
       <div className="sm:col-span-2">
         <label htmlFor={`${uid}-pw`} className={LABEL}>Temporary password</label>
         <div className="flex flex-wrap gap-2">

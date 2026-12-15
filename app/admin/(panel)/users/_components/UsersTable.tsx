@@ -5,29 +5,41 @@ import { sileo } from 'sileo';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
-import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 import { ROLE_LABELS, type Role } from '@/app/admin/(panel)/_data/constants';
-import { deleteUser, setRole } from '@/app/admin/(panel)/users/actions';
+import SectionPicker from '@/app/admin/(panel)/users/_components/SectionPicker';
+import { deleteUser, setRole, setSections } from '@/app/admin/(panel)/users/actions';
 
-export type UserRow = { id: string; email: string; role: Role; lastSignIn: string; created: string; isMe: boolean };
+export type UserRow = { id: string; email: string; role: Role; sections: string[]; lastSignIn: string; created: string; isMe: boolean };
 
-const TONES = { admin: 'accent', viewer: 'neutral', none: 'neutral' } as const;
+const TONES = { admin: 'accent', editor: 'neutral', viewer: 'neutral', none: 'neutral' } as const;
 
 function Controls({ user }: { user: UserRow }) {
   const [role, setRoleState] = useState<Role>(user.role);
+  const [sections, setSectionsState] = useState(user.sections);
   const [pending, start] = useTransition();
 
   const change = (next: Role) => {
     const prev = role;
+    const prevSections = sections;
     setRoleState(next);
+    setSectionsState([]); // the server clears sections on every role change
     start(async () => {
       const res = await setRole(user.id, next).catch(() => ({ error: 'Could not update access. Try again.' }));
       if ('error' in res) {
         setRoleState(prev);
+        setSectionsState(prevSections);
         sileo.error({ title: res.error });
       } else sileo.success({ title: 'Access updated' });
     });
   };
+
+  const saveSections = () =>
+    start(async () => {
+      const res = await setSections(user.id, sections).catch(() => ({ error: 'Could not update sections. Try again.' }));
+      if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: 'Sections updated' });
+    });
 
   const remove = async () => {
     const res = await deleteUser(user.id);
@@ -48,6 +60,12 @@ function Controls({ user }: { user: UserRow }) {
           <option key={r} value={r}>{ROLE_LABELS[r]}</option>
         ))}
       </select>
+      {role === 'editor' && !user.isMe && (
+        <div className="flex basis-full flex-wrap items-center gap-2">
+          <SectionPicker value={sections} onChange={setSectionsState} disabled={pending} />
+          <button type="button" onClick={saveSections} disabled={pending} className={BTN_SECONDARY}>Save sections</button>
+        </div>
+      )}
       <ConfirmDelete
         what="user"
         name={user.email}

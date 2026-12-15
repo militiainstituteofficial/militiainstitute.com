@@ -7,7 +7,7 @@ import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
 import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
-import { ROLE_LABELS, STATUS_LABELS, type Role } from '@/app/admin/(panel)/_data/constants';
+import { ROLE_LABELS, SECTIONS, STATUS_LABELS, type Role, type Section } from '@/app/admin/(panel)/_data/constants';
 
 type Entry = {
   id: number;
@@ -54,6 +54,10 @@ function sentence(e: Entry): string {
       return `Added user ${t} as ${role(d.role)}`;
     case 'user.role':
       return `Changed ${t} from ${role(d.from)} to ${role(d.to)}`;
+    case 'user.sections': {
+      const s = Array.isArray(d.sections) ? d.sections.map((k) => SECTIONS[String(k) as Section] ?? String(k)).join(', ') : '';
+      return `Set ${t} to edit: ${s || 'nothing'}`;
+    }
     case 'user.delete':
       return `Deleted user ${t}`;
     case 'export.csv': {

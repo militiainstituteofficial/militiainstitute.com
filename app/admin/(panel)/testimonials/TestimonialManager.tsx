@@ -8,7 +8,7 @@ import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
-import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import AvatarField, { renderAvatar, type AvatarState } from '@/app/admin/(panel)/testimonials/AvatarField';
 import { deleteTestimonial, moveTestimonial, saveTestimonial, type TestimonialInput } from '@/app/admin/(panel)/testimonials/actions';
 
@@ -31,7 +31,7 @@ function Stars({ n, className = '' }: { n: number; className?: string }) {
 }
 
 export default function TestimonialManager({ rows }: { rows: TestimonialRow[] }) {
-  const canEdit = useRole() === 'admin';
+  const canEdit = useCanEdit('testimonials');
   const [adding, setAdding] = useState(false);
   const shown = rows.filter((r) => r.published).length;
 

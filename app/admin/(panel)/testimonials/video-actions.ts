@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { TESTIMONIALS_TAG } from '@/app/lib/testimonials';
 import { readVideoTestimonials, writeVideoTestimonials } from '@/app/lib/videoTestimonials';
 import { youtubeId } from '@/app/lib/youtube';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { DENIED, UUID, str } from '@/app/admin/(panel)/_data/action-utils';
 
@@ -20,7 +20,7 @@ function done() {
 
 /** Creates (id = null) or updates a video testimonial. */
 export async function saveVideoTestimonial(id: string | null, input: VideoInput): Promise<VideoResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if ((id !== null && !UUID.test(id)) || !input || typeof input !== 'object') return { error: 'Could not save this video.' };
   const link = str(input.link), published = input.published === true;
@@ -45,7 +45,7 @@ export async function saveVideoTestimonial(id: string | null, input: VideoInput)
 }
 
 export async function deleteVideoTestimonial(id: string): Promise<VideoResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if (!UUID.test(id)) return { error: 'Could not delete this video.' };
   try {
@@ -63,7 +63,7 @@ export async function deleteVideoTestimonial(id: string): Promise<VideoResult> {
 
 /** Moves one video up (-1) or down (1). */
 export async function moveVideoTestimonial(id: string, dir: -1 | 1): Promise<VideoResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if (!UUID.test(id) || (dir !== -1 && dir !== 1)) return { error: 'Could not move this video.' };
   try {

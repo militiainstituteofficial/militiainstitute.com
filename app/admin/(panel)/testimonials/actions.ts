@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { adminClient } from '@/app/lib/supabase/admin';
 import { TESTIMONIAL_BUCKET, TESTIMONIALS_TAG } from '@/app/lib/testimonials';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { DENIED, UUID, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
 import { MAX_AVATAR_BYTES } from '@/app/admin/(panel)/_data/constants';
@@ -23,7 +23,7 @@ function done() {
  * FormData: name, role, body, rating, featured/published ("true"/"false"), photo ("keep" | "remove" | "new"), file (when "new").
  */
 export async function saveTestimonial(id: string | null, form: FormData): Promise<TestimonialResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if ((id !== null && !UUID.test(id)) || !(form instanceof FormData)) return { error: 'Could not save this testimonial.' };
   const name = str(form.get('name')), role = str(form.get('role')), body = str(form.get('body'));
@@ -85,7 +85,7 @@ export async function saveTestimonial(id: string | null, form: FormData): Promis
 }
 
 export async function deleteTestimonial(id: string): Promise<TestimonialResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if (!UUID.test(id)) return { error: 'Could not delete this testimonial.' };
   const db = adminClient();
@@ -98,7 +98,7 @@ export async function deleteTestimonial(id: string): Promise<TestimonialResult> 
 
 /** Moves one testimonial up (-1) or down (1) and renumbers the list 0..n so positions never tie. */
 export async function moveTestimonial(id: string, dir: -1 | 1): Promise<TestimonialResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('testimonials');
   if (!me) return DENIED;
   if (!UUID.test(id) || (dir !== -1 && dir !== 1)) return { error: 'Could not move this testimonial.' };
   const db = adminClient();

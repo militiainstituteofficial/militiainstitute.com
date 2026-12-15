@@ -21,12 +21,13 @@ function useNav() {
   return c;
 }
 
-export function AdminNavProvider({ role, children }: { role: AdminRole; children: ReactNode }) {
+export function AdminNavProvider({ role, sections, children }: { role: AdminRole; sections: string[]; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const value = useMemo(() => ({ open, setOpen, triggerRef }), [open]);
+  const access = useMemo(() => ({ role, sections }), [role, sections]);
   return (
-    <RoleCtx.Provider value={role}>
+    <RoleCtx.Provider value={access}>
       <Ctx.Provider value={value}>{children}</Ctx.Provider>
     </RoleCtx.Provider>
   );

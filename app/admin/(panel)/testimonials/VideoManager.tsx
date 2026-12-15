@@ -8,7 +8,7 @@ import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
-import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import type { VideoTestimonial } from '@/app/lib/videoTestimonials';
 import { deleteVideoTestimonial, moveVideoTestimonial, saveVideoTestimonial, type VideoInput } from '@/app/admin/(panel)/testimonials/video-actions';
 
@@ -20,7 +20,7 @@ const watchUrl = (id: string) => `https://youtu.be/${id}`;
 
 /** Video testimonials: a separate kind (a YouTube Short or video), shown as reels on the home and testimonials pages. */
 export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[]; failed: boolean }) {
-  const canEdit = useRole() === 'admin';
+  const canEdit = useCanEdit('testimonials');
   const [adding, setAdding] = useState(false);
   const shown = rows.filter((r) => r.published).length;
 

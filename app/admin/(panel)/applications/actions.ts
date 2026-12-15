@@ -1,9 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/app/lib/supabase/server';
 import { adminClient } from '@/app/lib/supabase/admin';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { validateLead } from '@/app/application/fields';
 import { DENIED, UUID } from '@/app/admin/(panel)/_data/action-utils';
@@ -14,14 +13,15 @@ export type LeadResult = { ok: true } | { error: string; fieldErrors?: Record<st
 export async function updateLeadStatus(id: string, status: string): Promise<LeadResult> {
   if (!UUID.test(id) || !STATUSES.includes(status)) return { error: 'Could not update the status.' };
 
-  const me = await requireAdmin();
+  const me = await requireSection('applications');
   if (!me) return { error: 'You do not have permission to change this.' };
 
-  const supabase = await createClient();
-  const { data: old } = await supabase.from('leads').select('name, status').eq('id', id).maybeSingle();
+  // Service role: RLS lets only admins change leads, and editors are allowed by the section check above.
+  const db = adminClient();
+  const { data: old } = await db.from('leads').select('name, status').eq('id', id).maybeSingle();
 
-  // RLS also enforces admin-only; .select() detects a silently filtered row.
-  const { data: rows, error } = await supabase.from('leads').update({ status }).eq('id', id).select('id');
+  // .select() detects a row that no longer exists.
+  const { data: rows, error } = await db.from('leads').update({ status }).eq('id', id).select('id');
   if (error || !rows?.length) return { error: 'Could not update the status.' };
 
   await logAudit(me, { action: 'lead.status', targetType: 'lead', targetId: id, targetLabel: old?.name ?? '', details: { from: old?.status ?? null, to: status } });
@@ -31,7 +31,7 @@ export async function updateLeadStatus(id: string, status: string): Promise<Lead
 
 // Edit and delete need the service-role client: RLS lets the session client change only status and notes, and has no delete policy.
 export async function updateLead(id: string, input: Record<string, unknown>): Promise<LeadResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('applications');
   if (!me) return DENIED;
   if (!UUID.test(String(id)) || !input || typeof input !== 'object') return { error: 'Could not save the changes.' };
 
@@ -55,7 +55,7 @@ export async function updateLead(id: string, input: Record<string, unknown>): Pr
 }
 
 export async function deleteLead(id: string): Promise<LeadResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('applications');
   if (!me) return DENIED;
   if (!UUID.test(String(id))) return { error: 'Could not delete this.' };
 

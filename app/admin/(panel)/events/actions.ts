@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { adminClient } from '@/app/lib/supabase/admin';
 import { EVENT_PHOTO_BUCKET, EVENT_TYPES, EVENTS_TAG, typeSlug, youtubeEmbed, type EventType } from '@/app/events/data';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { DENIED, UUID, isIsoDate, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
 import { MAX_PHOTO_BYTES } from '@/app/admin/(panel)/_data/constants';
@@ -30,7 +30,7 @@ const makeSlug = (title: string, date: string) => `${title.toLowerCase().normali
  * keep (repeated: saved photo paths to keep, in order), file (repeated: new WebP photos, added after the kept ones).
  */
 export async function saveEvent(id: string | null, form: FormData): Promise<EventResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('events');
   if (!me) return DENIED;
   if ((id !== null && !UUID.test(id)) || !(form instanceof FormData)) return { error: 'Could not save this event.' };
   const title = str(form.get('title')), date = str(form.get('date')), summary = str(form.get('summary'));
@@ -100,7 +100,7 @@ export async function saveEvent(id: string | null, form: FormData): Promise<Even
 }
 
 export async function deleteEvent(id: string): Promise<EventResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('events');
   if (!me) return DENIED;
   if (!UUID.test(id)) return { error: 'Could not delete this event.' };
   const db = adminClient();

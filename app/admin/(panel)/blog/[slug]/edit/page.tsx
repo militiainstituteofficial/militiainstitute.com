@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/server';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import PostEditor, { type PostRow } from '@/app/admin/(panel)/blog/_components/PostEditor';
 import { POST_COLS } from '@/app/admin/(panel)/blog/_data';
@@ -12,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const supabase = await createClient();
   const [me, { data }] = await Promise.all([
-    requireAdmin(),
+    requireSection('blog'),
     supabase.from('posts').select(POST_COLS).eq('slug', slug).maybeSingle(),
   ]);
   if (!me) return <EmptyState title="You can't edit posts" hint="Ask an admin to change your access." />;
