@@ -19,7 +19,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <AdminNavProvider role={admin.role}>
+    <AdminNavProvider role={admin.role} sections={admin.sections}>
       <div className="min-h-[100dvh] bg-lab text-ink flex flex-col lg:flex-row">
         <a
           href="#admin-main"

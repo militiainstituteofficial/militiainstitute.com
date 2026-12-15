@@ -12,8 +12,13 @@ export const STATUSES = Object.keys(STATUS_LABELS);
 
 export const CATEGORIES = ['Careers', 'Courses', 'Repair guides'] as const;
 
-export type Role = 'admin' | 'viewer' | 'none';
-export const ROLE_LABELS: Record<Role, string> = { admin: 'Admin', viewer: 'Viewer', none: 'No access' };
+export type Role = 'admin' | 'editor' | 'viewer' | 'none';
+export const ROLE_LABELS: Record<Role, string> = { admin: 'Admin', editor: 'Editor', viewer: 'Viewer', none: 'No access' };
+
+/** Sections an editor can be allotted (gallery has no write actions, so it is not listed). */
+export const SECTIONS = { applications: 'Applications', blog: 'Blog', events: 'Events', 'site-banners': 'Site banners', testimonials: 'Testimonials' } as const;
+export type Section = keyof typeof SECTIONS;
+export const SECTION_KEYS = Object.keys(SECTIONS) as Section[];
 
 /** Upload caps, checked on the client before upload and again in the server actions. */
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;

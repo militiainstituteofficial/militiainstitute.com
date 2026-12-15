@@ -11,7 +11,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
-import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { saveBanner, setBannerEnabled } from '@/app/admin/(panel)/site-banners/actions';
 
 export type BannerRow = { id: BannerId; enabled: boolean; title: string; body: string; icon: BannerIcon; startsOn: string; endsOn: string | null; photo: BannerPhoto | null };
@@ -29,7 +29,7 @@ function status(r: BannerRow): { label: string; tone: 'accent' | 'neutral' } {
 }
 
 export default function BannerControls({ rows }: { rows: BannerRow[] }) {
-  const canEdit = useRole() === 'admin';
+  const canEdit = useCanEdit('site-banners');
   return (
     <section aria-labelledby="site-banners-h" className="space-y-4">
       <IconSprite />

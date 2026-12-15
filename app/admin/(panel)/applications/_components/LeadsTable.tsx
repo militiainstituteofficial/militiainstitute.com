@@ -6,7 +6,7 @@ import { sileo } from 'sileo';
 import DataTable, { type Column } from '@/app/admin/(panel)/_components/ui/DataTable';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
-import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EditLead from '@/app/admin/(panel)/applications/_components/EditLead';
 import { deleteLead, updateLeadStatus } from '@/app/admin/(panel)/applications/actions';
@@ -32,7 +32,7 @@ const KIND_LABELS: Record<string, string> = { application: 'Application', enquir
 const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '-');
 
 function StatusSelect({ lead }: { lead: Lead }) {
-  const canEdit = useRole() === 'admin';
+  const canEdit = useCanEdit('applications');
   const [value, setValue] = useState(lead.status);
   const [pending, start] = useTransition();
 
@@ -115,6 +115,6 @@ const columns: Column<Lead>[] = [
 const manageColumn: Column<Lead> = { key: 'manage', label: 'Manage', mobile: 'meta', render: (l) => <Manage lead={l} /> };
 
 export default function LeadsTable({ rows }: { rows: Lead[] }) {
-  const isAdmin = useRole() === 'admin';
+  const isAdmin = useCanEdit('applications');
   return <DataTable caption="Applications and enquiries" columns={isAdmin ? [...columns, manageColumn] : columns} rows={rows} rowKey={(l) => l.id} />;
 }

@@ -6,7 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
-import { useRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { toWebp } from '@/app/admin/(panel)/_components/image';
 import { istToday } from '@/app/admin/(panel)/_data/range';
 import { deleteEvent, saveEvent } from '@/app/admin/(panel)/events/actions';
@@ -28,7 +28,7 @@ const COPY = {
 };
 
 export default function EventManager({ rows, tab }: { rows: EventRow[]; tab: 'upcoming' | 'past' }) {
-  const canEdit = useRole() === 'admin';
+  const canEdit = useCanEdit('events');
   const [adding, setAdding] = useState(false);
   const c = COPY[tab];
   return (

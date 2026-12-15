@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { POSTS_TAG } from '@/app/lib/posts';
 import { adminClient } from '@/app/lib/supabase/admin';
-import { requireAdmin } from '@/app/admin/(panel)/_data/auth';
+import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { istDate, istStart } from '@/app/admin/(panel)/_data/range';
 import { slugify } from '@/app/admin/(panel)/blog/slug';
@@ -82,7 +82,7 @@ function revalidate(...slugs: string[]) {
 const FAIL = 'Fix the highlighted fields.';
 
 export async function createPost(input: Record<string, unknown>): Promise<PostResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('blog');
   if (!me) return DENIED;
   if (!input || typeof input !== 'object') return { error: 'Could not save the post.' };
 
@@ -100,7 +100,7 @@ export async function createPost(input: Record<string, unknown>): Promise<PostRe
 }
 
 export async function updatePost(originalSlug: string, input: Record<string, unknown>): Promise<PostResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('blog');
   if (!me) return DENIED;
   if (typeof originalSlug !== 'string' || !SLUG.test(originalSlug) || !input || typeof input !== 'object') return { error: 'Could not save the post.' };
 
@@ -129,7 +129,7 @@ export async function updatePost(originalSlug: string, input: Record<string, unk
 }
 
 export async function deletePost(slug: string): Promise<DeleteResult> {
-  const me = await requireAdmin();
+  const me = await requireSection('blog');
   if (!me) return DENIED;
   if (typeof slug !== 'string' || !SLUG.test(slug)) return { error: 'Could not delete this.' };
 

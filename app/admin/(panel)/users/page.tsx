@@ -18,17 +18,18 @@ export default async function UsersPage() {
   const db = adminClient();
   const [{ data: list, error }, { data: admins }] = await Promise.all([
     db.auth.admin.listUsers({ perPage: USERS_CAP }),
-    db.from('admins').select('user_id, role'),
+    db.from('admins').select('*'),
   ]);
   if (error) return <EmptyState title="Could not load users" hint="Reload the page to try again." />;
 
-  const roles = new Map((admins ?? []).map((a) => [a.user_id, a.role as Exclude<Role, 'none'>]));
+  const access = new Map((admins ?? []).map((a) => [a.user_id, a]));
   const capped = list.total > list.users.length;
   const rows: UserRow[] = list.users
     .map((u) => ({
       id: u.id,
       email: u.email ?? '(no email)',
-      role: roles.get(u.id) ?? ('none' as const),
+      role: (access.get(u.id)?.role as Role | undefined) ?? 'none',
+      sections: access.get(u.id)?.sections ?? [],
       lastSignIn: u.last_sign_in_at ? istDate(u.last_sign_in_at) : 'Never',
       created: istDate(u.created_at),
       isMe: u.id === me.userId,
