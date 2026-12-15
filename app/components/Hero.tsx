@@ -25,7 +25,7 @@ export default function Hero() {
           <div className="dots" aria-hidden="true"></div>
           <div className="collage">
             <figure className="ph ph--main clip"><div className="px" data-parallax="32"><Image src="/assets/hero/milita.jpg" alt="Technician probing a circuit board under a microscope at a lab bench" width={736} height={1288} sizes="(max-width: 900px) 100vw, 640px" priority /></div></figure>
-            <figure className="ph clip"><div className="px" data-parallax="24"><Image src="/assets/hero/militia.jpg" alt="Technician repairing an opened smartphone's board with precision tools" width={1024} height={1024} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
+            <figure className="ph clip"><div className="px" data-parallax="24"><Image src="/assets/hero/hero-phone-repair.jpg" alt="Technician working on an opened smartphone's board with a precision screwdriver" width={736} height={1349} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
             <figure className="ph clip"><div className="px" data-parallax="28"><Image src="/assets/hero/militia1.jpg" alt="Gloved hands working on a smartphone's exposed circuitry" width={736} height={736} sizes="(max-width: 900px) 50vw, 320px" loading="eager" /></div></figure>
           </div>
           <div className="float-card fade-up">
