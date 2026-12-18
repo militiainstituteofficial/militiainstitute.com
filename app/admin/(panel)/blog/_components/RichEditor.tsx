@@ -5,6 +5,7 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import { editorExtensions, isSafeUrl, shiftHeadings } from '@/app/admin/(panel)/blog/_components/extensions';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 type Props = { value: string; onChange: (md: string) => void; invalid?: boolean; describedBy?: string; labelledBy?: string };
 
@@ -145,20 +146,17 @@ export default function RichEditor({ value, onChange, invalid, describedBy, labe
     <div className={`rounded-btn border bg-white ${invalid ? 'border-error' : 'border-line'}`}>
       <div className="sticky top-[var(--admin-header-h,4rem)] z-10 rounded-t-btn border-b border-line bg-white">
         <div role="toolbar" aria-label="Formatting" className="flex flex-wrap items-center gap-0.5 p-1">
-          <select
+          <Select
             aria-label="Text style"
             value={st.block}
-            onChange={(e) => {
+            options={[{ value: 'p', label: 'Paragraph' }, { value: 'h2', label: 'Heading' }, { value: 'h3', label: 'Subheading' }]}
+            onChange={(v) => {
               const c = editor.chain().focus();
-              if (e.target.value === 'p') c.setParagraph().run();
-              else c.toggleHeading({ level: e.target.value === 'h2' ? 2 : 3 }).run();
+              if (v === 'p') c.setParagraph().run();
+              else c.toggleHeading({ level: v === 'h2' ? 2 : 3 }).run();
             }}
-            className={`min-h-[44px] rounded-btn border border-line bg-white px-2 text-sm font-medium text-ink ${FOCUS}`}
-          >
-            <option value="p">Paragraph</option>
-            <option value="h2">Heading</option>
-            <option value="h3">Subheading</option>
-          </select>
+            className={`min-h-[44px] rounded-btn border border-line bg-white pl-3 pr-2 text-sm font-medium text-ink ${FOCUS}`}
+          />
           {sep}
           {btn('bold', 'Bold (Ctrl+B)', () => editor.chain().focus().toggleBold().run(), st.bold)}
           {btn('italic', 'Italic (Ctrl+I)', () => editor.chain().focus().toggleItalic().run(), st.italic)}

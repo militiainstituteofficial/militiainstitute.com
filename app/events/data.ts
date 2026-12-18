@@ -52,7 +52,7 @@ const venue: Venue = {
   name: org.name,
   address: `${org.streetAddress}, ${org.locality}`,
   town: 'Mavelikara, Alappuzha',
-  landmark: '[Landmark directions]',
+  landmark: '',
 };
 
 // Shared by every event so they are not repeated.
@@ -61,21 +61,16 @@ const defaults: Omit<Event, 'slug' | 'title' | 'type' | 'summary' | 'image'> = {
   startDate: null,
   endDate: null,
   allDay: false,
-  dateLabel: '[Weekday, DD Month YYYY]',
-  dateShort: '[Date]',
-  timeLabel: '[10:00 am – 1:00 pm IST]',
-  duration: '[Duration]',
+  dateLabel: '',
+  dateShort: '',
+  timeLabel: '',
+  duration: '',
   price: null,
-  feeLabel: '[Free / ₹ fee]',
-  seatsLabel: '[Limited seats]',
-  trainer: '[Trainer name]',
-  outcomes: ['[Outcome 1]', '[Outcome 2]', '[Outcome 3]', '[Outcome 4]'],
-  agenda: [
-    { time: '[10:00]', title: '[Welcome]', text: '[Short description]' },
-    { time: '[10:15]', title: '[Agenda item 2]', text: '[Short description]' },
-    { time: '[11:15]', title: '[Agenda item 3]', text: '[Short description]' },
-    { time: '[12:15]', title: '[Questions and close]', text: '[Short description]' },
-  ],
+  feeLabel: '',
+  seatsLabel: '',
+  trainer: '',
+  outcomes: [],
+  agenda: [],
   audience: [
     { icon: 'wrench', title: 'Aspiring technicians', text: 'Anyone who wants to build a career in smartphone repair.' },
     { icon: 'cap', title: 'Students', text: 'Students weighing the Diploma, Advanced Diploma and Master Diploma in Smart Phone Engg.' },
@@ -89,11 +84,7 @@ const defaults: Omit<Event, 'slug' | 'title' | 'type' | 'summary' | 'image'> = {
   photos: [],
   videos: [],
   faq: [
-    { q: 'What is the fee?', a: '[Fee details]' },
-    { q: 'Who can attend, and is a qualification needed?', a: '[Qualification details]' },
-    { q: 'What should I bring?', a: '[What to bring]' },
     { q: 'Can parents attend?', a: 'Yes, parents are welcome.' },
-    { q: 'Is it free to attend?', a: '[Free / paid]' },
     { q: 'How do I register?', a: `Use the Register on WhatsApp button on this page. It opens WhatsApp with a message ready to send. You can also call ${org.phones[0]}.` },
   ],
 };
@@ -115,8 +106,6 @@ export const EVENT_COLUMNS = 'id, slug, title, type, event_date, start_time, end
 const fallbackImage: EventImage = img.lab;
 /** "14:30:00" → "2:30 pm" */
 const clock = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-// Generic FAQ answers only: the bracketed placeholders in `defaults` must not reach admin-made events.
-const realFaq = defaults.faq.filter((f) => !f.a.startsWith('['));
 
 /** An admin-made row as an Event. Without a start time the event is all-day (startDate is midnight IST) and shows "Time to be announced". */
 function fromRow(r: EventRow): Event {
@@ -135,7 +124,7 @@ function fromRow(r: EventRow): Event {
     timeLabel: r.start_time ? `${clock(r.start_time)}${endDate ? ` – ${clock(r.end_time!)}` : ''} IST` : 'Time to be announced',
     duration: hours > 0 ? `${Math.round(hours * 2) / 2} ${hours === 1 ? 'hour' : 'hours'}` : 'To be announced',
     feeLabel: r.fee_label || 'Free', price: /^free$/i.test(r.fee_label || 'Free') ? 0 : null,
-    seatsLabel: 'Limited seats', trainer: '', outcomes: [], agenda: [], faq: realFaq,
+    seatsLabel: 'Limited seats', trainer: '', outcomes: [], agenda: [], faq: defaults.faq,
     image: photos[0] ? { src: photos[0], width: 1600, height: 900, alt: r.title } : fallbackImage,
     photos, videos: r.videos,
   };
@@ -193,9 +182,9 @@ export function youtubeEmbed(link?: string) {
 }
 
 const tz = 'Asia/Kolkata';
-// Day number and short month for the date block; placeholders while the date is unknown.
+// Day number and short month for the date block; empty while the date is unknown.
 export function dayMonth(startDate: string | null) {
-  if (!startDate) return { day: '[DD]', month: '[Mon]' };
+  if (!startDate) return { day: '', month: '' };
   const d = new Date(startDate);
   return {
     day: d.toLocaleString('en-IN', { day: 'numeric', timeZone: tz }),

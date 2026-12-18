@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/client';
+import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import { BTN_PRIMARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -61,7 +63,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
-        <label htmlFor="admin-email" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="admin-email" className={LABEL}>
           Email address
         </label>
         <input
@@ -70,7 +72,7 @@ export default function LoginForm() {
           autoComplete="email"
           required
           aria-invalid={fieldError.email}
-          aria-describedby={error ? 'admin-error' : undefined}
+          aria-describedby={error && fieldError.email ? 'admin-error' : undefined}
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -78,14 +80,12 @@ export default function LoginForm() {
             setFieldError((prev) => ({ ...prev, email: false }));
           }}
           placeholder="admin@militia.com"
-          className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-btn bg-lab border text-base text-ink placeholder:text-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 ${
-            shake.email ? 'motion-safe:animate-shake ' : ''
-          }${fieldError.email ? 'border-error ring-2 ring-error/20' : 'border-line'}`}
+          className={`${INPUT} min-h-[44px] ${shake.email ? 'motion-safe:animate-shake ' : ''}${fieldError.email ? 'border-error' : ''}`}
         />
       </div>
 
       <div>
-        <label htmlFor="admin-password" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="admin-password" className={LABEL}>
           Password
         </label>
         <div className={`relative ${shake.password ? 'motion-safe:animate-shake' : ''}`}>
@@ -95,7 +95,7 @@ export default function LoginForm() {
             autoComplete="current-password"
             required
             aria-invalid={fieldError.password}
-            aria-describedby={error ? 'admin-error' : undefined}
+            aria-describedby={error && fieldError.password ? 'admin-error' : undefined}
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -103,15 +103,13 @@ export default function LoginForm() {
               setFieldError((prev) => ({ ...prev, password: false }));
             }}
             placeholder="••••••••"
-            className={`w-full min-h-[48px] px-3.5 py-2.5 pr-16 rounded-btn bg-lab border text-base text-ink placeholder:text-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 ${
-              fieldError.password ? 'border-error ring-2 ring-error/20' : 'border-line'
-            }`}
+            className={`${INPUT} min-h-[44px] pr-14 ${fieldError.password ? 'border-error' : ''}`}
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-btn text-body hover:text-ink hover:bg-line/50 transition-all duration-200 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue"
+            className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-btn text-body transition-colors duration-200 hover:bg-mist hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           >
             <span className="relative w-5 h-5 flex items-center justify-center">
               <svg
@@ -139,20 +137,18 @@ export default function LoginForm() {
       </div>
 
       {error && (
-        <p id="admin-error" role="alert" className="flex items-start gap-2 text-sm font-medium text-error">
-          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          </svg>
-          <span>{error}</span>
-        </p>
+        <div className="rounded-btn border border-error/30 bg-error-bg p-3">
+          <FieldError id="admin-error" text={error} className="mt-0" />
+        </div>
       )}
 
-      <button
-        type="submit"
-        disabled={loading}
-        aria-busy={loading}
-        className="w-full min-h-[52px] px-4 py-2.5 rounded-btn bg-blue hover:bg-blue-deep disabled:opacity-60 text-white text-base font-semibold transition-[background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue"
-      >
+      <button type="submit" disabled={loading} aria-busy={loading} className={`${BTN_PRIMARY} w-full disabled:opacity-70`}>
+        {loading && (
+          <svg className="size-4 motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.25" />
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        )}
         {loading ? 'Signing in…' : 'Sign in'}
       </button>
     </form>

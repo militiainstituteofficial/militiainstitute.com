@@ -13,7 +13,7 @@ export default function BannersSection({ data }: { data: BannersResult }) {
   const maxCtr = Math.max(Math.ceil(Math.max(...banners.map((b) => b.ctr), avgCtr)), 1);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionCard
         id="banner-ctr"
         title="Click-through rate by banner type"
@@ -24,7 +24,7 @@ export default function BannersSection({ data }: { data: BannersResult }) {
             <li key={i}>
               <BulletBar value={b.ctr} target={avgCtr} max={maxCtr} label={b.type} targetLabel="average" />
               <p className="mt-1.5 text-xs tabular-nums text-body">
-                {b.apps} applications · {Math.round(b.close)}% closed it
+                {fmt(b.apps)} applications · {Math.round(b.close)}% closed it
               </p>
             </li>
           ))}
@@ -36,16 +36,17 @@ export default function BannersSection({ data }: { data: BannersResult }) {
           caption="Banner and popup campaigns with views, clicks, click-through rate, close rate and applications"
           rows={banners}
           rowKey={(_, i) => String(i)}
+          breakpoint="xl"
           columns={[
             { key: 'name', label: 'Banner', mobile: 'primary' },
             { key: 'type', label: 'Type' },
             { key: 'dates', label: 'Live dates', render: (b) => <span className="whitespace-nowrap tabular-nums">{b.dates}</span> },
-            { key: 'daysLive', label: 'Days live', align: 'right' },
+            { key: 'daysLive', label: 'Days live', align: 'right', render: (b) => fmt(b.daysLive) },
             { key: 'views', label: 'Views', align: 'right', render: (b) => fmt(b.views) },
             { key: 'clicks', label: 'Clicks', align: 'right', render: (b) => fmt(b.clicks) },
             { key: 'ctr', label: 'CTR', align: 'right', render: (b) => `${b.ctr.toFixed(2)}%` },
             { key: 'close', label: 'Close rate', align: 'right', render: (b) => `${b.close.toFixed(1)}%` },
-            { key: 'apps', label: 'Applications', align: 'right', render: (b) => <span className="font-semibold">{b.apps}</span> },
+            { key: 'apps', label: 'Applications', align: 'right', render: (b) => <span className="font-semibold">{fmt(b.apps)}</span> },
             { key: 'per1000', label: 'Applications per 1,000 views', align: 'right', render: per1000 },
           ]}
         />

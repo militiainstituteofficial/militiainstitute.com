@@ -10,6 +10,7 @@ export default function KpiCard({
   spark,
   size = 'hero',
   info,
+  className = '',
 }: {
   label: string;
   value: string;
@@ -18,18 +19,19 @@ export default function KpiCard({
   spark?: number[];
   size?: 'hero' | 'compact';
   info?: string;
+  className?: string;
 }) {
   const hero = size === 'hero';
   return (
-    <article className={`${CARD} flex flex-col gap-3 ${hero ? 'p-5' : 'p-4'}`}>
+    <article className={`${CARD} @container flex min-w-0 flex-col gap-3 ${hero ? 'p-5 sm:p-6' : 'p-4 sm:p-6'} ${className}`}>
       <h3 className="text-sm font-medium text-body">{label}</h3>
       <div className="flex items-end justify-between gap-3">
-        <p className="flex flex-wrap items-baseline gap-x-2">
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className={`${hero ? 'text-3xl' : 'text-2xl'} font-semibold tracking-tight tabular-nums text-ink`}>{value}</span>
           {unit && <span className="text-sm tabular-nums text-body">{unit}</span>}
         </p>
         {spark && hero && (
-          <span className="hidden sm:block">
+          <span className="hidden @min-[16rem]:block">
             <Sparkline values={spark} label={`${label} trend`} />
           </span>
         )}

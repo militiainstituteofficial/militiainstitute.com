@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import { sileo } from 'sileo';
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_DANGER, BTN_SECONDARY } from '@/app/admin/(panel)/_components/ui/styles';
 
@@ -37,7 +38,9 @@ export default function ConfirmDelete({
       await onConfirm();
       ref.current?.close();
     } catch {
-      setError("Couldn't delete this. Check your connection and try again.");
+      const msg = "Couldn't delete this. Check your connection and try again.";
+      setError(msg);
+      sileo.error({ title: msg });
     } finally {
       setBusy(false);
     }

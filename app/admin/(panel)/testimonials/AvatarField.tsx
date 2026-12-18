@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { sileo } from 'sileo';
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import { canvasToWebp, clamp, cropKey, useDrag } from '@/app/admin/(panel)/_components/image';
 import { BTN_SECONDARY, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
@@ -56,7 +57,9 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
       if (Math.min(bmp.width, bmp.height) < 128) setNote('This photo is small and may look blurry.');
       onChange({ ...latest.current, mode: 'new', pick: { bmp, url: URL.createObjectURL(file), zoom: 1, cx: 0, cy: 0 } });
     } catch {
-      setLocal('This file could not be opened as a photo. Use a JPG, PNG or WebP.');
+      const msg = 'This file could not be opened as a photo. Use a JPG, PNG or WebP.';
+      setLocal(msg);
+      sileo.error({ title: msg });
     } finally {
       if (input.current) input.current.value = '';
     }
@@ -77,7 +80,7 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
   const initial = name.trim()[0]?.toUpperCase() || '?';
 
   return (
-    <fieldset aria-describedby={describedBy}>
+    <fieldset aria-describedby={describedBy} className="min-w-0">
       <legend className={LABEL}>Profile photo <span className="font-normal text-body">(optional)</span></legend>
       <div className="flex flex-wrap items-center gap-5">
         {p && size ? (
@@ -102,7 +105,7 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
             </div>
             <label className="grid gap-1 text-sm font-medium text-ink" style={{ width: F }}>
               <span className="flex justify-between">Zoom <span className="tabular-nums text-body">{p.zoom.toFixed(1)}×</span></span>
-              <input type="range" min={1} max={3} step={0.05} value={p.zoom} disabled={disabled} onChange={(e) => set({ zoom: +e.target.value })} className="h-11 w-full cursor-pointer accent-blue" />
+              <input type="range" min={1} max={3} step={0.05} value={p.zoom} disabled={disabled} onChange={(e) => set({ zoom: +e.target.value })} className="admin-range" style={{ '--pct': `${((p.zoom - 1) / 2) * 100}%` } as React.CSSProperties} />
             </label>
           </div>
         ) : (

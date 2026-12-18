@@ -14,7 +14,8 @@ import FunnelChart from '@/app/admin/(panel)/_components/ui/FunnelChart';
 import KpiCard from '@/app/admin/(panel)/_components/ui/KpiCard';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
-import { CardSkeleton, KpiGridSkeleton, Pending } from '@/app/admin/(panel)/_components/ui/Skeleton';
+import { Pending } from '@/app/admin/(panel)/_components/ui/Skeleton';
+import { AttentionSkeleton, DropOffSkeleton, PrimaryKpisSkeleton, TopSourcesSkeleton, TrendsSkeleton } from '@/app/admin/(panel)/_components/PageSkeletons';
 import { LineChart } from '@/app/admin/(panel)/_components/ui/charts';
 import { LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
 
@@ -41,7 +42,7 @@ async function PrimaryKpis({ k, range }: { k: OverviewKpis; range: ResolvedRange
   const d = await getOverviewDaily(range);
   const delta = withVs(k.vs);
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+    <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
       <KpiCard label="Applications" value={fmt(k.apps)} unit="forms" delta={delta(k.delta.apps, k.apps)} spark={d.chartApps} />
       <KpiCard label="Enquiries" value={fmt(k.enquiries)} unit="messages" delta={delta(k.delta.enquiries, k.enquiries)} spark={d.chartEnquiries} />
       <KpiCard
@@ -100,7 +101,7 @@ async function Attention({ k, range }: { k: OverviewKpis; range: ResolvedRange }
 async function Trends({ range }: { range: ResolvedRange }) {
   const d = await getOverviewDaily(range);
   return (
-    <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+    <div className="grid gap-5 lg:grid-cols-2">
       <SectionCard id="trend-outcomes-heading" title="Applications and enquiries" description={cap(range)}>
         <LineChart
           labels={d.labels}
@@ -163,29 +164,29 @@ export default function OverviewSection({ kpis: k, range }: { kpis: OverviewKpis
   const delta = withVs(k.vs);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <h2 className="sr-only">Key results</h2>
-      <Suspense fallback={<Pending><KpiGridSkeleton /></Pending>}>
+      <Suspense fallback={<Pending><PrimaryKpisSkeleton /></Pending>}>
         <PrimaryKpis k={k} range={range} />
       </Suspense>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         <KpiCard size="compact" label="WhatsApp clicks" value={fmt(k.whatsapp)} unit="taps" delta={delta(k.delta.whatsapp, k.whatsapp)} />
         <KpiCard size="compact" label="Call clicks" value={fmt(k.calls)} unit="calls" delta={delta(k.delta.calls, k.calls)} />
-        <Suspense fallback={<Pending><CardSkeleton className="col-span-2" bodyClassName="h-10" /></Pending>}>
+        <Suspense fallback={<Pending><AttentionSkeleton /></Pending>}>
           <Attention k={k} range={range} />
         </Suspense>
       </div>
 
-      <Suspense fallback={<Pending><div className="grid gap-4 lg:grid-cols-2 lg:gap-6"><CardSkeleton /><CardSkeleton /></div></Pending>}>
+      <Suspense fallback={<Pending><TrendsSkeleton /></Pending>}>
         <Trends range={range} />
       </Suspense>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
-        <Suspense fallback={<Pending><CardSkeleton /></Pending>}>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Suspense fallback={<Pending><DropOffSkeleton /></Pending>}>
           <DropOff range={range} />
         </Suspense>
-        <Suspense fallback={<Pending><CardSkeleton /></Pending>}>
+        <Suspense fallback={<Pending><TopSourcesSkeleton /></Pending>}>
           <TopSources range={range} />
         </Suspense>
       </div>

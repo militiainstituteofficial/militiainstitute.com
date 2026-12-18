@@ -4,13 +4,16 @@ import { resolveRange, rangeQuery, istDate, istStart, nextDay, one, type Params 
 import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
-import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_SECONDARY, CARD, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import AcademicYear from '@/app/admin/(panel)/applications/_components/AcademicYear';
 import LeadsTable, { type Lead } from '@/app/admin/(panel)/applications/_components/LeadsTable';
 import { STATUS_LABELS } from '@/app/admin/(panel)/_data/constants';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 const KINDS = ['application', 'enquiry'];
 const CAP = 500;
-const SELECT = `min-h-[44px] rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
+const FILTER = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end`;
+const SELECT = `min-h-[44px] w-full rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
 
 export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await connection(); // resolveRange reads Date.now(), which needs request time under cacheComponents
@@ -33,6 +36,9 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   if (status) q = q.eq('status', status);
   const { data, error } = await q;
 
+  // Missing table (SQL not run yet) just leaves the value empty.
+  const { data: setting } = await supabase.from('app_settings').select('value').eq('key', 'academic_year').maybeSingle();
+
   const capped = (data?.length ?? 0) > CAP;
   const rows: Lead[] = (data ?? []).slice(0, CAP).map((l) => ({
     id: l.id,
@@ -54,28 +60,21 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-5">
-      <FilterForm className="flex flex-wrap items-end gap-3">
+      <AcademicYear value={setting?.value ?? ''} />
+
+      <FilterForm className={FILTER}>
         {rangeParams.map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
-        <div>
+        <div className="min-w-0 sm:w-44">
           <label htmlFor="f-kind" className={LABEL}>Type</label>
-          <select id="f-kind" name="kind" defaultValue={kind} className={SELECT}>
-            <option value="">All</option>
-            <option value="application">Applications</option>
-            <option value="enquiry">Enquiries</option>
-          </select>
+          <Select id="f-kind" name="kind" defaultValue={kind} className={SELECT} options={[{ value: '', label: 'All' }, { value: 'application', label: 'Applications' }, { value: 'enquiry', label: 'Enquiries' }]} />
         </div>
-        <div>
+        <div className="min-w-0 sm:w-44">
           <label htmlFor="f-status" className={LABEL}>Status</label>
-          <select id="f-status" name="status" defaultValue={status} className={SELECT}>
-            <option value="">All</option>
-            {Object.entries(STATUS_LABELS).map(([k, label]) => (
-              <option key={k} value={k}>{label}</option>
-            ))}
-          </select>
+          <Select id="f-status" name="status" defaultValue={status} className={SELECT} options={[{ value: '', label: 'All' }, ...Object.entries(STATUS_LABELS).map(([k, label]) => ({ value: k, label }))]} />
         </div>
-        <button type="submit" className={BTN_SECONDARY}>Apply filters</button>
+        <button type="submit" className={`${BTN_SECONDARY} w-full sm:w-auto`}>Apply filters</button>
       </FilterForm>
 
       <SectionCard id="leads-title" title="Applications and enquiries" description={capped ? `Showing the latest ${CAP}. Narrow the date range or filters to see older ones.` : undefined}>

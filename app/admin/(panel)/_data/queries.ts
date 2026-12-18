@@ -164,7 +164,7 @@ const sourceRows = (s: SourcesRaw): SourceRow[] =>
 export type SourcesResult = {
   /** Sorted by visitors desc (RPC order). */
   rows: SourceRow[];
-  /** Same shape as LOCATIONS in the mocks; hi = top row. */
+  /** hi = top row. */
   places: { district: string; towns: string; apps: number; hi: boolean }[];
   campaigns: { source: string; campaign: string; visitors: number; applications: number }[];
   cities: { city: string; region: string; n: number }[];
@@ -188,7 +188,7 @@ type BannerRaw = { id: string; name: string; type: string; starts_on: string; en
 const BANNER_TYPE: Record<string, string> = { welcome_popup: 'Welcome popup', announcement_bar: 'Announcement bar', corner_popup: 'Corner popup' };
 
 export type BannersResult = {
-  /** Banner shape of the mocks. `dates` is "Nov 26 – present" for open-ended banners. daysLive counts days live inside the range. */
+  /** `dates` is "Nov 26 – present" for open-ended banners. daysLive counts days live inside the range. */
   banners: Banner[];
   /** Total clicks / total views, percent (0 with no views). */
   avgCtr: number;
@@ -290,7 +290,7 @@ type ContentRaw = { pages: { path: string; views: number; avg_seconds: number | 
 const dur = (s: number | null) => (s == null ? '–' : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`);
 
 export type ContentResult = {
-  /** Display strings, same shape as PAGES in the mocks: p path, v views, t avg time, e exit rate. Top 25 by views. */
+  /** Display strings: p path, v views, t avg time, e exit rate. Top 25 by views. */
   pages: { p: string; v: string; t: string; e: string }[];
   empty: boolean;
 };

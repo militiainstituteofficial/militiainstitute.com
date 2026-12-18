@@ -11,6 +11,8 @@ import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 import { createPost, updatePost } from '@/app/admin/(panel)/blog/actions';
 import { slugify } from '@/app/admin/(panel)/blog/slug';
 import { istDate } from '@/app/admin/(panel)/_data/range';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
+import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
 const RichEditor = dynamic(() => import('@/app/admin/(panel)/blog/_components/RichEditor'), {
   ssr: false,
@@ -264,20 +266,13 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             {row(
               'status',
               'Status',
-              <select {...p('status')} value={v.status} onChange={(e) => set('status', e.target.value as Values['status'])}>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-              </select>,
+              <Select {...p('status')} value={v.status} onChange={(x) => set('status', x as Values['status'])} options={[{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]} />,
             )}
-            {row('date', 'Date', <input {...p('date')} type="date" value={v.date} onChange={(e) => set('date', e.target.value)} />)}
+            {row('date', 'Date', <DatePicker {...p('date')} value={v.date} onChange={(x) => set('date', x)} />)}
             {row(
               'category',
               'Category',
-              <select {...p('category')} value={v.category} onChange={(e) => set('category', e.target.value)}>
-                {CATEGORIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>,
+              <Select {...p('category')} value={v.category} onChange={(x) => set('category', x)} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />,
             )}
             {row('author', opt('Author'), <input {...p('author')} value={v.author} maxLength={80} placeholder="Militia" onChange={(e) => set('author', e.target.value)} />, '', 'Left blank, the post shows Militia.')}
           </section>

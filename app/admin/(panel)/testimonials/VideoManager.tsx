@@ -25,7 +25,7 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
   const shown = rows.filter((r) => r.published).length;
 
   return (
-    <section aria-labelledby="videos-h" className="space-y-4">
+    <section aria-labelledby="videos-h" className="space-y-5">
       <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
           <h2 id="videos-h" className="text-base font-semibold text-ink">Video testimonials</h2>
@@ -33,7 +33,7 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
             {shown} of {rows.length} shown. Paste a student&rsquo;s YouTube Short or video; it plays as a reel on the home and testimonials pages in this order. Optional: with none shown, the reels are hidden.
           </p>
         </div>
-        {canEdit && !adding && !failed && <button type="button" onClick={() => setAdding(true)} className={BTN_PRIMARY}>Add video</button>}
+        {canEdit && !adding && !failed && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>Add video</button>}
       </div>
 
       {adding && (
@@ -65,6 +65,7 @@ function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; la
     try {
       const res = await moveVideoTestimonial(row.id, dir);
       if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: `Moved ${label} ${dir < 0 ? 'up' : 'down'}` });
     } catch {
       sileo.error({ title: 'Could not move the video. Check your connection and try again.' });
     }
@@ -77,18 +78,20 @@ function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; la
 
   return (
     <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from YouTube */}
         <img src={`https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`} alt="" className="h-20 w-[45px] shrink-0 rounded-[10px] bg-mist object-cover" />
         <div className="min-w-0 flex-1">
-          <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
+          <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold text-ink">
             {label}
             {!row.published && <StatusTag tone="neutral">Hidden</StatusTag>}
           </h3>
           {!editing && <a href={watchUrl(row.videoId)} target="_blank" rel="noopener noreferrer" className={`mt-2 inline-block text-sm font-medium text-blue-deep underline ${FOCUS}`}>Watch on YouTube</a>}
         </div>
+        </div>
         {canEdit && !editing && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 md:shrink-0 md:justify-end max-sm:[&>button]:flex-1">
             <button type="button" onClick={() => move(-1)} disabled={pending || index === 0} aria-label={`Move ${label} up`} className={ICON_BTN}>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
@@ -141,7 +144,7 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: VideoIn
         {err('link')}
       </div>
       <Switch checked={v.published} disabled={pending} onChange={(published) => set({ published })} label="Show on site" />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
         <button type="submit" disabled={pending} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : id ? 'Save changes' : 'Add video'}</button>
         <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>

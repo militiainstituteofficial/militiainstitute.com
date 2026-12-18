@@ -6,8 +6,10 @@ import { navItemFor, RANGES, showsRange, type RangeKey } from '@/app/admin/_comp
 import { MobileNavButton } from '@/app/admin/(panel)/_components/AdminMobileNav';
 
 import { istToday, rangeQuery, resolveRange } from '@/app/admin/(panel)/_data/range';
-import { PendingBar, usePanelPending } from '@/app/admin/(panel)/_components/PanelPending';
+import { usePanelPending } from '@/app/admin/(panel)/_components/PanelPending';
 import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
+import ExportLink from '@/app/admin/(panel)/_components/ExportLink';
+import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
 function useRange() {
   const pathname = usePathname();
@@ -41,14 +43,14 @@ function useRange() {
   return { pathname, r, range: r.key, setRange, setDate };
 }
 
-const DATE_INPUT = `min-h-[36px] rounded-btn border border-line bg-white px-2 text-xs tabular-nums text-ink ${FOCUS}`;
+const DATE_INPUT = `min-h-[40px] min-w-0 flex-1 rounded-btn lg:min-h-[36px] lg:flex-none border border-line bg-white px-2 text-xs tabular-nums text-ink ${FOCUS}`;
 
 function CustomDates({ r, setDate, className }: { r: { from: string; to: string }; setDate: (n: 'from' | 'to', v: string) => void; className: string }) {
   return (
     <div className={`items-center gap-2 ${className}`}>
-      <input type="date" aria-label="From date" value={r.from} max={istToday()} onChange={(e) => setDate('from', e.target.value)} className={DATE_INPUT} />
+      <DatePicker aria-label="From date" value={r.from} max={istToday()} onChange={(v) => setDate('from', v)} className={DATE_INPUT} />
       <span aria-hidden="true" className="text-xs text-body">to</span>
-      <input type="date" aria-label="To date" value={r.to} max={istToday()} onChange={(e) => setDate('to', e.target.value)} className={DATE_INPUT} />
+      <DatePicker aria-label="To date" value={r.to} max={istToday()} onChange={(v) => setDate('to', v)} className={DATE_INPUT} />
     </div>
   );
 }
@@ -64,7 +66,7 @@ function RangeGroup({ range, setRange, className }: { range: RangeKey; setRange:
             type="button"
             onClick={() => setRange(key)}
             aria-pressed={on}
-            className={`min-h-[36px] whitespace-nowrap rounded-chip border px-2 text-xs sm:px-3 tabular-nums transition-[background-color,color,transform] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 ${FOCUS} ${
+            className={`min-h-[40px] rounded-chip border px-1 text-xs leading-tight sm:whitespace-nowrap sm:px-3 tabular-nums lg:min-h-[36px] lg:whitespace-nowrap transition-[background-color,color,transform] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 ${FOCUS} ${
               on
                 ? 'border-line bg-white font-semibold text-ink'
                 : 'border-transparent font-medium text-body hover:bg-white/60 hover:text-ink'
@@ -88,17 +90,13 @@ function ExportButton({ className }: { className: string }) {
   if (pathname === '/admin/audit') return null;
   const report = pathname === '/admin' ? 'overview' : pathname.split('/').pop();
   return (
-    <a
-      href={`/admin/export?report=${report}&${rangeQuery(r)}`}
-      download
-      className={`${BTN_SECONDARY} ${className}`}
-    >
+    <ExportLink href={`/admin/export?report=${report}&${rangeQuery(r)}`} className={`${BTN_SECONDARY} ${className}`}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M8 2v8M4.5 6.75L8 10.25l3.5-3.5M2.5 13h11" />
       </svg>
       <span className="sm:hidden">CSV</span>
       <span className="hidden sm:inline">Export CSV</span>
-    </a>
+    </ExportLink>
   );
 }
 
@@ -151,8 +149,10 @@ export default function AdminHeader() {
     <header
       ref={ref}
       aria-busy={pending}
-      className="sticky top-0 z-30 border-b border-line bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8"
+      className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-sm"
     >
+      {/* Same max width and gutters as <main>, so the title lines up with the page on wide screens. */}
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
       <div className="flex h-16 items-center gap-3">
         <MobileNavButton />
         <div className="min-w-0 flex-1">
@@ -169,7 +169,7 @@ export default function AdminHeader() {
           <MobileRangeRow />
         </Suspense>
       )}
-      <PendingBar />
+      </div>
     </header>
   );
 }

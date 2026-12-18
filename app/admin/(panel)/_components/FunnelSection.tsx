@@ -17,8 +17,8 @@ export default function FunnelSection({ data, range }: { data: FunnelResult; ran
   const drop = biggestDrop(steps);
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-6">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <KpiCard
           size="compact"
           label="Enrolment rate"
@@ -46,7 +46,7 @@ export default function FunnelSection({ data, range }: { data: FunnelResult; ran
         <FunnelChart steps={steps} />
       </SectionCard>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid gap-5 lg:grid-cols-2">
         <SectionCard id="by-course-h" title="Applications by course">
           {courses.length === 0 ? (
             <p className="text-sm text-body">No applications in this period.</p>
@@ -56,7 +56,7 @@ export default function FunnelSection({ data, range }: { data: FunnelResult; ran
               items={courses.map((c, i) => ({
                 label: c.name,
                 value: c.count,
-                display: `${c.count} (${c.share}%)`,
+                display: `${fmt(c.count)} (${c.share}%)`,
                 highlight: i === 0,
               }))}
             />
@@ -75,7 +75,7 @@ export default function FunnelSection({ data, range }: { data: FunnelResult; ran
                 mobile: 'primary',
                 render: (r) => (r.hi ? <StatusTag tone="accent">{r.label}</StatusTag> : r.label),
               },
-              { key: 'n', label: 'Count', align: 'right' },
+              { key: 'n', label: 'Count', align: 'right', render: (r) => fmt(r.n) },
               { key: 'share', label: `Share of ${totalApps}`, align: 'right', render: (r) => pct(r.n, totalApps, 0) },
             ]}
           />

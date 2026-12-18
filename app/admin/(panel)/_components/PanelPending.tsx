@@ -16,19 +16,6 @@ export function PendingProvider({ children }: { children: ReactNode }) {
 
 export const usePanelPending = () => useContext(PendingCtx);
 
-/** Thin indeterminate bar on the bottom edge of the sticky header. Parent must be `relative`/`sticky`. */
-export function PendingBar() {
-  const { pending } = usePanelPending();
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden transition-opacity duration-200 ${pending ? 'opacity-100' : 'opacity-0'}`}
-    >
-      <div className="h-full w-2/5 bg-blue motion-safe:animate-indeterminate" />
-    </div>
-  );
-}
-
 /** <main> that dims stale content while a same-route update is in flight. */
 export function PanelMain({ children }: { children: ReactNode }) {
   const { pending } = usePanelPending();
@@ -37,7 +24,7 @@ export function PanelMain({ children }: { children: ReactNode }) {
       id="admin-main"
       tabIndex={-1}
       aria-busy={pending}
-      className={`flex-1 p-4 sm:p-6 lg:p-8 pb-8 max-w-[1320px] w-full mx-auto focus:outline-none transition-opacity duration-200 ${pending ? 'opacity-60' : ''}`}
+      className={`flex-1 p-4 sm:p-6 lg:p-8 max-w-[1320px] w-full mx-auto focus:outline-none transition-opacity duration-200 ${pending ? 'opacity-60' : ''}`}
     >
       {children}
     </main>
