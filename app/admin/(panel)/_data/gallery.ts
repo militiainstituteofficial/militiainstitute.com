@@ -30,3 +30,11 @@ export function splitBulk<T extends { name: string; type: string }>(files: T[], 
   const accepted = files.filter((f) => f.type.startsWith('image/')).slice(0, max);
   return { accepted, skipped: files.length - accepted.length };
 }
+
+const PHOTO_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ids for a bulk delete: unique UUIDs, or null if the input is not a list of 1–200 UUIDs. */
+export function cleanPhotoIds(v: unknown): string[] | null {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 200) return null;
+  return v.every((id) => typeof id === 'string' && PHOTO_ID.test(id)) ? [...new Set<string>(v)] : null;
+}

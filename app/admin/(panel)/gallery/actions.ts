@@ -7,7 +7,7 @@ import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { DENIED, UUID, isWebp, str } from '@/app/admin/(panel)/_data/action-utils';
 import { MAX_PHOTO_BYTES } from '@/app/admin/(panel)/_data/constants';
-import { validateGallery, type GalleryField } from '@/app/admin/(panel)/_data/gallery';
+import { cleanPhotoIds, validateGallery, type GalleryField } from '@/app/admin/(panel)/_data/gallery';
 
 export type GalleryResult = { ok: true } | { error: string; fieldErrors?: Partial<Record<GalleryField, string>> };
 
@@ -71,6 +71,22 @@ export async function deleteGalleryPhoto(id: string): Promise<GalleryResult> {
   if (data) {
     await db.storage.from(GALLERY_BUCKET).remove([data.path]);
     await logAudit(me, { action: 'gallery.delete', targetType: 'gallery', targetId: id, targetLabel: data.caption || data.alt });
+  }
+  return done();
+}
+
+/** Deletes several photos at once: one DB delete, one storage remove, one audit entry per photo. */
+export async function deleteGalleryPhotos(ids: string[]): Promise<GalleryResult> {
+  const me = await requireSection('gallery');
+  if (!me) return DENIED;
+  const clean = cleanPhotoIds(ids);
+  if (!clean) return { error: 'Could not delete these photos.' };
+  const db = adminClient();
+  const { data, error } = await db.from('gallery_photos').delete().in('id', clean).select('id, path, caption, alt');
+  if (error) return { error: 'Could not delete these photos.' };
+  if (data?.length) {
+    await db.storage.from(GALLERY_BUCKET).remove(data.map((r) => r.path));
+    await Promise.all(data.map((r) => logAudit(me, { action: 'gallery.delete', targetType: 'gallery', targetId: r.id, targetLabel: r.caption || r.alt })));
   }
   return done();
 }

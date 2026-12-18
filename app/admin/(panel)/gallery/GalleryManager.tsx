@@ -2,17 +2,18 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react';
 import { sileo } from 'sileo';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import FieldError, { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Select from '@/app/admin/(panel)/_components/ui/Select';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
+import Checkbox from '@/app/admin/(panel)/_components/ui/Checkbox';
 import { toWebp } from '@/app/admin/(panel)/_components/image';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { GALLERY_CATEGORIES, MAX_BULK, altFromFilename, splitBulk, validateGallery, type GalleryField } from '@/app/admin/(panel)/_data/gallery';
-import { deleteGalleryPhoto, moveGalleryPhoto, saveGalleryPhoto } from '@/app/admin/(panel)/gallery/actions';
+import { deleteGalleryPhoto, deleteGalleryPhotos, moveGalleryPhoto, saveGalleryPhoto } from '@/app/admin/(panel)/gallery/actions';
 
 export type GalleryRow = { id: string; url: string; caption: string; alt: string; category: string; published: boolean; width: number; height: number };
 type Values = { caption: string; alt: string; category: string; published: boolean };
@@ -26,6 +27,16 @@ export default function GalleryManager({ rows, failed }: { rows: GalleryRow[]; f
   const canEdit = useCanEdit('gallery');
   const [adding, setAdding] = useState<null | 'one' | 'bulk'>(null);
   const shown = rows.filter((r) => r.published).length;
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Ids of photos that no longer exist (deleted elsewhere) drop out of the selection.
+  const selected = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
+  const toggle = (id: string, on: boolean) => setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+  const removeSelected = async () => {
+    const res = await deleteGalleryPhotos(selected);
+    if ('error' in res) { sileo.error({ title: res.error }); return; }
+    setPicked(new Set());
+    sileo.success({ title: `${selected.length} photo${selected.length === 1 ? '' : 's'} deleted` });
+  };
 
   return (
     <section aria-labelledby="gallery-h" className="space-y-5">
@@ -56,15 +67,33 @@ export default function GalleryManager({ rows, failed }: { rows: GalleryRow[]; f
       ) : rows.length === 0 && !adding ? (
         <EmptyState title="No photos yet" hint="The Gallery page shows “Photos coming soon” until you add one." />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map((r, i) => <Item key={r.id} row={r} index={i} count={rows.length} canEdit={canEdit} />)}
-        </ul>
+        <>
+          {canEdit && rows.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Checkbox
+                checked={selected.length === rows.length}
+                onChange={(on) => setPicked(new Set(on ? rows.map((r) => r.id) : []))}
+                label="Select all"
+              />
+              <span aria-live="polite" className="text-sm text-body">{selected.length ? `${selected.length} selected` : ''}</span>
+              {selected.length > 0 && (
+                <>
+                  <button type="button" onClick={() => setPicked(new Set())} className={BTN_SECONDARY}>Clear</button>
+                  <ConfirmDelete name={`${selected.length} photo${selected.length === 1 ? '' : 's'}`} what="selection" onConfirm={removeSelected} triggerClassName={BTN_DANGER} />
+                </>
+              )}
+            </div>
+          )}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {rows.map((r, i) => <Item key={r.id} row={r} index={i} count={rows.length} canEdit={canEdit} selected={picked.has(r.id)} onSelect={(on) => toggle(r.id, on)} />)}
+          </ul>
+        </>
       )}
     </section>
   );
 }
 
-function Item({ row, index, count, canEdit }: { row: GalleryRow; index: number; count: number; canEdit: boolean }) {
+function Item({ row, index, count, canEdit, selected, onSelect }: { row: GalleryRow; index: number; count: number; canEdit: boolean; selected: boolean; onSelect: (on: boolean) => void }) {
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const name = row.caption || row.alt;
@@ -85,12 +114,13 @@ function Item({ row, index, count, canEdit }: { row: GalleryRow; index: number; 
   };
 
   return (
-    <li className={`${CARD} flex flex-col overflow-hidden ${editing ? 'sm:col-span-2' : ''} ${pending ? 'opacity-60' : ''}`}>
+    <li className={`${CARD} flex flex-col overflow-hidden ${editing ? 'sm:col-span-2' : ''} ${pending ? 'opacity-60' : ''} ${selected ? 'ring-2 ring-blue' : ''}`}>
       <div className="aspect-[4/3] w-full overflow-hidden bg-lab">
         {/* eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail */}
         <img src={row.url} alt={row.alt} width={row.width} height={row.height} loading="lazy" className="size-full object-cover" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
+        {canEdit && !editing && <Checkbox checked={selected} onChange={onSelect} disabled={pending} label={<span>Select<span className="sr-only"> photo {name}</span></span>} className="-my-2" />}
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold text-ink">{name}</h3>
           {row.caption && <p className="break-words text-sm text-body">{row.alt}</p>}

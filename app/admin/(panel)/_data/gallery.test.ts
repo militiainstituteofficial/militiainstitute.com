@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error node needs the .ts extension; tsc (bundler resolution) accepts it only with allowImportingTsExtensions
-import { validateGallery, altFromFilename, splitBulk, MAX_BULK } from './gallery.ts';
+import { validateGallery, altFromFilename, splitBulk, MAX_BULK, cleanPhotoIds } from './gallery.ts';
 
 const good = { caption: 'The lab', alt: 'Students at benches', category: 'Lab', width: 1600, height: 1067 };
 
@@ -43,4 +43,16 @@ test('splitBulk keeps images up to the limit and counts the rest as skipped', ()
   assert.equal(splitBulk(many).skipped, 3);
   assert.deepEqual(splitBulk(many, 2).accepted.length, 2);
   assert.deepEqual(splitBulk([img('a')], 0), { accepted: [], skipped: 1 });
+});
+
+test('cleanPhotoIds accepts a list of photo ids and drops duplicates', () => {
+  const a = '11111111-1111-4111-8111-111111111111', b = '22222222-2222-4222-8222-222222222222';
+  assert.deepEqual(cleanPhotoIds([a, b, a]), [a, b]);
+});
+
+test('cleanPhotoIds rejects anything that is not a non-empty list of ids', () => {
+  const a = '11111111-1111-4111-8111-111111111111';
+  for (const v of [undefined, null, a, [], [a, 'nope'], [a, 42], Array.from({ length: 201 }, () => a)]) {
+    assert.equal(cleanPhotoIds(v), null, JSON.stringify(v)?.slice(0, 40));
+  }
 });
