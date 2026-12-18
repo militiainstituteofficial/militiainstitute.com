@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { sileo } from 'sileo';
-import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req, RequiredNote } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
 import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 import { createPost, updatePost } from '@/app/admin/(panel)/blog/actions';
@@ -173,7 +173,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
           </a>
         )}
       </div>
-      <p className="text-sm text-body">Fields are required unless marked optional.</p>
+      <RequiredNote />
       {formErr && (
         <p role="alert" className="rounded-btn border border-error bg-error-bg p-3 text-sm font-semibold text-error">
           {formErr}
@@ -183,8 +183,8 @@ export default function PostEditor({ post }: { post?: PostRow }) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className={`${box} space-y-5`}>
           <div>
-            <label htmlFor={`${uid}-title`} className="sr-only">
-              Title
+            <label htmlFor={`${uid}-title`} className={LABEL}>
+              Title<Req />
             </label>
             <input
               {...p('title')}
@@ -208,7 +208,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             <div id={`${uid}-slug-box`} hidden={!slugOpen && !errs.slug}>
               {row(
                 'slug',
-                'Slug',
+                <>Slug<Req /></>,
                 <input
                   {...p('slug')}
                   value={v.slug}
@@ -225,7 +225,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span id={`${uid}-body`} className="mr-auto text-sm font-medium text-ink">
-                Body{v.status === 'draft' && <span className="font-normal text-body"> (optional for drafts)</span>}
+                Body{v.status === 'draft' ? <span className="font-normal text-body"> (optional for drafts)</span> : <Req />}
               </span>
               <button type="button" onClick={() => {
                   setMd((m) => !m);
@@ -265,13 +265,13 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             </h3>
             {row(
               'status',
-              'Status',
+              <>Status<Req /></>,
               <Select {...p('status')} value={v.status} onChange={(x) => set('status', x as Values['status'])} options={[{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]} />,
             )}
-            {row('date', 'Date', <DatePicker {...p('date')} value={v.date} onChange={(x) => set('date', x)} />)}
+            {row('date', <>Date<Req /></>, <DatePicker {...p('date')} value={v.date} onChange={(x) => set('date', x)} />)}
             {row(
               'category',
-              'Category',
+              <>Category<Req /></>,
               <Select {...p('category')} value={v.category} onChange={(x) => set('category', x)} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />,
             )}
             {row('author', opt('Author'), <input {...p('author')} value={v.author} maxLength={80} placeholder="Militia" onChange={(e) => set('author', e.target.value)} />, '', 'Left blank, the post shows Militia.')}
@@ -283,7 +283,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             {row('cover_image', opt('Cover image URL'), <input {...p('cover_image')} type="url" inputMode="url" maxLength={1000} value={v.cover_image} onChange={(e) => set('cover_image', e.target.value)} />)}
             {row(
               'cover_alt',
-              v.cover_image.trim() ? 'Cover image alt text' : opt('Cover image alt text'),
+              v.cover_image.trim() ? <>Cover image alt text<Req /></> : opt('Cover image alt text'),
               <input {...p('cover_alt')} required={!!v.cover_image.trim()} value={v.cover_alt} maxLength={300} onChange={(e) => set('cover_alt', e.target.value)} />,
               '',
               'Describes the image for people who can’t see it. Required when there is a cover image.',

@@ -6,7 +6,7 @@ import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, 
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
-import FieldError, { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req, RequiredNote, fieldErrors, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Select from '@/app/admin/(panel)/_components/ui/Select';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import Checkbox from '@/app/admin/(panel)/_components/ui/Checkbox';
@@ -180,11 +180,15 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
     }
   }
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (id === null && !pick) {
-      setErrors({ photo: 'Choose a photo.' });
-      sileo.error({ title: 'Choose a photo first.' });
+    const form = e.currentTarget;
+    const next = validateGallery({ ...v, caption: v.caption.trim(), alt: v.alt.trim(), width: pick?.w ?? 0, height: pick?.h ?? 0 }, false);
+    if (id === null && !pick) next.photo = 'Choose a photo.';
+    setErrors(next);
+    if (Object.keys(next).length) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
       return;
     }
     start(async () => {
@@ -196,6 +200,7 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
         if ('error' in res) {
           setErrors(res.fieldErrors ?? {});
           sileo.error({ title: res.error });
+          focusFirstInvalid(form);
           return;
         }
         sileo.success({ title: id ? 'Photo saved' : 'Photo added' });
@@ -209,10 +214,11 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
   const { err, a11y } = fieldErrors(uid, errors);
 
   return (
-    <form onSubmit={submit} className={`grid gap-4 ${id === null ? 'mt-4 border-t border-line pt-4' : ''}`}>
+    <form onSubmit={submit} noValidate className={`grid gap-4 ${id === null ? 'mt-4 border-t border-line pt-4' : ''}`}>
+      <RequiredNote />
       {id === null && (
         <fieldset className="min-w-0" aria-describedby={errors.photo ? `${uid}-photo-e` : undefined}>
-          <legend className={LABEL}>Photo</legend>
+          <legend className={LABEL}>Photo<Req /></legend>
           <div className="flex flex-wrap items-center gap-4">
             <div className="grid aspect-[4/3] w-48 place-items-center overflow-hidden rounded-btn border border-line bg-lab text-sm text-body">
               {pick
@@ -230,7 +236,7 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
         </fieldset>
       )}
       <div>
-        <label htmlFor={`${uid}-alt`} className={`${LABEL} flex justify-between`}>Alt text <span className="font-normal tabular-nums text-body">{v.alt.length}/200</span></label>
+        <label htmlFor={`${uid}-alt`} className={`${LABEL} flex justify-between`}><span>Alt text<Req /></span> <span className="font-normal tabular-nums text-body">{v.alt.length}/200</span></label>
         <input id={`${uid}-alt`} type="text" required maxLength={200} value={v.alt} disabled={off} placeholder="What the photo shows, for screen readers" onChange={(e) => set({ alt: e.target.value })} {...a11y('alt')} className={INPUT} />
         {err('alt')}
       </div>
@@ -240,7 +246,7 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
         {err('caption')}
       </div>
       <div>
-        <label htmlFor={`${uid}-cat`} className={LABEL}>Category</label>
+        <label htmlFor={`${uid}-cat`} className={LABEL}>Category<Req /></label>
         <Select id={`${uid}-cat`} value={v.category} onChange={(category) => set({ category })} options={CATEGORY_OPTIONS} disabled={off} {...a11y('category')} className={INPUT} />
         {err('category')}
       </div>
@@ -289,13 +295,14 @@ function BulkForm({ onDone }: { onDone: () => void }) {
     });
   }
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const todo = items.filter((q) => q.blob);
     const fes = todo.map((q) => validateGallery({ caption: q.caption, alt: q.alt, category, width: q.w, height: q.h }, true));
     if (fes.some((f) => Object.keys(f).length)) {
       todo.forEach((q, i) => patch(q.id, { fe: fes[i] }));
       sileo.error({ title: 'Add alt text to every photo first.' });
+      focusFirstInvalid(e.currentTarget);
       return;
     }
     setBusy(true);
@@ -325,7 +332,8 @@ function BulkForm({ onDone }: { onDone: () => void }) {
   const full = items.length >= MAX_BULK;
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 border-t border-line pt-4">
+      <RequiredNote />
       <div
         onDragOver={(e) => { e.preventDefault(); if (!busy && !full) setOver(true); }}
         onDragLeave={() => setOver(false)}
@@ -361,7 +369,7 @@ function BulkForm({ onDone }: { onDone: () => void }) {
                   {q.blob && (
                     <>
                       <div>
-                        <label htmlFor={`${uid}-${q.id}-alt`} className={LABEL}>Alt text</label>
+                        <label htmlFor={`${uid}-${q.id}-alt`} className={LABEL}>Alt text<Req /></label>
                         <input id={`${uid}-${q.id}-alt`} type="text" required maxLength={200} value={q.alt} disabled={busy} placeholder="What the photo shows, for screen readers" onChange={(e) => patch(q.id, { alt: e.target.value })} {...a11y('alt')} className={INPUT} />
                         {err('alt')}
                       </div>
@@ -381,7 +389,7 @@ function BulkForm({ onDone }: { onDone: () => void }) {
       )}
 
       <div>
-        <label htmlFor={`${uid}-cat`} className={LABEL}>Category for all photos</label>
+        <label htmlFor={`${uid}-cat`} className={LABEL}>Category for all photos<Req /></label>
         <Select id={`${uid}-cat`} value={category} onChange={setCategory} options={CATEGORY_OPTIONS} disabled={busy} className={INPUT} />
       </div>
       <Switch checked={published} disabled={busy} onChange={setPublished} label="Show on site" />

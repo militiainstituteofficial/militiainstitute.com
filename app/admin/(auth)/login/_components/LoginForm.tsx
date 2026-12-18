@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase/client';
-import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req, RequiredNote, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { BTN_PRIMARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 
 export default function LoginForm() {
@@ -21,22 +21,27 @@ export default function LoginForm() {
   const shakeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(shakeTimer.current), []);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setError('');
     const emptyEmail = !email.trim();
+    const badEmail = !emptyEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
     const emptyPassword = !password;
 
-    if (emptyEmail || emptyPassword) {
-      setFieldError({ email: emptyEmail, password: emptyPassword });
-      setShake({ email: emptyEmail, password: emptyPassword });
+    if (emptyEmail || badEmail || emptyPassword) {
+      setFieldError({ email: emptyEmail || badEmail, password: emptyPassword });
+      setShake({ email: emptyEmail || badEmail, password: emptyPassword });
       const msg =
         emptyEmail && emptyPassword
           ? 'Enter your email and password.'
           : emptyEmail
             ? 'Enter your email address.'
-            : 'Enter your password.';
+            : badEmail
+              ? 'Enter a valid email address.'
+              : 'Enter your password.';
       setError(msg);
+      focusFirstInvalid(form);
       clearTimeout(shakeTimer.current);
       shakeTimer.current = setTimeout(() => setShake({ email: false, password: false }), 400);
       return;
@@ -62,9 +67,10 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <RequiredNote />
       <div>
         <label htmlFor="admin-email" className={LABEL}>
-          Email address
+          Email address<Req />
         </label>
         <input
           id="admin-email"
@@ -86,7 +92,7 @@ export default function LoginForm() {
 
       <div>
         <label htmlFor="admin-password" className={LABEL}>
-          Password
+          Password<Req />
         </label>
         <div className={`relative ${shake.password ? 'motion-safe:animate-shake' : ''}`}>
           <input

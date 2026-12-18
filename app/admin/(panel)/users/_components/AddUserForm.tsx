@@ -3,7 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react';
 import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
-import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req, RequiredNote, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import SectionPicker from '@/app/admin/(panel)/users/_components/SectionPicker';
 import { createUser } from '@/app/admin/(panel)/users/actions';
 import Select from '@/app/admin/(panel)/_components/ui/Select';
@@ -27,19 +27,27 @@ export default function AddUserForm() {
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const email = String(fd.get('email') ?? '').trim();
     const next: typeof errors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email address.';
-    if (password.length < 12) next.password = 'Use at least 12 characters.';
+    if (!email) next.email = 'Enter an email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email address.';
+    if (!password) next.password = 'Enter a temporary password.';
+    else if (password.length < 12) next.password = 'Use at least 12 characters.';
     setErrors(next);
-    if (next.email || next.password) return;
+    if (next.email || next.password) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
     start(async () => {
       try {
         const res = await createUser(email, password, role, sections);
         if ('error' in res) {
           setErrors(res.field ? { [res.field]: res.error } : { form: res.error });
-          if (!res.field) sileo.error({ title: res.error });
+          sileo.error({ title: res.field ? 'Fix the highlighted fields.' : res.error });
+          if (res.field) focusFirstInvalid(form);
           return;
         }
         sileo.success({ title: 'User added' });
@@ -56,8 +64,9 @@ export default function AddUserForm() {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+      <div className="sm:col-span-2"><RequiredNote /></div>
       <div className="min-w-0">
-        <label htmlFor={`${uid}-email`} className={LABEL}>Email</label>
+        <label htmlFor={`${uid}-email`} className={LABEL}>Email<Req /></label>
         <input
           id={`${uid}-email`}
           name="email"
@@ -72,7 +81,7 @@ export default function AddUserForm() {
         <FieldError id={`${uid}-email-err`} text={errors.email} />
       </div>
       <div className="min-w-0">
-        <label htmlFor={`${uid}-role`} className={LABEL}>Access</label>
+        <label htmlFor={`${uid}-role`} className={LABEL}>Access<Req /></label>
         <Select id={`${uid}-role`} value={role} onChange={setRole} className={INPUT} options={[{ value: 'viewer', label: 'Viewer (read only)' }, { value: 'editor', label: 'Editor (changes only chosen sections)' }, { value: 'admin', label: 'Admin (can change everything)' }]} />
       </div>
       {role === 'editor' && (
@@ -81,7 +90,7 @@ export default function AddUserForm() {
         </div>
       )}
       <div className="sm:col-span-2">
-        <label htmlFor={`${uid}-pw`} className={LABEL}>Temporary password</label>
+        <label htmlFor={`${uid}-pw`} className={LABEL}>Temporary password<Req /></label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id={`${uid}-pw`}

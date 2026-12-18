@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { submitLead, type FormState } from '@/app/application/actions';
 import { courses } from '@/app/courses/data';
-import { DISTRICTS } from '@/app/application/fields';
+import { DISTRICTS, validateLead } from '@/app/application/fields';
 import Icon from '@/app/components/Icon';
 import { waLink } from '@/app/data';
 
@@ -52,21 +52,40 @@ function Chevron() {
   );
 }
 
+// A dropped connection makes the server action throw; show a readable message instead of the error page.
+async function send(prev: FormState, fd: FormData): Promise<FormState> {
+  try { return await submitLead(prev, fd); } catch { return { ok: false, message: 'Could not reach the server. Check your internet connection and try again, or message us on WhatsApp.' }; }
+}
+
 export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'application' | 'enquiry'; course: string; courseSlug?: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(submitLead, { ok: false });
+  const [state, action, pending] = useActionState<FormState, FormData>(send, { ok: false });
   // Controlled so a failed submit does not clear what the visitor typed (React resets uncontrolled forms).
   const [v, setV] = useState({ name: '', phone: '', course, district: '', town: '', message: '' });
   const [consent, setConsent] = useState(false);
+  // Errors on screen: from the browser check below or the server's reply; editing a field clears its error.
+  const [err, setErr] = useState<Record<string, string>>({});
+  const focusField = (k: string) => (document.getElementById(k) ?? document.querySelector<HTMLInputElement>(`[name="${k}"]`))?.focus();
+  useEffect(() => { setErr(state.errors ?? {}); }, [state]);
   const submitLabel = kind === 'enquiry' ? 'Send enquiry' : 'Submit application';
   const doneRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (state.ok) doneRef.current?.focus(); }, [state.ok]);
   // After a failed submit, take keyboard and screen-reader users to the first problem.
   useEffect(() => {
     const first = Object.keys(state.errors ?? {})[0];
-    if (first) (document.getElementById(first) ?? document.querySelector<HTMLInputElement>(`[name="${first}"]`))?.focus();
+    if (first) focusField(first);
   }, [state.errors]);
-  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
-  const err = state.errors ?? {};
+  const clear = (k: string) => setErr(({ [k]: _, ...rest }) => rest);
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setV((p) => ({ ...p, [k]: e.target.value })); clear(k); };
+  // Same rules as the server action, so mistakes are caught without a round trip. The server still re-checks.
+  const check = (e: React.FormEvent<HTMLFormElement>) => {
+    const errors = validateLead({ ...v, kind }).errors;
+    if (!consent) errors.consent = 'Please agree so we can contact you.';
+    const first = Object.keys(errors)[0];
+    if (!first) return;
+    e.preventDefault();
+    setErr(errors);
+    focusField(first);
+  };
   const a11y = (k: string, hint = false) => {
     const ids = [hint ? `${k}-hint` : '', err[k] ? `${k}-err` : ''].filter(Boolean).join(' ');
     return { id: k, name: k, 'aria-invalid': !!err[k] || undefined, 'aria-describedby': ids || undefined };
@@ -101,7 +120,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
         ))}
       </nav>
 
-      <form action={action} noValidate className="mt-8 grid gap-8" aria-describedby={state.message ? 'form-msg' : undefined}>
+      <form action={action} onSubmit={check} noValidate className="mt-8 grid gap-8" aria-describedby={state.message ? 'form-msg' : undefined}>
         <input type="hidden" name="kind" value={kind} />
         {/* Honeypot: hidden from people and assistive tech. */}
         <div aria-hidden="true" className="sr-only">
@@ -166,7 +185,7 @@ export default function ApplicationForm({ kind, course, courseSlug }: { kind: 'a
 
         <div>
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-base text-body">
-            <input type="checkbox" name="consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} required aria-invalid={!!err.consent || undefined} aria-describedby={err.consent ? 'consent-err' : undefined} className="mt-0.5 size-6 flex-none cursor-pointer accent-blue" />
+            <input type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear('consent'); }} required aria-invalid={!!err.consent || undefined} aria-describedby={err.consent ? 'consent-err' : undefined} className="mt-0.5 size-6 flex-none cursor-pointer accent-blue" />
             <span>I agree that Militia may store my name, phone number and details above, and contact me about this {kind === 'enquiry' ? 'enquiry' : 'application'}. They are used only for that purpose.<Req /></span>
           </label>
           {err.consent && <ErrorText id="consent-err">{err.consent}</ErrorText>}

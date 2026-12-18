@@ -113,6 +113,21 @@
   --radius-card: 10px;
 }
 
+/* Toasts (sileo): white card in the site palette; state tones dark enough to read on white (all >= 4.5:1). */
+[data-sileo-toast] {
+  --sileo-state-success: #067647;
+  --sileo-state-error: #B42318;
+  --sileo-state-warning: #B54708;
+  --sileo-state-info: #2E7596;
+  --sileo-state-action: #2E7596;
+  --sileo-state-loading: #475569;
+  font-family: var(--font-sans);
+}
+/* The card is an SVG shape, so a hairline + soft shadow via drop-shadow keeps it visible on white and slate panels. */
+[data-sileo-toast] [data-sileo-svg] { filter: drop-shadow(0 0 0.5px rgb(15 23 42 / 0.45)) drop-shadow(0 6px 16px rgb(15 23 42 / 0.12)); }
+/* sileo capitalises every word of the title; ours are sentences. */
+[data-sileo-toast] [data-sileo-title] { text-transform: none; } /* extra specificity: sileo injects its CSS after ours */
+
 /* Admin range slider: still a native input (keyboard, a11y), themed track and thumb. */
 .admin-range {
   -webkit-appearance: none;
