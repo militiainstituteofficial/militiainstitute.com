@@ -19,3 +19,18 @@ export function fieldErrors<K extends string>(prefix: string, errors: Partial<Re
     a11y: (k: K) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${prefix}-${k}-e` : undefined }),
   };
 }
+
+/** Required-field marker after a label's text, like the public form's. Inputs keep native `required` or aria-required, so screen readers announce it. */
+export function Req() {
+  return <span aria-hidden="true" className="ml-0.5 text-error">*</span>;
+}
+
+/** One-line hint at the top of a form that has required fields. */
+export function RequiredNote() {
+  return <p className="text-sm text-body">Fields marked <Req /><span className="sr-only">with an asterisk</span> are required.</p>;
+}
+
+/** Focuses the first field marked invalid; call it right after setting errors (waits one frame for the re-render). */
+export function focusFirstInvalid(root: ParentNode = document) {
+  requestAnimationFrame(() => root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+}

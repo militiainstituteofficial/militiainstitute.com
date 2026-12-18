@@ -5,7 +5,7 @@ import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
-import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import { Req, RequiredNote, fieldErrors, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { toWebp } from '@/app/admin/(panel)/_components/image';
 import { istToday } from '@/app/admin/(panel)/_data/range';
@@ -140,20 +140,27 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
   // Same rules as saveEvent: upcoming events (today or later) need a start time, and an end time needs a start before it.
   const upcoming = !!date && date >= istToday();
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     const next: Errors = {};
+    if (!title.trim()) next.title = 'Enter a title.';
+    if (!date) next.date = 'Choose a date.';
     if (!start && upcoming) next.start = 'Upcoming events need a start time.';
     if (end && (!start || end <= start)) next.end = 'End time must be after the start time.';
     setErrors(next);
-    if (next.start || next.end) return;
+    if (Object.keys(next).length) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
     startSave(async () => {
       const f = new FormData();
       f.set('title', title); f.set('type', type); f.set('date', date); f.set('start', start); f.set('end', end); f.set('fee', fee); f.set('summary', summary); f.set('videos', videos);
       for (const p of photos) p.path ? f.append('keep', p.path) : f.append('file', p.blob!, 'photo.webp');
       try {
         const res = await saveEvent(initial.id || null, f);
-        if ('error' in res) { setErrors(res.fieldErrors ?? {}); sileo.error({ title: res.error }); return; }
+        if ('error' in res) { setErrors(res.fieldErrors ?? {}); sileo.error({ title: res.error }); focusFirstInvalid(form); return; }
         sileo.success({ title: initial.id ? 'Event saved' : 'Event added' });
         onDone();
       } catch {
@@ -165,27 +172,28 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
   const { err, a11y } = fieldErrors(uid, errors);
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 border-t border-line pt-4">
+      <RequiredNote />
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
         <div>
-          <label htmlFor={`${uid}-t`} className={LABEL}>Title</label>
+          <label htmlFor={`${uid}-t`} className={LABEL}>Title<Req /></label>
           <input id={`${uid}-t`} type="text" required maxLength={120} autoFocus value={title} disabled={off} onChange={(e) => setTitle(e.target.value)} {...a11y('title')} className={INPUT} />
           {err('title')}
         </div>
         <div>
-          <label htmlFor={`${uid}-ty`} className={LABEL}>Type</label>
+          <label htmlFor={`${uid}-ty`} className={LABEL}>Type<Req /></label>
           <Select id={`${uid}-ty`} value={type} disabled={off} onChange={(v) => setType(v as EventType)} options={EVENT_TYPES.map((t) => ({ value: t, label: t }))} {...a11y('type')} className={INPUT} />
           {err('type')}
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor={`${uid}-d`} className={LABEL}>Date</label>
+          <label htmlFor={`${uid}-d`} className={LABEL}>Date<Req /></label>
           <DatePicker id={`${uid}-d`} required value={date} disabled={off} onChange={setDate} {...a11y('date')} className={`${INPUT} tabular-nums`} />
           {err('date')}
         </div>
         <div>
-          <label htmlFor={`${uid}-st`} className={LABEL}>Start time <span className="font-normal text-body">(IST)</span></label>
+          <label htmlFor={`${uid}-st`} className={LABEL}>Start time{upcoming && <Req />} <span className="font-normal text-body">(IST{upcoming ? '' : ', optional'})</span></label>
           <input id={`${uid}-st`} type="time" required={upcoming} value={start} disabled={off} onChange={(e) => setStart(e.target.value)} {...a11y('start')} className={`${INPUT} tabular-nums`} />
           {err('start')}
         </div>

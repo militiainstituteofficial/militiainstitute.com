@@ -81,7 +81,7 @@ export async function saveEvent(id: string | null, form: FormData): Promise<Even
   let saved: string;
   if (id) {
     const { data, error } = await db.from('event_listings').update(row).eq('id', id).select('id').maybeSingle();
-    if (error || !data) { await dropNew(); return { error: data ? 'Could not save this event.' : 'This event no longer exists.' }; }
+    if (error || !data) { if (error) console.error('saveEvent update', error); await dropNew(); return { error: data ? 'Could not save this event.' : 'This event no longer exists.' }; }
     saved = id;
   } else {
     // The slug is set once, so links to the event page keep working after edits. A clash gets a short suffix.
@@ -89,7 +89,7 @@ export async function saveEvent(id: string | null, form: FormData): Promise<Even
     const { data: clash } = await db.from('event_listings').select('id').eq('slug', slug).maybeSingle();
     if (clash) slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`;
     const { data, error } = await db.from('event_listings').insert({ ...row, slug }).select('id').single();
-    if (error) { await dropNew(); return { error: 'Could not add this event.' }; }
+    if (error) { console.error('saveEvent insert', error); await dropNew(); return { error: 'Could not add this event.' }; }
     saved = data.id;
   }
   // Photos removed in this edit are no longer used anywhere.

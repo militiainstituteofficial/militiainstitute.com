@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type P
 import { sileo } from 'sileo';
 import { PHOTO_DEFAULTS } from '@/app/lib/banners';
 import BannerImage from '@/app/components/BannerImage';
-import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { clamp, cropKey, round, toWebp, useDrag } from '@/app/admin/(panel)/_components/image';
 import { BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 
@@ -100,7 +100,7 @@ export default function PhotoField({ banner, id, value, onChange, disabled, erro
       {note && <p id={`${id}-ph-n`} role="status" className="text-sm text-body">Note: {note}</p>}
       {custom && banner === 'welcome-popup' && (
         <div className="max-w-xl">
-          <label htmlFor={`${id}-alt`} className={LABEL}>Photo description</label>
+          <label htmlFor={`${id}-alt`} className={LABEL}>Photo description<Req /></label>
           <input id={`${id}-alt`} type="text" maxLength={200} required value={value.alt} placeholder="For example: Students repairing phones in the lab" disabled={disabled} onChange={(e) => set({ alt: e.target.value })}
             aria-invalid={altError ? true : undefined} aria-describedby={altError ? `${id}-alt-e` : undefined} className={INPUT} />
           <FieldError id={`${id}-alt-e`} text={altError} />

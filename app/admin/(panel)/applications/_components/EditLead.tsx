@@ -3,10 +3,10 @@
 import { useId, useRef, useState } from 'react';
 import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
-import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
+import FieldError, { Req, RequiredNote, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { updateLead } from '@/app/admin/(panel)/applications/actions';
 import { courses } from '@/app/courses/data';
-import { DISTRICTS } from '@/app/application/fields';
+import { DISTRICTS, validateLead } from '@/app/application/fields';
 import type { Lead } from '@/app/admin/(panel)/applications/_components/LeadsTable';
 import Select from '@/app/admin/(panel)/_components/ui/Select';
 
@@ -24,17 +24,26 @@ export default function EditLead({ lead }: { lead: Lead }) {
   const close = () => { if (!busy) ref.current?.close(); };
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
-  const save = async (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setBusy(true);
-    setErrs({});
+    const form = e.currentTarget;
     setFormErr('');
+    // Same rules as updateLead, so mistakes show before the round trip.
+    const { errors } = validateLead(v, lead.course ?? undefined);
+    setErrs(errors);
+    if (Object.keys(errors).length) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
+    setBusy(true);
     try {
       const res = await updateLead(lead.id, v);
       if ('error' in res) {
         setErrs(res.fieldErrors ?? {});
         setFormErr(res.fieldErrors ? '' : res.error);
         sileo.error({ title: res.error });
+        focusFirstInvalid(form);
       } else {
         sileo.success({ title: lead.kind === 'enquiry' ? 'Enquiry updated' : 'Application updated' });
         ref.current?.close();
@@ -51,6 +60,7 @@ export default function EditLead({ lead }: { lead: Lead }) {
     id: `${uid}-${k}`,
     value: v[k],
     onChange: set(k),
+    required: k !== 'notes',
     'aria-invalid': !!errs[k] || undefined,
     'aria-describedby': errs[k] ? `${uid}-${k}-err` : undefined,
     className: `${INPUT} aria-invalid:border-error aria-invalid:bg-error-bg`,
@@ -59,7 +69,7 @@ export default function EditLead({ lead }: { lead: Lead }) {
   const fs = (k: keyof typeof v) => ({ ...f(k), onChange: (x: string) => setV((p) => ({ ...p, [k]: x })) });
   const row = (k: keyof typeof v, label: string, el: React.ReactNode, cls = '') => (
     <div className={cls}>
-      <label htmlFor={`${uid}-${k}`} className={LABEL}>{label}</label>
+      <label htmlFor={`${uid}-${k}`} className={LABEL}>{label}{k !== 'notes' && <Req />}</label>
       {el}
       <FieldError id={`${uid}-${k}-err`} text={errs[k]} />
     </div>
@@ -77,6 +87,7 @@ export default function EditLead({ lead }: { lead: Lead }) {
       >
         <form onSubmit={save} noValidate className="p-6">
           <h2 id={`${uid}-t`} className="text-lg font-semibold text-ink">Edit {lead.kind === 'enquiry' ? 'enquiry' : 'application'}</h2>
+          <div className="mt-2"><RequiredNote /></div>
           {formErr && (
             <p role="alert" className="mt-3 rounded-btn border border-error bg-error-bg p-3 text-sm font-semibold text-error">{formErr}</p>
           )}

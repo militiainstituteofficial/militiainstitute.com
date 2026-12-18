@@ -6,7 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
-import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import { Req, RequiredNote, fieldErrors, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import type { VideoTestimonial } from '@/app/lib/videoTestimonials';
@@ -115,14 +115,23 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: VideoIn
   const [pending, start] = useTransition();
   const set = (p: Partial<VideoInput>) => setV((o) => ({ ...o, ...p }));
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (!v.link.trim()) {
+      setErrors({ link: 'Paste the YouTube link.' });
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
+    setErrors({});
     start(async () => {
       try {
         const res = await saveVideoTestimonial(id, v);
         if ('error' in res) {
           setErrors(res.fieldErrors ?? {});
           sileo.error({ title: res.error });
+          focusFirstInvalid(form);
           return;
         }
         sileo.success({ title: id ? 'Video saved' : 'Video added' });
@@ -136,9 +145,10 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: VideoIn
   const { err, a11y } = fieldErrors(uid, errors);
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 border-t border-line pt-4">
+      <RequiredNote />
       <div>
-        <label htmlFor={`${uid}-l`} className={LABEL}>YouTube link</label>
+        <label htmlFor={`${uid}-l`} className={LABEL}>YouTube link<Req /></label>
         <p id={`${uid}-lh`} className="mb-2 text-sm text-body">A YouTube Shorts or video link. Shorts fill the reel best.</p>
         <input id={`${uid}-l`} type="text" inputMode="url" autoComplete="off" required maxLength={300} autoFocus value={v.link} placeholder="https://youtube.com/shorts/…" disabled={pending} onChange={(e) => set({ link: e.target.value })} {...a11y('link')} aria-describedby={errors.link ? `${uid}-lh ${uid}-link-e` : `${uid}-lh`} className={INPUT} />
         {err('link')}

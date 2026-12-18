@@ -6,7 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, FOCUS, INPUT, LABEL } from
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import ConfirmDelete from '@/app/admin/(panel)/_components/ui/ConfirmDelete';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
-import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import { Req, RequiredNote, fieldErrors, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import AvatarField, { renderAvatar, type AvatarState } from '@/app/admin/(panel)/testimonials/AvatarField';
@@ -136,8 +136,18 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
   const [pending, start] = useTransition();
   const set = (p: Partial<TestimonialInput>) => setV((o) => ({ ...o, ...p }));
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const next: Errors = {};
+    if (!v.name.trim()) next.name = 'Enter a name.';
+    if (!v.body.trim()) next.body = 'Enter what they said.';
+    setErrors(next);
+    if (next.name || next.body) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
     start(async () => {
       const f = new FormData();
       f.set('name', v.name); f.set('role', v.role); f.set('body', v.body); f.set('rating', String(v.rating));
@@ -155,6 +165,7 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
         if ('error' in res) {
           setErrors(res.fieldErrors ?? {});
           sileo.error({ title: res.error });
+          focusFirstInvalid(form);
           return;
         }
         sileo.success({ title: id ? 'Testimonial saved' : 'Testimonial added' });
@@ -168,10 +179,11 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
   const { err, a11y } = fieldErrors(uid, errors);
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 border-t border-line pt-4">
+      <RequiredNote />
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <label htmlFor={`${uid}-n`} className={LABEL}>Name</label>
+          <label htmlFor={`${uid}-n`} className={LABEL}>Name<Req /></label>
           <input id={`${uid}-n`} type="text" required maxLength={80} autoFocus value={v.name} disabled={pending} onChange={(e) => set({ name: e.target.value })} {...a11y('name')} className={INPUT} />
           {err('name')}
         </div>
@@ -183,12 +195,12 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
       </div>
       <AvatarField id={uid} name={v.name} value={avatar} onChange={setAvatar} disabled={pending} error={errors.photo} />
       <div>
-        <label htmlFor={`${uid}-b`} className={`${LABEL} flex justify-between`}>What they said <span className="font-normal tabular-nums text-body">{v.body.length}/600</span></label>
+        <label htmlFor={`${uid}-b`} className={`${LABEL} flex justify-between`}><span>What they said<Req /></span> <span className="font-normal tabular-nums text-body">{v.body.length}/600</span></label>
         <textarea id={`${uid}-b`} required rows={3} maxLength={600} value={v.body} disabled={pending} onChange={(e) => set({ body: e.target.value })} {...a11y('body')} className={`${INPUT} resize-y`} />
         {err('body')}
       </div>
       <fieldset {...a11y('rating')}>
-        <legend className={LABEL}>Rating</legend>
+        <legend className={LABEL}>Rating<Req /></legend>
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer">

@@ -9,7 +9,7 @@ import Icon from '@/app/components/Icon';
 import IconSprite from '@/app/components/IconSprite';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, CARD_HEAD, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
-import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
+import { Req, RequiredNote, fieldErrors, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { saveBanner, setBannerEnabled } from '@/app/admin/(panel)/site-banners/actions';
@@ -118,8 +118,21 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
   const [errors, setErrors] = useState<Errors>({});
   const [pending, start] = useTransition();
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const next: Errors = {};
+    if (!startsOn) next.startsOn = 'Enter a start date.';
+    if (endsOn && startsOn && endsOn < startsOn) next.endsOn = 'The end date must be on or after the start date.';
+    // Same rule as saveBanner: the welcome popup's own photo needs a description.
+    const ownPhoto = photo.mode === 'new' || (photo.mode === 'keep' && !!photo.src);
+    if (row.id === 'welcome-popup' && ownPhoto && !photo.alt.trim()) next.alt = 'Describe the photo for people who cannot see it.';
+    setErrors(next);
+    if (Object.keys(next).length) {
+      sileo.error({ title: 'Fix the highlighted fields.' });
+      focusFirstInvalid(form);
+      return;
+    }
     start(async () => {
       const f = new FormData();
       for (const [k, v] of Object.entries({ enabled: String(enabled), title, body, icon, startsOn, endsOn })) f.set(k, v);
@@ -133,6 +146,7 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
         if ('error' in res) {
           setErrors(res.fieldErrors ?? {});
           sileo.error({ title: res.error });
+          focusFirstInvalid(form);
           return;
         }
         sileo.success({ title: `${d.name} saved` });
@@ -146,7 +160,8 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
   const { err, a11y } = fieldErrors(id, errors);
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 border-t border-line pt-4">
+      <RequiredNote />
       <Switch checked={enabled} disabled={pending} onChange={setEnabled} label="Show on site" />
       <div className="grid gap-4 md:grid-cols-2">
         <div>
@@ -160,7 +175,7 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
           {err('body')}
         </div>
         <div>
-          <label htmlFor={`${id}-s`} className={LABEL}>Start date</label>
+          <label htmlFor={`${id}-s`} className={LABEL}>Start date<Req /></label>
           <DatePicker id={`${id}-s`} required value={startsOn} disabled={pending} onChange={setStartsOn} {...a11y('startsOn')} className={INPUT} />
           {err('startsOn')}
         </div>
