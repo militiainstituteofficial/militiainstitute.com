@@ -64,7 +64,7 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
   return {
     errors,
     values: {
-      slug, title, seo_title: seo_title || null, description: description || null, date, author: author || null, category, status,
+      slug, title, seo_title: seo_title || null, description: description || null, date, author: author || 'Militia', category, status,
       cover_image: cover_image || null, cover_alt: cover_alt || null, content,
     },
   };
