@@ -22,6 +22,10 @@ export const generateStaticParams = async () => {
   return all.length ? all.map((p) => ({ slug: p.slug })) : [{ slug: '_' }];
 };
 
+// Known slugs are prerendered above, so blocking only costs on unknown ones. Not streamed: the related
+// PostCards carry .reveal, and a Suspense boundary hydrating after RevealObserver would mismatch (see /events).
+export const instant = false;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) return {};
