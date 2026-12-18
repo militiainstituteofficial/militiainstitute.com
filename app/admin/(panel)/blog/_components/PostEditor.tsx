@@ -11,6 +11,8 @@ import { CATEGORIES } from '@/app/admin/(panel)/_data/constants';
 import { createPost, updatePost } from '@/app/admin/(panel)/blog/actions';
 import { slugify } from '@/app/admin/(panel)/blog/slug';
 import { istDate } from '@/app/admin/(panel)/_data/range';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
+import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
 const RichEditor = dynamic(() => import('@/app/admin/(panel)/blog/_components/RichEditor'), {
   ssr: false,
@@ -34,6 +36,9 @@ export type PostRow = {
 const WORDS_PER_MIN = 200;
 // Same address rule as the server (blog/actions.ts): https:// or a site path starting with a single slash.
 const COVER_OK = (u: string) => !/\s/.test(u) && (/^https:\/\/[^/]+/i.test(u) || /^\/(?!\/)/.test(u));
+
+// Empty editor output (blank lines, empty paragraphs) counts as no body.
+const hasText = (c: string) => c.replace(/<[^>]*>|&nbsp;|\\/g, '').trim().length > 0;
 
 const init = (p?: PostRow) => ({
   title: p?.title ?? '',
@@ -88,8 +93,16 @@ export default function PostEditor({ post }: { post?: PostRow }) {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const cover = v.cover_image.trim();
-    if (cover && !COVER_OK(cover)) {
-      setErrs({ cover_image: 'Enter an image address starting with https://, or a site path starting with /.' });
+    const local: Record<string, string> = {};
+    if (!v.title.trim()) local.title = 'Enter a title.';
+    else if (!(v.slug.trim() || slugify(v.title))) local.slug = 'Enter a slug.';
+    if (cover && !COVER_OK(cover)) local.cover_image = 'Enter an image address starting with https://, or a site path starting with /.';
+    if (cover && !v.cover_alt.trim()) local.cover_alt = 'Describe the cover image.';
+    if (v.status === 'published' && !hasText(v.content)) local.content = 'Write the post before publishing, or save it as a draft.';
+    if (Object.keys(local).length) {
+      setErrs(local);
+      setFormErr('');
+      sileo.error({ title: 'Fix the highlighted fields.' });
       requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
@@ -111,6 +124,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
       }
     } catch {
       setFormErr('Could not save the post. Check your connection and try again.');
+      sileo.error({ title: 'Could not save the post. Check your connection and try again.' });
     }
     setBusy(false);
   };
@@ -126,7 +140,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
     'aria-describedby': errs[k] ? `${uid}-${k}-err` : undefined,
     className: `${INPUT} aria-invalid:border-error aria-invalid:bg-error-bg`,
   });
-  const row = (k: keyof Values, text: string, el: React.ReactNode, cls = '', hint?: string) => (
+  const row = (k: keyof Values, text: React.ReactNode, el: React.ReactNode, cls = '', hint?: string) => (
     <div className={cls}>
       <label htmlFor={`${uid}-${k}`} className={LABEL}>
         {text}
@@ -138,6 +152,11 @@ export default function PostEditor({ post }: { post?: PostRow }) {
   );
 
   const box = `${CARD} space-y-4 p-4 sm:p-5`;
+  const opt = (t: string) => (
+    <>
+      {t} <span className="font-normal text-body">(optional)</span>
+    </>
+  );
 
   return (
     <form onSubmit={save} noValidate className="space-y-4">
@@ -154,6 +173,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
           </a>
         )}
       </div>
+      <p className="text-sm text-body">Fields are required unless marked optional.</p>
       {formErr && (
         <p role="alert" className="rounded-btn border border-error bg-error-bg p-3 text-sm font-semibold text-error">
           {formErr}
@@ -170,6 +190,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
               {...p('title')}
               className="w-full rounded-btn border-0 bg-transparent px-0 py-1 text-3xl font-semibold text-ink placeholder:text-muted aria-invalid:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
               placeholder="Post title"
+              required
               value={v.title}
               maxLength={200}
               onChange={(e) => {
@@ -191,6 +212,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
                 <input
                   {...p('slug')}
                   value={v.slug}
+                  required
                   maxLength={120}
                   onChange={(e) => {
                     setSlugTouched(true);
@@ -203,7 +225,7 @@ export default function PostEditor({ post }: { post?: PostRow }) {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span id={`${uid}-body`} className="mr-auto text-sm font-medium text-ink">
-                Body
+                Body{v.status === 'draft' && <span className="font-normal text-body"> (optional for drafts)</span>}
               </span>
               <button type="button" onClick={() => {
                   setMd((m) => !m);
@@ -244,29 +266,28 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             {row(
               'status',
               'Status',
-              <select {...p('status')} value={v.status} onChange={(e) => set('status', e.target.value as Values['status'])}>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-              </select>,
+              <Select {...p('status')} value={v.status} onChange={(x) => set('status', x as Values['status'])} options={[{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]} />,
             )}
-            {row('date', 'Date', <input {...p('date')} type="date" value={v.date} onChange={(e) => set('date', e.target.value)} />)}
+            {row('date', 'Date', <DatePicker {...p('date')} value={v.date} onChange={(x) => set('date', x)} />)}
             {row(
               'category',
               'Category',
-              <select {...p('category')} value={v.category} onChange={(e) => set('category', e.target.value)}>
-                {CATEGORIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>,
+              <Select {...p('category')} value={v.category} onChange={(x) => set('category', x)} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />,
             )}
-            {row('author', 'Author', <input {...p('author')} value={v.author} maxLength={80} onChange={(e) => set('author', e.target.value)} />)}
+            {row('author', opt('Author'), <input {...p('author')} value={v.author} maxLength={80} placeholder="Militia" onChange={(e) => set('author', e.target.value)} />, '', 'Left blank, the post shows Militia.')}
           </section>
           <section aria-labelledby={`${uid}-cov`} className={box}>
             <h3 id={`${uid}-cov`} className="text-sm font-semibold text-ink">
               Cover image
             </h3>
-            {row('cover_image', 'Cover image URL', <input {...p('cover_image')} type="url" inputMode="url" maxLength={1000} value={v.cover_image} onChange={(e) => set('cover_image', e.target.value)} />)}
-            {row('cover_alt', 'Cover image alt text', <input {...p('cover_alt')} value={v.cover_alt} maxLength={300} onChange={(e) => set('cover_alt', e.target.value)} />)}
+            {row('cover_image', opt('Cover image URL'), <input {...p('cover_image')} type="url" inputMode="url" maxLength={1000} value={v.cover_image} onChange={(e) => set('cover_image', e.target.value)} />)}
+            {row(
+              'cover_alt',
+              v.cover_image.trim() ? 'Cover image alt text' : opt('Cover image alt text'),
+              <input {...p('cover_alt')} required={!!v.cover_image.trim()} value={v.cover_alt} maxLength={300} onChange={(e) => set('cover_alt', e.target.value)} />,
+              '',
+              'Describes the image for people who can’t see it. Required when there is a cover image.',
+            )}
             {v.cover_image.trim() && (
               <div>
                 <CoverPreview key={v.cover_image} url={v.cover_image.trim()} alt={v.cover_alt} />
@@ -279,11 +300,11 @@ export default function PostEditor({ post }: { post?: PostRow }) {
             </h3>
             {row(
               'description',
-              'Short description',
+              opt('Short description'),
               <textarea {...p('description')} rows={3} maxLength={320} value={v.description} onChange={(e) => set('description', e.target.value)} />,
               `${v.description.length} of 320 characters`,
             )}
-            {row('seo_title', 'SEO title', <input {...p('seo_title')} maxLength={120} value={v.seo_title} onChange={(e) => set('seo_title', e.target.value)} />, `${v.seo_title.length} of 120 characters`)}
+            {row('seo_title', opt('SEO title'), <input {...p('seo_title')} maxLength={120} value={v.seo_title} onChange={(e) => set('seo_title', e.target.value)} />, `${v.seo_title.length} of 120 characters. Left blank, the title is used.`)}
             <div>
               <p className="mb-1.5 text-sm font-medium text-ink">How it may look on Google</p>
               <div className="rounded-btn border border-line bg-lab p-3" aria-label="Google result preview" role="group">

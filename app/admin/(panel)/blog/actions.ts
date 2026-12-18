@@ -60,11 +60,12 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
 
   const content = typeof input.content === 'string' ? input.content : '';
   if (content.length > 200000) errors.content = 'The body is too long.';
+  else if (status === 'published' && !content.replace(/<[^>]*>|&nbsp;|\\/g, '').trim()) errors.content = 'Write the post before publishing, or save it as a draft.';
 
   return {
     errors,
     values: {
-      slug, title, seo_title: seo_title || null, description: description || null, date, author: author || null, category, status,
+      slug, title, seo_title: seo_title || null, description: description || null, date, author: author || 'Militia', category, status,
       cover_image: cover_image || null, cover_alt: cover_alt || null, content,
     },
   };
