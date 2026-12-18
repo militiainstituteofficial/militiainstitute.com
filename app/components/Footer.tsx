@@ -48,6 +48,7 @@ export default async function Footer() {
           </div>
         </div>
         <div className="footer__bottom">
+          <p>Designed and developed by <a className="ulink" href="https://www.beondinnovations.com/" rel="noopener" target="_blank">Beond Innovations LLP</a></p>
           <p>© {new Date().getFullYear()} Militia Institute. All rights reserved.</p>
           {/* TODO add Privacy Policy / Terms links once those pages exist */}
         </div>
