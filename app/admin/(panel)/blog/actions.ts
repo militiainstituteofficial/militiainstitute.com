@@ -60,6 +60,7 @@ function validate(input: Record<string, unknown>, keepDate?: string) {
 
   const content = typeof input.content === 'string' ? input.content : '';
   if (content.length > 200000) errors.content = 'The body is too long.';
+  else if (status === 'published' && !content.replace(/<[^>]*>|&nbsp;|\\/g, '').trim()) errors.content = 'Write the post before publishing, or save it as a draft.';
 
   return {
     errors,
