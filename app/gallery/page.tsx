@@ -1,9 +1,9 @@
 import Shell, { JsonLd } from '@/app/components/Shell';
-import { Section, Wrap } from '@/app/components/ui';
+import { H2, PrimaryButton, Section, Wrap } from '@/app/components/ui';
 import Gallery from '@/app/gallery/Gallery';
-import { photos } from '@/app/gallery/photos';
 import { img } from '@/app/data';
 import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
+import { getGalleryPhotos } from '@/app/lib/gallery';
 import { pageMeta } from '@/app/lib/meta';
 
 const title = 'Gallery: Smartphone Engineering Training Lab in Kerala';
@@ -11,7 +11,8 @@ const description = 'Photos of the Militia mobile repair training lab, the phone
 
 export const metadata = pageMeta({ title, description, path: '/gallery', image: img.lab.src });
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const photos = await getGalleryPhotos();
   return (
     <Shell>
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Gallery', path: '/gallery' }])} />
@@ -22,7 +23,17 @@ export default function GalleryPage() {
             <p className="reveal max-w-prose text-lead text-body md:col-span-5">The benches, the service centre and the students who trained here. Tap a photo to see it full size.</p>
           </div>
           <div className="mt-10">
-            <Gallery photos={photos} />
+            {photos.length > 0 ? <Gallery photos={photos} /> : (
+              <div className="reveal grid gap-6 rounded-card bg-lab p-8 md:grid-cols-12 md:items-center md:p-16">
+                <div className="md:col-span-7">
+                  <H2>Photos coming soon</H2>
+                  <p className="mt-4 max-w-prose text-lead text-body">We are putting the gallery together. Until then, visit the lab in Mavelikara and see it in person.</p>
+                </div>
+                <div className="md:col-span-5 md:justify-self-end">
+                  <PrimaryButton href="/contact">Plan a visit</PrimaryButton>
+                </div>
+              </div>
+            )}
           </div>
         </Wrap>
       </Section>

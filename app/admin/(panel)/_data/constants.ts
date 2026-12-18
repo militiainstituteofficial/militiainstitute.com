@@ -15,8 +15,8 @@ export const CATEGORIES = ['Careers', 'Courses', 'Repair guides'] as const;
 export type Role = 'admin' | 'editor' | 'viewer' | 'none';
 export const ROLE_LABELS: Record<Role, string> = { admin: 'Admin', editor: 'Editor', viewer: 'Viewer', none: 'No access' };
 
-/** Sections an editor can be allotted (gallery has no write actions, so it is not listed). */
-export const SECTIONS = { applications: 'Applications', blog: 'Blog', events: 'Events', 'site-banners': 'Site banners', testimonials: 'Testimonials' } as const;
+/** Sections an editor can be allotted. Keep in step with the admins_sections_check constraint (supabase/admin_sections.sql, gallery.sql). */
+export const SECTIONS = { applications: 'Applications', blog: 'Blog', events: 'Events', gallery: 'Gallery', 'site-banners': 'Site banners', testimonials: 'Testimonials' } as const;
 export type Section = keyof typeof SECTIONS;
 export const SECTION_KEYS = Object.keys(SECTIONS) as Section[];
 

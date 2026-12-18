@@ -1,13 +1,13 @@
 import { adminClient } from '@/app/lib/supabase/admin';
 
-export type AuditAction = 'lead.status' | 'lead.edit' | 'lead.delete' | 'user.create' | 'user.role' | 'user.sections' | 'user.delete' | 'export.csv' | 'post.create' | 'post.edit' | 'post.delete' | 'banner.edit' | 'testimonial.create' | 'testimonial.edit' | 'testimonial.delete' | 'testimonial.reorder' | 'event.create' | 'event.edit' | 'event.delete';
+export type AuditAction = 'lead.status' | 'lead.edit' | 'lead.delete' | 'user.create' | 'user.role' | 'user.sections' | 'user.delete' | 'export.csv' | 'post.create' | 'post.edit' | 'post.delete' | 'banner.edit' | 'testimonial.create' | 'testimonial.edit' | 'testimonial.delete' | 'testimonial.reorder' | 'event.create' | 'event.edit' | 'event.delete' | 'gallery.create' | 'gallery.edit' | 'gallery.delete' | 'gallery.reorder' | 'settings.academic_year';
 
 /** Records who did what. Never throws and never blocks the action it describes. Keep details small: no phone numbers, no passwords. */
 export async function logAudit(
   actor: { userId: string; email: string },
   entry: {
     action: AuditAction;
-    targetType: 'lead' | 'user' | 'report' | 'post' | 'banner' | 'testimonial' | 'event';
+    targetType: 'lead' | 'user' | 'report' | 'post' | 'banner' | 'testimonial' | 'event' | 'gallery' | 'setting';
     targetId: string;
     targetLabel: string;
     details?: Record<string, unknown>;
