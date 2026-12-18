@@ -11,7 +11,7 @@ import Select from '@/app/admin/(panel)/_components/ui/Select';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { toWebp } from '@/app/admin/(panel)/_components/image';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
-import { GALLERY_CATEGORIES, type GalleryField } from '@/app/admin/(panel)/_data/gallery';
+import { GALLERY_CATEGORIES, MAX_BULK, altFromFilename, splitBulk, validateGallery, type GalleryField } from '@/app/admin/(panel)/_data/gallery';
 import { deleteGalleryPhoto, moveGalleryPhoto, saveGalleryPhoto } from '@/app/admin/(panel)/gallery/actions';
 
 export type GalleryRow = { id: string; url: string; caption: string; alt: string; category: string; published: boolean; width: number; height: number };
@@ -24,7 +24,7 @@ const CATEGORY_OPTIONS = GALLERY_CATEGORIES.map((c) => ({ value: c, label: c }))
 
 export default function GalleryManager({ rows, failed }: { rows: GalleryRow[]; failed: boolean }) {
   const canEdit = useCanEdit('gallery');
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<null | 'one' | 'bulk'>(null);
   const shown = rows.filter((r) => r.published).length;
 
   return (
@@ -36,13 +36,18 @@ export default function GalleryManager({ rows, failed }: { rows: GalleryRow[]; f
             {shown} of {rows.length} shown on the Gallery page, in this order. Changes go live as soon as you save.
           </p>
         </div>
-        {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>Add photo</button>}
+        {canEdit && !adding && (
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto max-sm:[&>button]:flex-1">
+            <button type="button" onClick={() => setAdding('bulk')} className={BTN_SECONDARY}>Bulk upload</button>
+            <button type="button" onClick={() => setAdding('one')} className={BTN_PRIMARY}>Add photo</button>
+          </div>
+        )}
       </div>
 
       {adding && (
         <div className={`${CARD} p-4 sm:p-6`}>
-          <h3 className="text-base font-semibold text-ink">New photo</h3>
-          <PhotoForm id={null} initial={EMPTY} onDone={() => setAdding(false)} />
+          <h3 className="text-base font-semibold text-ink">{adding === 'bulk' ? 'Bulk upload' : 'New photo'}</h3>
+          {adding === 'bulk' ? <BulkForm onDone={() => setAdding(null)} /> : <PhotoForm id={null} initial={EMPTY} onDone={() => setAdding(null)} />}
         </div>
       )}
 
@@ -213,6 +218,146 @@ function PhotoForm({ id, initial, onDone }: { id: string | null; initial: Values
       <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
         <button type="submit" disabled={off} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : id ? 'Save changes' : 'Add photo'}</button>
         <button type="button" disabled={off} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+type Status = 'preparing' | 'ready' | 'uploading' | 'done' | 'error';
+type Queued = { id: number; name: string; status: Status; error?: string; alt: string; caption: string; fe: Partial<Record<GalleryField, string>>; blob?: Blob; url?: string; w: number; h: number };
+
+function BulkForm({ onDone }: { onDone: () => void }) {
+  const uid = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const nextId = useRef(0);
+  const [items, setItems] = useState<Queued[]>([]);
+  const [category, setCategory] = useState<string>(GALLERY_CATEGORIES[0]);
+  const [published, setPublished] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
+  const live = useRef(items);
+  useEffect(() => { live.current = items; });
+  useEffect(() => () => live.current.forEach((q) => q.url && URL.revokeObjectURL(q.url)), []);
+
+  const patch = (id: number, p: Partial<Queued>) => setItems((l) => l.map((q) => (q.id === id ? { ...q, ...p } : q)));
+  const drop = (qs: Queued[]) => { qs.forEach((q) => q.url && URL.revokeObjectURL(q.url)); const ids = qs.map((q) => q.id); setItems((l) => l.filter((q) => !ids.includes(q.id))); };
+
+  function add(files: File[]) {
+    if (input.current) input.current.value = '';
+    const { accepted, skipped } = splitBulk(files, MAX_BULK - items.length);
+    if (skipped) sileo.error({ title: `${skipped} file${skipped === 1 ? '' : 's'} skipped. Only photos are accepted, up to ${MAX_BULK} at a time.` });
+    const queued = accepted.map((f) => ({ id: nextId.current++, name: f.name, status: 'preparing' as Status, alt: altFromFilename(f.name), caption: '', fe: {}, w: 0, h: 0 }));
+    setItems((l) => [...l, ...queued]);
+    accepted.forEach(async (f, i) => {
+      const id = queued[i].id;
+      try {
+        const { blob, size } = await toWebp(f);
+        patch(id, { status: 'ready', blob, url: URL.createObjectURL(blob), w: size.w, h: size.h });
+      } catch (e) {
+        patch(id, { status: 'error', error: e instanceof Error && /^(This|Choose)/.test(e.message) ? e.message : 'This file could not be opened as a photo.' });
+      }
+    });
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const todo = items.filter((q) => q.blob);
+    const fes = todo.map((q) => validateGallery({ caption: q.caption, alt: q.alt, category, width: q.w, height: q.h }, true));
+    if (fes.some((f) => Object.keys(f).length)) {
+      todo.forEach((q, i) => patch(q.id, { fe: fes[i] }));
+      sileo.error({ title: 'Add alt text to every photo first.' });
+      return;
+    }
+    setBusy(true);
+    const done: Queued[] = [];
+    // Sequential so each photo gets the next gallery position.
+    for (const q of todo) {
+      patch(q.id, { status: 'uploading', error: undefined, fe: {} });
+      const f = new FormData();
+      f.set('caption', q.caption); f.set('alt', q.alt); f.set('category', category); f.set('published', String(published));
+      f.set('file', q.blob!, 'photo.webp'); f.set('width', String(q.w)); f.set('height', String(q.h));
+      try {
+        const res = await saveGalleryPhoto(null, f);
+        if ('error' in res) patch(q.id, { status: 'error', error: res.error });
+        else { patch(q.id, { status: 'done' }); done.push(q); }
+      } catch {
+        patch(q.id, { status: 'error', error: 'Could not save the photo. Check your connection and try again.' });
+      }
+    }
+    drop(done);
+    setBusy(false);
+    const failed = todo.length - done.length;
+    if (failed) sileo.error({ title: `${done.length} added, ${failed} failed` });
+    else { sileo.success({ title: `${done.length} photo${done.length === 1 ? '' : 's'} added` }); onDone(); }
+  }
+
+  const ready = items.filter((q) => q.blob).length;
+  const full = items.length >= MAX_BULK;
+
+  return (
+    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
+      <div
+        onDragOver={(e) => { e.preventDefault(); if (!busy && !full) setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) add(Array.from(e.dataTransfer.files)); }}
+        className={`grid justify-items-center gap-2 rounded-btn border-2 border-dashed p-6 text-center text-sm text-body transition-colors ${over ? 'border-blue bg-lab' : 'border-line'}`}
+      >
+        <p>Drag photos here, or choose them from your device. Up to {MAX_BULK} at a time, each saved as a WebP under 2 MB.</p>
+        <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => add(Array.from(e.target.files ?? []))} />
+        <button type="button" disabled={busy || full} onClick={() => input.current?.click()} className={`${BTN_SECONDARY} disabled:opacity-50`}>Choose photos</button>
+      </div>
+      <p aria-live="polite" className="text-sm text-body">
+        {busy ? `Uploading ${items.filter((q) => q.status === 'done').length + 1} of ${ready}…` : items.length ? `${items.length} of ${MAX_BULK} photos queued.` : ''}
+      </p>
+
+      {items.length > 0 && (
+        <ul className="grid gap-3">
+          {items.map((q) => {
+            const { err, a11y } = fieldErrors(`${uid}-${q.id}`, q.fe);
+            return (
+              <li key={q.id} className="flex flex-wrap gap-3 rounded-btn border border-line p-3 sm:flex-nowrap">
+                <div className="grid aspect-[4/3] w-28 shrink-0 place-items-center overflow-hidden rounded-btn border border-line bg-lab text-xs text-body">
+                  {q.url
+                    // eslint-disable-next-line @next/next/no-img-element -- local preview of an unsaved file
+                    ? <img src={q.url} alt={`Preview of ${q.name}`} className="size-full object-cover" />
+                    : <span>{q.status === 'preparing' ? 'Preparing…' : 'No preview'}</span>}
+                </div>
+                <div className="grid min-w-0 flex-1 gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 break-words text-sm font-semibold text-ink">{q.name}</span>
+                    <span className="shrink-0 text-sm text-body">{{ preparing: 'Preparing…', ready: 'Ready', uploading: 'Uploading…', done: 'Done', error: 'Failed' }[q.status]}</span>
+                  </div>
+                  {q.status === 'error' && <FieldError text={q.error} />}
+                  {q.blob && (
+                    <>
+                      <div>
+                        <label htmlFor={`${uid}-${q.id}-alt`} className={LABEL}>Alt text</label>
+                        <input id={`${uid}-${q.id}-alt`} type="text" required maxLength={200} value={q.alt} disabled={busy} placeholder="What the photo shows, for screen readers" onChange={(e) => patch(q.id, { alt: e.target.value })} {...a11y('alt')} className={INPUT} />
+                        {err('alt')}
+                      </div>
+                      <div>
+                        <label htmlFor={`${uid}-${q.id}-caption`} className={LABEL}>Caption <span className="font-normal text-body">(optional)</span></label>
+                        <input id={`${uid}-${q.id}-caption`} type="text" maxLength={120} value={q.caption} disabled={busy} onChange={(e) => patch(q.id, { caption: e.target.value })} {...a11y('caption')} className={INPUT} />
+                        {err('caption')}
+                      </div>
+                    </>
+                  )}
+                  <button type="button" disabled={busy} onClick={() => drop([q])} aria-label={`Remove ${q.name}`} className={`${BTN_SECONDARY} w-fit disabled:opacity-50`}>Remove</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div>
+        <label htmlFor={`${uid}-cat`} className={LABEL}>Category for all photos</label>
+        <Select id={`${uid}-cat`} value={category} onChange={setCategory} options={CATEGORY_OPTIONS} disabled={busy} className={INPUT} />
+      </div>
+      <Switch checked={published} disabled={busy} onChange={setPublished} label="Show on site" />
+      <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
+        <button type="submit" disabled={busy || !ready || items.some((q) => q.status === 'preparing')} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{busy ? 'Uploading…' : `Upload ${ready} photo${ready === 1 ? '' : 's'}`}</button>
+        <button type="button" disabled={busy} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>
     </form>
   );

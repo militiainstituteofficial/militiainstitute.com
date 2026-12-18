@@ -14,3 +14,19 @@ export function validateGallery(v: { caption: string; alt: string; category: str
   if (needsPhoto && !(ok(v.width) && ok(v.height))) e.photo = 'This photo could not be read. Choose it again.';
   return e;
 }
+
+export const MAX_BULK = 20;
+
+/** Alt text guessed from a filename; '' for camera/meaningless names so the admin writes a real description. */
+export function altFromFilename(name: string): string {
+  const words = name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_.]/g, ' ').replace(/\s+/g, ' ').trim();
+  const generic = /^(img|dsc|dscn|dscf|pxl|mvimg|photo|image|pic|picture|screenshot|at|am|pm)$/i;
+  if (words.replace(/[\d()]/g, ' ').split(/\s+/).filter(Boolean).every((w) => generic.test(w))) return '';
+  return (words[0].toUpperCase() + words.slice(1)).slice(0, 200);
+}
+
+/** Keep only images, up to `max`; `skipped` counts non-images plus overflow. */
+export function splitBulk<T extends { name: string; type: string }>(files: T[], max = MAX_BULK): { accepted: T[]; skipped: number } {
+  const accepted = files.filter((f) => f.type.startsWith('image/')).slice(0, max);
+  return { accepted, skipped: files.length - accepted.length };
+}
