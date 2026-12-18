@@ -8,6 +8,7 @@ import { updateLead } from '@/app/admin/(panel)/applications/actions';
 import { courses } from '@/app/courses/data';
 import { DISTRICTS } from '@/app/application/fields';
 import type { Lead } from '@/app/admin/(panel)/applications/_components/LeadsTable';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 const init = (l: Lead) => ({ kind: l.kind, name: l.name, phone: l.phone, course: l.course ?? '', district: l.district, town: l.town, message: l.message, notes: l.notes });
 
@@ -40,6 +41,7 @@ export default function EditLead({ lead }: { lead: Lead }) {
       }
     } catch {
       setFormErr('Could not save. Check your connection and try again.');
+      sileo.error({ title: 'Could not save the changes. Check your connection and try again.' });
     } finally {
       setBusy(false);
     }
@@ -53,6 +55,8 @@ export default function EditLead({ lead }: { lead: Lead }) {
     'aria-describedby': errs[k] ? `${uid}-${k}-err` : undefined,
     className: `${INPUT} aria-invalid:border-error aria-invalid:bg-error-bg`,
   });
+  // Same as f(), with the custom Select's onChange(value) signature.
+  const fs = (k: keyof typeof v) => ({ ...f(k), onChange: (x: string) => setV((p) => ({ ...p, [k]: x })) });
   const row = (k: keyof typeof v, label: string, el: React.ReactNode, cls = '') => (
     <div className={cls}>
       <label htmlFor={`${uid}-${k}`} className={LABEL}>{label}</label>
@@ -78,24 +82,15 @@ export default function EditLead({ lead }: { lead: Lead }) {
           )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {row('kind', 'Type', (
-              <select {...f('kind')}>
-                <option value="application">Application</option>
-                <option value="enquiry">Enquiry</option>
-              </select>
+              <Select {...fs('kind')} options={[{ value: 'application', label: 'Application' }, { value: 'enquiry', label: 'Enquiry' }]} />
             ), 'sm:col-span-2')}
             {row('name', 'Name', <input {...f('name')} maxLength={80} />)}
             {row('phone', 'Mobile number', <input {...f('phone')} type="tel" inputMode="numeric" maxLength={20} />)}
             {row('course', 'Course', (
-              <select {...f('course')}>
-                <option value="">Select a course</option>
-                {courses.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
-              </select>
+              <Select {...fs('course')} options={[{ value: '', label: 'Select a course' }, ...courses.map((c) => ({ value: c.name, label: c.name }))]} />
             ), 'sm:col-span-2')}
             {row('district', 'District', (
-              <select {...f('district')}>
-                <option value="">Select a district</option>
-                {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
-              </select>
+              <Select {...fs('district')} options={[{ value: '', label: 'Select a district' }, ...DISTRICTS.map((d) => ({ value: d, label: d }))]} />
             ))}
             {row('town', 'Town or place', <input {...f('town')} maxLength={60} />)}
             {v.kind === 'enquiry' && row('message', 'Message', <textarea {...f('message')} maxLength={1000} rows={4} />, 'sm:col-span-2')}

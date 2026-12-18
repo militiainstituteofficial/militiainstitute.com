@@ -9,6 +9,7 @@ import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles'
 import { ROLE_LABELS, type Role } from '@/app/admin/(panel)/_data/constants';
 import SectionPicker from '@/app/admin/(panel)/users/_components/SectionPicker';
 import { deleteUser, setRole, setSections } from '@/app/admin/(panel)/users/actions';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 export type UserRow = { id: string; email: string; role: Role; sections: string[]; lastSignIn: string; created: string; isMe: boolean };
 
@@ -48,20 +49,17 @@ function Controls({ user }: { user: UserRow }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select
+    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <Select
         aria-label={`Access for ${user.email}`}
         value={role}
         disabled={user.isMe || pending}
-        onChange={(e) => change(e.target.value as Role)}
-        className={`min-h-[44px] rounded-btn border border-line bg-lab px-2 text-sm text-ink disabled:opacity-70 ${FOCUS}`}
-      >
-        {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (
-          <option key={r} value={r}>{ROLE_LABELS[r]}</option>
-        ))}
-      </select>
+        onChange={(v) => change(v as Role)}
+        options={(Object.keys(ROLE_LABELS) as Role[]).map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+        className={`min-h-[44px] rounded-btn border border-line bg-lab pl-3 pr-2 text-sm text-ink disabled:opacity-70 ${FOCUS}`}
+      />
       {role === 'editor' && !user.isMe && (
-        <div className="flex basis-full flex-wrap items-center gap-2">
+        <div className="flex basis-full flex-wrap items-center gap-2 sm:justify-end">
           <SectionPicker value={sections} onChange={setSectionsState} disabled={pending} />
           <button type="button" onClick={saveSections} disabled={pending} className={BTN_SECONDARY}>Save sections</button>
         </div>
@@ -83,7 +81,7 @@ const columns: Column<UserRow>[] = [
     label: 'Email',
     mobile: 'primary',
     render: (u) => (
-      <span className="break-all">
+      <span className="block break-all sm:min-w-[12rem]">
         {u.email}
         {u.isMe && <span className="ml-1.5 font-normal text-body">(you)</span>}
       </span>
@@ -92,7 +90,7 @@ const columns: Column<UserRow>[] = [
   { key: 'role', label: 'Access', mobile: 'meta', render: (u) => <StatusTag tone={TONES[u.role]}>{ROLE_LABELS[u.role]}</StatusTag> },
   { key: 'lastSignIn', label: 'Last sign-in (IST)', mobile: 'meta', render: (u) => <span className="whitespace-nowrap">{u.lastSignIn}</span> },
   { key: 'created', label: 'Created', mobile: 'meta', render: (u) => <span className="whitespace-nowrap">{u.created}</span> },
-  { key: 'controls', label: 'Manage', mobile: 'meta', render: (u) => <Controls user={u} /> },
+  { key: 'controls', label: 'Manage', align: 'right', mobile: 'full', render: (u) => <Controls user={u} /> },
 ];
 
 export default function UsersTable({ rows }: { rows: UserRow[] }) {

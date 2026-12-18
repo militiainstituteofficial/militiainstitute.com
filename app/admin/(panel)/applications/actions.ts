@@ -6,6 +6,7 @@ import { requireSection } from '@/app/admin/(panel)/_data/auth';
 import { logAudit } from '@/app/admin/(panel)/_data/audit';
 import { validateLead } from '@/app/application/fields';
 import { DENIED, UUID } from '@/app/admin/(panel)/_data/action-utils';
+import { isAcademicYear } from '@/app/lib/academicYear';
 import { STATUSES } from '@/app/admin/(panel)/_data/constants';
 
 export type LeadResult = { ok: true } | { error: string; fieldErrors?: Record<string, string> };
@@ -66,6 +67,22 @@ export async function deleteLead(id: string): Promise<LeadResult> {
 
   await logAudit(me, { action: 'lead.delete', targetType: 'lead', targetId: id, targetLabel: old?.name ?? '', details: { kind: old?.kind ?? null } });
 
+  revalidatePath('/admin/applications');
+  return { ok: true };
+}
+
+export async function saveAcademicYear(value: string): Promise<LeadResult> {
+  const me = await requireSection('applications');
+  if (!me) return DENIED;
+  const year = typeof value === 'string' ? value.trim() : '';
+  if (!isAcademicYear(year)) return { error: 'Fix the highlighted fields.', fieldErrors: { year: 'Use the format 2026-27, where the second part is the next year.' } };
+
+  const db = adminClient();
+  const { data: old } = await db.from('app_settings').select('value').eq('key', 'academic_year').maybeSingle();
+  const { error } = await db.from('app_settings').upsert({ key: 'academic_year', value: year, updated_at: new Date().toISOString() });
+  if (error) return { error: 'Could not save the academic year.' };
+
+  await logAudit(me, { action: 'settings.academic_year', targetType: 'setting', targetId: 'academic_year', targetLabel: 'Academic year', details: { from: old?.value ?? null, to: year } });
   revalidatePath('/admin/applications');
   return { ok: true };
 }

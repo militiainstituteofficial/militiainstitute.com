@@ -1,10 +1,9 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Image from 'next/image';
-import { signOut } from '@/app/admin/(panel)/_components/actions';
 import NavList from '@/app/admin/(panel)/_components/NavList';
-import { RoleCtx, type AdminRole } from '@/app/admin/(panel)/_components/RoleContext';
+import { SidebarBrand, SidebarUser } from '@/app/admin/(panel)/_components/SidebarParts';
+import { RoleCtx, useAccess, type AdminRole } from '@/app/admin/(panel)/_components/RoleContext';
 import { FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
 
 type NavCtx = {
@@ -21,11 +20,11 @@ function useNav() {
   return c;
 }
 
-export function AdminNavProvider({ role, sections, children }: { role: AdminRole; sections: string[]; children: ReactNode }) {
+export function AdminNavProvider({ role, sections, email, children }: { role: AdminRole; sections: string[]; email: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const value = useMemo(() => ({ open, setOpen, triggerRef }), [open]);
-  const access = useMemo(() => ({ role, sections }), [role, sections]);
+  const access = useMemo(() => ({ role, sections, email }), [role, sections, email]);
   return (
     <RoleCtx.Provider value={access}>
       <Ctx.Provider value={value}>{children}</Ctx.Provider>
@@ -54,6 +53,7 @@ export function MobileNavButton() {
 
 export default function AdminMobileNav() {
   const { open, setOpen, triggerRef } = useNav();
+  const { role, email } = useAccess();
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const close = useCallback(() => setOpen(false), [setOpen]);
@@ -64,15 +64,20 @@ export default function AdminMobileNav() {
     if (open) {
       wasOpen.current = true;
       main?.setAttribute('inert', '');
+      document.body.style.overflow = 'hidden';
       panelRef.current?.querySelector<HTMLElement>('a[href]')?.focus();
     } else {
       main?.removeAttribute('inert');
+      document.body.style.overflow = '';
       if (wasOpen.current) {
         wasOpen.current = false;
         triggerRef.current?.focus();
       }
     }
-    return () => main?.removeAttribute('inert');
+    return () => {
+      main?.removeAttribute('inert');
+      document.body.style.overflow = '';
+    };
   }, [open, triggerRef]);
 
   // Esc closes, Tab stays inside the drawer, desktop width closes it.
@@ -118,15 +123,12 @@ export default function AdminMobileNav() {
         role="dialog"
         aria-modal="true"
         aria-label="Admin menu"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col border-r border-line bg-white motion-safe:transition-[transform,opacity,visibility] motion-safe:duration-200 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col border-r border-line bg-white shadow-xl motion-safe:transition-[transform,opacity,visibility] motion-safe:duration-200 ${
           open ? 'translate-x-0 opacity-100' : 'invisible -translate-x-full opacity-0'
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
-          <div className="flex items-center gap-3">
-            <Image src="/assets/logo-horizontal.svg" alt="Militia" width={106} height={28} unoptimized className="h-7 w-auto" />
-            <span className="text-sm font-medium text-body">Admin</span>
-          </div>
+          <SidebarBrand />
           <button
             type="button"
             onClick={close}
@@ -138,17 +140,10 @@ export default function AdminMobileNav() {
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]">
           <NavList onNavigate={close} label="Admin sections" />
         </div>
-        <form action={signOut} className="border-t border-line p-3">
-          <button
-            type="submit"
-            className={`inline-flex min-h-[44px] items-center rounded-chip px-2 text-sm font-semibold text-blue transition-colors duration-200 hover:text-blue-deep ${FOCUS}`}
-          >
-            Sign out
-          </button>
-        </form>
+        <SidebarUser email={email} role={role} />
       </div>
     </div>
   );

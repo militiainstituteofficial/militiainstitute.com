@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     fee: r.fee_label, summary: r.summary, videos: r.videos, photos: r.photos.map((path) => ({ path, url: eventPhotoUrl(path) })),
   }));
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <nav aria-label="Event lists" className="flex gap-1 border-b border-line">
         {TABS.map((t) => (
           <Link

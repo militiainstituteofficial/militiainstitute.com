@@ -13,6 +13,7 @@ import { fieldErrors } from '@/app/admin/(panel)/_components/ui/FieldError';
 import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { saveBanner, setBannerEnabled } from '@/app/admin/(panel)/site-banners/actions';
+import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
 export type BannerRow = { id: BannerId; enabled: boolean; title: string; body: string; icon: BannerIcon; startsOn: string; endsOn: string | null; photo: BannerPhoto | null };
 type Errors = { title?: string; body?: string; icon?: string; startsOn?: string; endsOn?: string; photo?: string; alt?: string };
@@ -31,7 +32,7 @@ function status(r: BannerRow): { label: string; tone: 'accent' | 'neutral' } {
 export default function BannerControls({ rows }: { rows: BannerRow[] }) {
   const canEdit = useCanEdit('site-banners');
   return (
-    <section aria-labelledby="site-banners-h" className="space-y-4">
+    <section aria-labelledby="site-banners-h" className="space-y-5">
       <IconSprite />
       <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
@@ -55,7 +56,7 @@ function BannerCard({ row, canEdit }: { row: BannerRow; canEdit: boolean }) {
 
   return (
     <li className={`${CARD} p-4 sm:p-6`} aria-labelledby={`${id}-h`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
             {d.name}
@@ -65,7 +66,7 @@ function BannerCard({ row, canEdit }: { row: BannerRow; canEdit: boolean }) {
           <p className="mt-1 text-sm text-body">{d.where}</p>
         </div>
         {canEdit && !editing && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
             <QuickToggle row={row} />
             <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${d.name}`} className={BTN_SECONDARY}>Edit</button>
           </div>
@@ -75,7 +76,7 @@ function BannerCard({ row, canEdit }: { row: BannerRow; canEdit: boolean }) {
       {editing ? (
         <EditForm row={row} id={id} onDone={() => setEditing(false)} />
       ) : (
-        <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-line pt-4 text-sm sm:grid-cols-[8rem_1fr]">
+        <dl className="mt-4 grid gap-x-6 gap-y-1 border-t border-line pt-4 text-sm max-sm:[&>dd]:mb-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-y-3">
           {HAS_ICON.includes(row.id) && (
             <>
               <dt className="text-body">Icon</dt>
@@ -94,9 +95,9 @@ function BannerCard({ row, canEdit }: { row: BannerRow; canEdit: boolean }) {
             </>
           )}
           <dt className="text-body">Headline</dt>
-          <dd className="font-semibold text-ink">{row.title || d.title}{!row.title && <span className="ml-2 font-normal text-body">(default)</span>}</dd>
+          <dd className="break-words font-semibold text-ink">{row.title || d.title}{!row.title && <span className="ml-2 font-normal text-body">(default)</span>}</dd>
           <dt className="text-body">Text</dt>
-          <dd className="text-ink">{row.body || d.body}{!row.body && <span className="ml-2 text-body">(default)</span>}</dd>
+          <dd className="break-words text-ink">{row.body || d.body}{!row.body && <span className="ml-2 text-body">(default)</span>}</dd>
           <dt className="text-body">Dates</dt>
           <dd className="text-ink tabular-nums">{day(row.startsOn)} – {row.endsOn ? day(row.endsOn) : 'no end date'}</dd>
         </dl>
@@ -160,12 +161,12 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
         </div>
         <div>
           <label htmlFor={`${id}-s`} className={LABEL}>Start date</label>
-          <input id={`${id}-s`} type="date" required value={startsOn} disabled={pending} onChange={(e) => setStartsOn(e.target.value)} {...a11y('startsOn')} className={INPUT} />
+          <DatePicker id={`${id}-s`} required value={startsOn} disabled={pending} onChange={setStartsOn} {...a11y('startsOn')} className={INPUT} />
           {err('startsOn')}
         </div>
         <div>
           <label htmlFor={`${id}-e`} className={LABEL}>End date <span className="font-normal text-body">(optional)</span></label>
-          <input id={`${id}-e`} type="date" min={startsOn} value={endsOn} disabled={pending} onChange={(e) => setEndsOn(e.target.value)} {...a11y('endsOn')} className={INPUT} />
+          <DatePicker id={`${id}-e`} min={startsOn} clearable value={endsOn} disabled={pending} onChange={setEndsOn} {...a11y('endsOn')} className={INPUT} />
           {err('endsOn')}
         </div>
       </div>
@@ -190,7 +191,7 @@ function EditForm({ row, id, onDone }: { row: BannerRow; id: string; onDone: () 
         <PhotoField banner={row.id as PhotoBanner} id={id} value={photo} onChange={setPhoto} disabled={pending} error={errors.photo} altError={errors.alt} />
       )}
       <p className="text-sm text-body">Leave headline or text empty to use the default wording.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
         <button type="submit" disabled={pending} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : 'Save changes'}</button>
         <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>

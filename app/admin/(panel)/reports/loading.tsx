@@ -1,11 +1,5 @@
-import { SkeletonPage, CardSkeleton } from '@/app/admin/(panel)/_components/ui/Skeleton';
+import { ReportsSkeleton } from '@/app/admin/(panel)/_components/PageSkeletons';
 
 export default function Loading() {
-  return (
-    <SkeletonPage>
-      <CardSkeleton bodyClassName="h-20" />
-      <CardSkeleton bodyClassName="h-10" />
-      <CardSkeleton bodyClassName="h-10" />
-    </SkeletonPage>
-  );
+  return <ReportsSkeleton />;
 }

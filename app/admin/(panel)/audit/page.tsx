@@ -6,8 +6,9 @@ import FilterForm from '@/app/admin/(panel)/_components/FilterForm';
 import EmptyState from '@/app/admin/(panel)/_components/ui/EmptyState';
 import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
-import { BTN_SECONDARY, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
+import { BTN_SECONDARY, CARD, FOCUS, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import { ROLE_LABELS, SECTIONS, STATUS_LABELS, type Role, type Section } from '@/app/admin/(panel)/_data/constants';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 type Entry = {
   id: number;
@@ -21,15 +22,18 @@ type Entry = {
 // Filter groups: the action prefix each one matches (actions are logged as "<prefix>.<verb>").
 const GROUPS: Record<string, { label: string; prefix: string }> = {
   applications: { label: 'Applications', prefix: 'lead.' },
+  settings: { label: 'Settings', prefix: 'settings.' },
   users: { label: 'Users', prefix: 'user.' },
   posts: { label: 'Blog posts', prefix: 'post.' },
   banners: { label: 'Banners', prefix: 'banner.' },
   testimonials: { label: 'Testimonials', prefix: 'testimonial.' },
   events: { label: 'Events', prefix: 'event.' },
+  gallery: { label: 'Gallery', prefix: 'gallery.' },
   exports: { label: 'Exports', prefix: 'export.' },
 };
 const CAP = 300;
-const SELECT = `min-h-[44px] rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
+const FILTER = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end`;
+const SELECT = `min-h-[44px] w-full rounded-btn border border-line bg-lab px-3 text-base text-ink ${FOCUS}`;
 const role = (v: unknown) => ROLE_LABELS[String(v) as Role] ?? String(v);
 const status = (v: unknown) => STATUS_LABELS[String(v)] ?? String(v);
 
@@ -88,6 +92,16 @@ function sentence(e: Entry): string {
       return `Edited event ${t}`;
     case 'event.delete':
       return `Deleted event ${t}`;
+    case 'gallery.create':
+      return `Added gallery photo ${t}`;
+    case 'gallery.edit':
+      return `Edited gallery photo ${t}`;
+    case 'gallery.delete':
+      return `Deleted gallery photo ${t}`;
+    case 'gallery.reorder':
+      return `Moved gallery photo ${t} to position ${d.to}`;
+    case 'settings.academic_year':
+      return `Changed the current academic year from ${d.from ?? 'not set'} to ${d.to}`;
     default:
       return e.action;
   }
@@ -124,29 +138,19 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
-      <FilterForm className="flex flex-wrap items-end gap-3">
+      <FilterForm className={FILTER}>
         {rangeParams.map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
-        <div>
+        <div className="min-w-0 sm:w-44">
           <label htmlFor="f-group" className={LABEL}>Action</label>
-          <select id="f-group" name="group" defaultValue={group} className={SELECT}>
-            <option value="">All</option>
-            {Object.entries(GROUPS).map(([k, g]) => (
-              <option key={k} value={k}>{g.label}</option>
-            ))}
-          </select>
+          <Select id="f-group" name="group" defaultValue={group} className={SELECT} options={[{ value: '', label: 'All' }, ...Object.entries(GROUPS).map(([k, g]) => ({ value: k, label: g.label }))]} />
         </div>
-        <div>
+        <div className="min-w-0 sm:w-72">
           <label htmlFor="f-actor" className={LABEL}>Who</label>
-          <select id="f-actor" name="actor" defaultValue={actor} className={SELECT}>
-            <option value="">All</option>
-            {actors.map((a) => (
-              <option key={a} value={a}>{a}</option>
-            ))}
-          </select>
+          <Select id="f-actor" name="actor" defaultValue={actor} className={SELECT} options={[{ value: '', label: 'All' }, ...actors.map((a) => ({ value: a, label: a }))]} />
         </div>
-        <button type="submit" className={BTN_SECONDARY}>Apply filters</button>
+        <button type="submit" className={`${BTN_SECONDARY} w-full sm:w-auto`}>Apply filters</button>
       </FilterForm>
 
       <SectionCard id="audit-title" title="Audit log" description="Kept for 2 years. Entries can't be edited or deleted.">
@@ -161,9 +165,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               rows={rows}
               rowKey={(e) => String(e.id)}
               columns={[
-                { key: 'at', label: 'When', render: (e) => when(e.at), mobile: 'meta' },
-                { key: 'actor_email', label: 'Who', render: (e) => e.actor_email ?? '-', mobile: 'meta' },
-                { key: 'action', label: 'Action', render: sentence, mobile: 'primary' },
+                { key: 'at', label: 'When', render: (e) => <span className="whitespace-nowrap tabular-nums">{when(e.at)}</span>, mobile: 'meta' },
+                { key: 'actor_email', label: 'Who', render: (e) => <span title={e.actor_email ?? undefined} className="block break-all sm:max-w-[16rem] sm:truncate">{e.actor_email ?? '-'}</span>, mobile: 'meta' },
+                { key: 'action', label: 'Action', render: (e) => <span className="block sm:min-w-[18rem]">{sentence(e)}</span>, mobile: 'primary' },
               ]}
             />
             {rows.length >= CAP && <p className="mt-3 text-sm text-body">Showing the latest {CAP} entries. Narrow the date range or filters to see older ones.</p>}

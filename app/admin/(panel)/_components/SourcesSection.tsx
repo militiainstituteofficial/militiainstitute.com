@@ -19,11 +19,11 @@ export default function SourcesSection({ data }: { data: SourcesResult }) {
     ? `${topApps.name} brings the most applicants${topRate && topRate.name !== topApps.name ? `; ${topRate.name} convert best` : ''}`
     : 'Where visitors come from';
   const description = topApps
-    ? `${topApps.apps} applications from ${topApps.name}.${topRate ? ` ${topRate.name} turn ${pct(topRate.apps, topRate.visits)} of visitors into applicants.` : ''}`
+    ? `${fmt(topApps.apps)} applications from ${topApps.name}.${topRate ? ` ${topRate.name} turn ${pct(topRate.apps, topRate.visits)} of visitors into applicants.` : ''}`
     : 'No applications in this period yet.';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionCard id="sources-h" title={title} description={description}>
         <DataTable<SourceRow>
           caption="Applications by source, sorted by applications"
@@ -41,12 +41,12 @@ export default function SourcesSection({ data }: { data: SourcesResult }) {
                   <span className="hidden h-2 w-12 overflow-hidden rounded-chip bg-lab sm:block" aria-hidden="true">
                     <span className="block h-full bg-blue" style={{ width: `${(r.apps / maxApps) * 100}%` }} />
                   </span>
-                  <span className="font-semibold">{r.apps}</span>
+                  <span className="font-semibold">{fmt(r.apps)}</span>
                 </span>
               ),
             },
             { key: 'rate', label: 'Application rate', align: 'right', render: (r) => pct(r.apps, r.visits, 2) },
-            { key: 'enrolled', label: 'Enrolled', align: 'right' },
+            { key: 'enrolled', label: 'Enrolled', align: 'right', render: (r) => fmt(r.enrolled) },
           ]}
         />
       </SectionCard>
@@ -61,14 +61,14 @@ export default function SourcesSection({ data }: { data: SourcesResult }) {
               { key: 'source', label: 'Source', mobile: 'primary' },
               { key: 'campaign', label: 'Campaign' },
               { key: 'visitors', label: 'Visitors', align: 'right', render: (c) => fmt(c.visitors) },
-              { key: 'applications', label: 'Applications', align: 'right' },
+              { key: 'applications', label: 'Applications', align: 'right', render: (c) => fmt(c.applications) },
             ]}
           />
         </SectionCard>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
-        <SectionCard id="districts-h" title="Applicants by district">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <SectionCard id="districts-h" title="Applicants by district" className={data.cities.length ? '' : 'lg:col-span-2'}>
           {data.places.length === 0 ? (
             <p className="text-sm text-body">No applications in this period.</p>
           ) : (
@@ -78,7 +78,7 @@ export default function SourcesSection({ data }: { data: SourcesResult }) {
                 label: l.district,
                 sub: l.towns,
                 value: l.apps,
-                display: `${l.apps} apps`,
+                display: `${fmt(l.apps)} apps`,
                 highlight: l.hi,
               }))}
             />

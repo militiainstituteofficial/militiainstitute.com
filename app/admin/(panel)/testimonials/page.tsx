@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     { key: 'videos', label: 'Videos', count: videos?.length ?? 0, href: '/admin/testimonials?tab=videos' },
   ];
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <nav aria-label="Testimonial types" className="flex gap-1 border-b border-line">
         {tabs.map((t) => (
           <Link

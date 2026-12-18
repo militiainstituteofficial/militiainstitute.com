@@ -6,6 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_c
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
 import SectionPicker from '@/app/admin/(panel)/users/_components/SectionPicker';
 import { createUser } from '@/app/admin/(panel)/users/actions';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
 
 const CHARS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -38,6 +39,7 @@ export default function AddUserForm() {
         const res = await createUser(email, password, role, sections);
         if ('error' in res) {
           setErrors(res.field ? { [res.field]: res.error } : { form: res.error });
+          if (!res.field) sileo.error({ title: res.error });
           return;
         }
         sileo.success({ title: 'User added' });
@@ -54,7 +56,7 @@ export default function AddUserForm() {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-      <div>
+      <div className="min-w-0">
         <label htmlFor={`${uid}-email`} className={LABEL}>Email</label>
         <input
           id={`${uid}-email`}
@@ -69,13 +71,9 @@ export default function AddUserForm() {
         />
         <FieldError id={`${uid}-email-err`} text={errors.email} />
       </div>
-      <div>
+      <div className="min-w-0">
         <label htmlFor={`${uid}-role`} className={LABEL}>Access</label>
-        <select id={`${uid}-role`} value={role} onChange={(e) => setRole(e.target.value)} className={INPUT}>
-          <option value="viewer">Viewer (read only)</option>
-          <option value="editor">Editor (changes only chosen sections)</option>
-          <option value="admin">Admin (can change everything)</option>
-        </select>
+        <Select id={`${uid}-role`} value={role} onChange={setRole} className={INPUT} options={[{ value: 'viewer', label: 'Viewer (read only)' }, { value: 'editor', label: 'Editor (changes only chosen sections)' }, { value: 'admin', label: 'Admin (can change everything)' }]} />
       </div>
       {role === 'editor' && (
         <div className="sm:col-span-2">
@@ -84,7 +82,7 @@ export default function AddUserForm() {
       )}
       <div className="sm:col-span-2">
         <label htmlFor={`${uid}-pw`} className={LABEL}>Temporary password</label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id={`${uid}-pw`}
             type={show ? 'text' : 'password'}
@@ -96,8 +94,9 @@ export default function AddUserForm() {
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={!!errors.password}
             aria-describedby={`${errors.password ? `${uid}-pw-err ` : ''}${uid}-pw-hint`}
-            className={`${INPUT} min-w-0 flex-1 basis-56`}
+            className={`${INPUT} min-w-0 sm:flex-1`}
           />
+          <div className="flex gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
           <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className={BTN_SECONDARY}>
             {show ? 'Hide' : 'Show'}
           </button>
@@ -111,6 +110,7 @@ export default function AddUserForm() {
           >
             Generate
           </button>
+          </div>
         </div>
         <FieldError id={`${uid}-pw-err`} text={errors.password} />
         <p id={`${uid}-pw-hint`} className="mt-1.5 text-sm text-body">
@@ -123,7 +123,7 @@ export default function AddUserForm() {
         </div>
       )}
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} disabled:opacity-70`}>
+        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} w-full disabled:opacity-70 sm:w-auto`}>
           {pending ? 'Adding…' : 'Add user'}
         </button>
       </div>

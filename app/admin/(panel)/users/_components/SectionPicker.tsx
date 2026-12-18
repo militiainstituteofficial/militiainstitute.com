@@ -1,5 +1,6 @@
 'use client';
 
+import Checkbox from '@/app/admin/(panel)/_components/ui/Checkbox';
 import { SECTIONS, type Section } from '@/app/admin/(panel)/_data/constants';
 
 /** Checkboxes for the sections an editor may change. Controlled by the parent. */
@@ -9,15 +10,12 @@ export default function SectionPicker({ value, onChange, disabled }: { value: st
       <legend className="sr-only">Sections this editor can change</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {(Object.keys(SECTIONS) as Section[]).map((s) => (
-          <label key={s} className="flex min-h-[44px] items-center gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              checked={value.includes(s)}
-              onChange={(e) => onChange(e.target.checked ? [...value, s] : value.filter((v) => v !== s))}
-              className="size-4"
-            />
-            {SECTIONS[s]}
-          </label>
+          <Checkbox
+            key={s}
+            checked={value.includes(s)}
+            onChange={(on) => onChange(on ? [...value, s] : value.filter((v) => v !== s))}
+            label={SECTIONS[s]}
+          />
         ))}
       </div>
     </fieldset>

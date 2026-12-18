@@ -36,7 +36,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
   const shown = rows.filter((r) => r.published).length;
 
   return (
-    <section aria-labelledby="testimonials-h" className="space-y-4">
+    <section aria-labelledby="testimonials-h" className="space-y-5">
       <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
           <h2 id="testimonials-h" className="text-base font-semibold text-ink">Written testimonials</h2>
@@ -44,7 +44,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
             {shown} of {rows.length} shown. The featured one appears as the large card; the rest scroll beside it in this order. Changes go live as soon as you save.
           </p>
         </div>
-        {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={BTN_PRIMARY}>Add testimonial</button>}
+        {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>Add testimonial</button>}
       </div>
 
       {adding && (
@@ -74,6 +74,7 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
     try {
       const res = await moveTestimonial(row.id, dir);
       if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: `Moved ${row.name} ${dir < 0 ? 'up' : 'down'}` });
     } catch {
       sileo.error({ title: 'Could not move the testimonial. Check your connection and try again.' });
     }
@@ -86,7 +87,8 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
 
   return (
     <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-4">
         <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-mist text-lg font-semibold text-blue">
           {row.photo
             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
@@ -94,21 +96,22 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
             : row.name[0]?.toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
+          <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-x-2 gap-y-1 break-words text-base font-semibold text-ink">
             {row.name}
             {row.featured && <StatusTag tone="accent">Featured</StatusTag>}
             {!row.published && <StatusTag tone="neutral">Hidden</StatusTag>}
           </h3>
-          <p className="text-sm text-body">{row.role || 'No role'}</p>
+          <p className="break-words text-sm text-body">{row.role || 'No role'}</p>
           {!editing && (
             <>
               <Stars n={row.rating} className="mt-3" />
-              <blockquote className="mt-2 max-w-[65ch] text-pretty text-ink">“{row.body}”</blockquote>
+              <blockquote className="mt-2 max-w-[65ch] text-pretty break-words text-ink">“{row.body}”</blockquote>
             </>
           )}
         </div>
+        </div>
         {canEdit && !editing && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 md:shrink-0 md:justify-end max-sm:[&>button]:flex-1">
             <button type="button" onClick={() => move(-1)} disabled={pending || index === 0} aria-label={`Move ${row.name} up`} className={ICON_BTN}>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
@@ -141,7 +144,9 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
       f.set('featured', String(v.featured)); f.set('published', String(v.published)); f.set('photo', avatar.mode);
       if (avatar.mode === 'new' && avatar.pick) {
         try { f.set('file', await renderAvatar(avatar.pick), 'photo.webp'); } catch (err) {
-          setErrors({ photo: err instanceof Error ? err.message : 'Could not prepare the photo.' });
+          const msg = err instanceof Error ? err.message : 'Could not prepare the photo.';
+          setErrors({ photo: msg });
+          sileo.error({ title: msg });
           return;
         }
       }
@@ -201,7 +206,7 @@ function EditForm({ id, initial, onDone }: { id: string | null; initial: Testimo
         <Switch checked={v.featured} disabled={pending} onChange={(featured) => set({ featured })} label="Feature as the large card" />
       </div>
       {v.featured && !initial.featured && <p className="text-sm text-body">The currently featured testimonial will move into the scrolling list.</p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
         <button type="submit" disabled={pending} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : id ? 'Save changes' : 'Add testimonial'}</button>
         <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>

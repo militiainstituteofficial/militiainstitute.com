@@ -13,8 +13,8 @@ export default function BarList({ items, max, label }: { items: BarItem[]; max?:
           return (
             <li key={it.label}>
               <div className="mb-1.5 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-ink">{it.label}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium text-ink">{it.label}</p>
                   {it.sub && <p className="text-xs text-body">{it.sub}</p>}
                 </div>
                 <p className="shrink-0 text-sm font-semibold tabular-nums text-ink">{display}</p>

@@ -11,7 +11,7 @@ const config: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.militiainstitute.com', pathname: '/images/**' },
       // Banner photos uploaded from the admin (public Supabase Storage bucket).
-      ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{ protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/banner-images/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/testimonial-photos/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/event-photos/**' }] : []),
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{ protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/banner-images/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/testimonial-photos/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/event-photos/**' }, { protocol: 'https' as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: '/storage/v1/object/public/gallery-photos/**' }] : []),
     ],
   },
   // shortcut: this limit also applies to the public submitLead action, so anyone can post up to 9 MB there; add a per-action cap if abused.

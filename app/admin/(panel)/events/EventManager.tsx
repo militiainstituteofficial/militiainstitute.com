@@ -11,6 +11,8 @@ import { toWebp } from '@/app/admin/(panel)/_components/image';
 import { istToday } from '@/app/admin/(panel)/_data/range';
 import { deleteEvent, saveEvent } from '@/app/admin/(panel)/events/actions';
 import { EVENT_TYPES, type EventType } from '@/app/events/types';
+import Select from '@/app/admin/(panel)/_components/ui/Select';
+import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
 /** date "YYYY-MM-DD", start/end "HH:MM" or "". photos: saved storage paths with their public URLs. */
 export type EventRow = { id: string; slug: string; title: string; type: EventType; date: string; start: string; end: string; fee: string; summary: string; photos: { path: string; url: string }[]; videos: string[] };
@@ -32,13 +34,13 @@ export default function EventManager({ rows, tab }: { rows: EventRow[]; tab: 'up
   const [adding, setAdding] = useState(false);
   const c = COPY[tab];
   return (
-    <section aria-labelledby="ev-h" className="space-y-4">
+    <section aria-labelledby="ev-h" className="space-y-5">
       <div className={CARD_HEAD}>
         <div className="min-w-0 max-w-2xl">
           <h2 id="ev-h" className="text-base font-semibold text-ink">{c.h}</h2>
           <p className="mt-1 text-sm text-body">{c.p} Changes go live as soon as you save.</p>
         </div>
-        {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={BTN_PRIMARY}>{c.add}</button>}
+        {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>{c.add}</button>}
       </div>
       {adding && (
         <div className={`${CARD} p-4 sm:p-6`}>
@@ -65,9 +67,9 @@ function Item({ row, canEdit }: { row: EventRow; canEdit: boolean }) {
   };
   return (
     <li className={`${CARD} p-4 sm:p-6`} aria-labelledby={`${id}-h`}>
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="min-w-0 flex-1">
-          <h3 id={`${id}-h`} className="text-base font-semibold text-ink">{row.title}</h3>
+          <h3 id={`${id}-h`} className="break-words text-base font-semibold text-ink">{row.title}</h3>
           <p className="text-sm text-body">{row.type} · {fmtDate(row.date)}{row.start && ` · ${row.start}${row.end ? `–${row.end}` : ''}`} · {row.photos.length} {row.photos.length === 1 ? 'photo' : 'photos'} · {row.videos.length} {row.videos.length === 1 ? 'video' : 'videos'}</p>
           {!editing && row.photos.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -77,7 +79,7 @@ function Item({ row, canEdit }: { row: EventRow; canEdit: boolean }) {
           )}
         </div>
         {canEdit && !editing && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 md:shrink-0 md:justify-end max-sm:[&>a]:flex-1 max-sm:[&>button]:flex-1">
             <a href={`/events/${row.slug}`} target="_blank" rel="noopener" className={BTN_SECONDARY}>View</a>
             <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${row.title}`} className={BTN_SECONDARY}>Edit</button>
             <ConfirmDelete name={row.title} what="event" onConfirm={remove} />
@@ -126,7 +128,9 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
       }
       setPhotos((p) => [...p, ...out]);
     } catch (e) {
-      setErrors((x) => ({ ...x, photos: e instanceof Error && /^(This|Choose)/.test(e.message) ? e.message : 'A file could not be opened as a photo.' }));
+      const msg = e instanceof Error && /^(This|Choose)/.test(e.message) ? e.message : 'A file could not be opened as a photo.';
+      setErrors((x) => ({ ...x, photos: msg }));
+      sileo.error({ title: msg });
     } finally {
       setBusy(false);
     }
@@ -162,7 +166,7 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
 
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-line pt-4">
-      <div className="grid gap-4 md:grid-cols-[1fr_14rem]">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
         <div>
           <label htmlFor={`${uid}-t`} className={LABEL}>Title</label>
           <input id={`${uid}-t`} type="text" required maxLength={120} autoFocus value={title} disabled={off} onChange={(e) => setTitle(e.target.value)} {...a11y('title')} className={INPUT} />
@@ -170,16 +174,14 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
         </div>
         <div>
           <label htmlFor={`${uid}-ty`} className={LABEL}>Type</label>
-          <select id={`${uid}-ty`} value={type} disabled={off} onChange={(e) => setType(e.target.value as EventType)} {...a11y('type')} className={INPUT}>
-            {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
-          </select>
+          <Select id={`${uid}-ty`} value={type} disabled={off} onChange={(v) => setType(v as EventType)} options={EVENT_TYPES.map((t) => ({ value: t, label: t }))} {...a11y('type')} className={INPUT} />
           {err('type')}
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor={`${uid}-d`} className={LABEL}>Date</label>
-          <input id={`${uid}-d`} type="date" required value={date} disabled={off} onChange={(e) => setDate(e.target.value)} {...a11y('date')} className={`${INPUT} tabular-nums`} />
+          <DatePicker id={`${uid}-d`} required value={date} disabled={off} onChange={setDate} {...a11y('date')} className={`${INPUT} tabular-nums`} />
           {err('date')}
         </div>
         <div>
@@ -203,14 +205,14 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
         <textarea id={`${uid}-s`} rows={3} maxLength={600} value={summary} disabled={off} onChange={(e) => setSummary(e.target.value)} {...a11y('summary')} className={`${INPUT} resize-y`} />
         {err('summary')}
       </div>
-      <fieldset className="grid gap-3" {...a11y('photos')}>
+      <fieldset className="grid min-w-0 gap-3" {...a11y('photos')}>
         <legend className={LABEL}>Photos <span className="font-normal text-body">({photos.length}/{MAX}, optional; the first is the cover photo)</span></legend>
         {photos.length > 0 && (
           <ul className="flex flex-wrap gap-3">
             {photos.map((p, i) => (
               <li key={p.key} className="grid gap-1.5">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
-                <img src={p.url} alt={`Photo ${i + 1}`} className="size-24 rounded-btn object-cover" />
+                <img src={p.url} alt={`Photo ${i + 1}`} className="size-20 rounded-btn object-cover sm:size-24" />
                 <button type="button" disabled={off} onClick={() => drop(p)} aria-label={`Remove photo ${i + 1}`} className={`${BTN_SECONDARY} min-h-9 px-2 text-xs`}>Remove</button>
               </li>
             ))}
@@ -227,7 +229,7 @@ function EditForm({ initial, onDone }: { initial: EventRow; onDone: () => void }
         <textarea id={`${uid}-v`} rows={2} value={videos} placeholder="https://youtu.be/…" disabled={off} onChange={(e) => setVideos(e.target.value)} {...a11y('videos')} className={`${INPUT} resize-y`} />
         {err('videos')}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
         <button type="submit" disabled={off} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>{pending ? 'Saving…' : initial.id ? 'Save changes' : 'Add event'}</button>
         <button type="button" disabled={pending} onClick={onDone} className={BTN_SECONDARY}>Cancel</button>
       </div>

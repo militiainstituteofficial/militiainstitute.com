@@ -3,9 +3,10 @@ import KpiCard from '@/app/admin/(panel)/_components/ui/KpiCard';
 import DataTable from '@/app/admin/(panel)/_components/ui/DataTable';
 import BarList from '@/app/admin/(panel)/_components/ui/BarList';
 import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
+import ExportLink from '@/app/admin/(panel)/_components/ExportLink';
 import NoData from '@/app/admin/(panel)/_components/NoData';
 import { BTN_SECONDARY, CARD } from '@/app/admin/(panel)/_components/ui/styles';
-import { LOW_SAMPLE, pct } from '@/app/admin/(panel)/_data/analytics';
+import { LOW_SAMPLE, fmt, pct } from '@/app/admin/(panel)/_data/analytics';
 import type { ContactResult, ContentResult, DevicesResult } from '@/app/admin/(panel)/_data/queries';
 import { rangeQuery, type ResolvedRange } from '@/app/admin/(panel)/_data/range';
 
@@ -16,44 +17,44 @@ export function ContactSection({ data: d }: { data: ContactResult }) {
   const delta = (x: ContactResult['delta']['calls'], count: number) => ({ ...x, vs: d.vs, lowSample: count < LOW_SAMPLE });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <h2 id="contact-totals-h" className="sr-only">Contact action totals</h2>
-      <section aria-labelledby="contact-totals-h" className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <section aria-labelledby="contact-totals-h" className="grid grid-cols-2 gap-5 xl:grid-cols-5">
         <KpiCard
           size="compact"
           label="WhatsApp (floating)"
-          value={String(d.whatsappFloating)}
+          value={fmt(d.whatsappFloating)}
           info={`${pct(d.whatsappFloating, whatsapp)} of WhatsApp clicks`}
           delta={delta(d.delta.whatsapp, whatsapp)}
         />
         <KpiCard
           size="compact"
           label="WhatsApp (inline)"
-          value={String(d.whatsappInline)}
+          value={fmt(d.whatsappInline)}
           info={`${pct(d.whatsappInline, whatsapp)} of WhatsApp clicks`}
         />
-        <KpiCard size="compact" label="Calls" value={String(d.calls)} delta={delta(d.delta.calls, d.calls)} />
-        <KpiCard size="compact" label="Email" value={String(d.email)} delta={delta(d.delta.email, d.email)} />
-        <div className="col-span-2 lg:col-span-1">
-          <KpiCard
-            size="compact"
-            label="Google Maps"
-            value={String(d.maps)}
-            info="Directions requests"
-            delta={delta(d.delta.maps, d.maps)}
-          />
-        </div>
+        <KpiCard size="compact" label="Calls" value={fmt(d.calls)} delta={delta(d.delta.calls, d.calls)} />
+        <KpiCard size="compact" label="Email" value={fmt(d.email)} delta={delta(d.delta.email, d.email)} />
+        <KpiCard
+          size="compact"
+          label="Google Maps"
+          value={fmt(d.maps)}
+          info="Directions requests"
+          delta={delta(d.delta.maps, d.maps)}
+          className="col-span-2 xl:col-span-1"
+        />
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <SectionCard id="clicks-page" title="Clicks by page">
           <DataTable
             caption="Contact clicks by page"
             rows={d.pages}
             rowKey={(r) => r.p}
+            empty={<p className="text-sm text-body">No contact clicks in this period.</p>}
             columns={[
               { key: 'p', label: 'Page' },
-              { key: 'c', label: 'Clicks', align: 'right' },
+              { key: 'c', label: 'Clicks', align: 'right', render: (r) => fmt(r.c) },
             ]}
           />
         </SectionCard>
@@ -77,12 +78,13 @@ type PageRow = ContentResult['pages'][number];
 export function ContentSection({ data }: { data: ContentResult }) {
   if (data.empty) return <NoData />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionCard id="top-pages" title="Top pages">
         <DataTable<PageRow>
           caption="Top pages by views, average time and exit rate"
           rows={data.pages}
           rowKey={(r) => r.p}
+          empty={<p className="text-sm text-body">No page views in this period.</p>}
           columns={[
             { key: 'p', label: 'Page' },
             { key: 'v', label: 'Views', align: 'right' },
@@ -99,7 +101,7 @@ export function ContentSection({ data }: { data: ContentResult }) {
 export function DevicesSection({ data: d }: { data: DevicesResult }) {
   if (d.empty) return <NoData />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionCard id="device-split" title="Visitors by device" description="Share of visitors by device type.">
         <div
           role="img"
@@ -122,9 +124,9 @@ export function DevicesSection({ data: d }: { data: DevicesResult }) {
       </SectionCard>
 
       <h2 id="vitals-h" className="sr-only">Core Web Vitals on mobile</h2>
-      <section aria-labelledby="vitals-h" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <section aria-labelledby="vitals-h" className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         {d.vitals.map((v) => (
-          <article key={v.metric} className={`${CARD} flex flex-col gap-3 p-5`}>
+          <article key={v.metric} className={`${CARD} flex min-w-0 flex-col gap-3 p-5 sm:p-6`}>
             <h3 className="text-sm font-medium text-body">{v.name} (mobile)</h3>
             <p className="flex items-baseline gap-2">
               <span className="text-2xl font-semibold tracking-tight tabular-nums text-ink">{v.value}</span>
@@ -145,7 +147,7 @@ export function DevicesSection({ data: d }: { data: DevicesResult }) {
         ))}
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <SectionCard id="browser-os" title="Browser and OS">
           {d.browsers.length === 0 ? (
             <p className="text-sm text-body">No browser data in this period.</p>
@@ -158,7 +160,7 @@ export function DevicesSection({ data: d }: { data: DevicesResult }) {
           <ul className="divide-y divide-line text-sm">
             <li className="flex items-center justify-between gap-3">
               <span className="font-medium text-ink">Form errors</span>
-              <span className="font-semibold tabular-nums text-ink">{d.formErrors}</span>
+              <span className="font-semibold tabular-nums text-ink">{fmt(d.formErrors)}</span>
             </li>
           </ul>
         </SectionCard>
@@ -181,15 +183,15 @@ const CSV_REPORTS: [string, string][] = [
 
 export function ReportsSection({ range }: { range: ResolvedRange }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <h2 className="sr-only">Reports</h2>
       <SectionCard id="exports" title="Export CSV" description={`Downloads data for ${range.label}.`}>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {CSV_REPORTS.map(([report, label]) => (
             <li key={report}>
-              <a href={`/admin/export?report=${report}&${rangeQuery(range)}`} download className={BTN_SECONDARY}>
+              <ExportLink href={`/admin/export?report=${report}&${rangeQuery(range)}`} className={`${BTN_SECONDARY} w-full py-2 text-center`}>
                 {label}
-              </a>
+              </ExportLink>
             </li>
           ))}
         </ul>

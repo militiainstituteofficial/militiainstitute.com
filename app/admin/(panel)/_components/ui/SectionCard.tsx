@@ -19,7 +19,7 @@ export default function SectionCard({
   return (
     <section aria-labelledby={id} className={`${CARD} p-5 sm:p-6 ${className}`}>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="min-w-0">
           <h2 id={id} className="text-base font-semibold text-ink">{title}</h2>
           {description && <p className="mt-1 text-sm text-body">{description}</p>}
         </div>

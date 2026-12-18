@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
+import { sileo } from 'sileo';
 import { PHOTO_DEFAULTS } from '@/app/lib/banners';
 import BannerImage from '@/app/components/BannerImage';
 import FieldError from '@/app/admin/(panel)/_components/ui/FieldError';
@@ -41,11 +42,12 @@ export default function PhotoField({ banner, id, value, onChange, disabled, erro
   // Free the local preview URL once it is replaced or the form closes.
   useEffect(() => () => { if (value.src?.startsWith('blob:')) URL.revokeObjectURL(value.src); }, [value.src]);
 
+  const fail = (msg: string) => { setLocalError(msg); sileo.error({ title: msg }); };
   async function pick(file: File | undefined) {
     if (!file) return;
     setLocalError('');
     setNote('');
-    if (!file.type.startsWith('image/')) { setLocalError('Choose a photo file (JPG, PNG or WebP).'); return; }
+    if (!file.type.startsWith('image/')) { fail('Choose a photo file (JPG, PNG or WebP).'); return; }
     setBusy(true);
     try {
       const { blob, size } = await toWebp(file);
@@ -53,7 +55,7 @@ export default function PhotoField({ banner, id, value, onChange, disabled, erro
       onChange({ ...latest.current, mode: 'new', blob, src: URL.createObjectURL(blob), x: 50, y: 50, zoom: 1 });
       if (size.w < 800) setNote('This photo is small and may look blurry on large screens.');
     } catch (e) {
-      setLocalError(e instanceof Error && e.message.startsWith('This') ? e.message : 'This file could not be opened as a photo.');
+      fail(e instanceof Error && e.message.startsWith('This') ? e.message : 'This file could not be opened as a photo.');
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -65,7 +67,7 @@ export default function PhotoField({ banner, id, value, onChange, disabled, erro
 
   return (
     <fieldset
-      className={`grid gap-3 rounded-card border border-dashed p-4 transition-colors ${over ? 'border-blue bg-mist' : 'border-line'}`}
+      className={`grid min-w-0 gap-3 rounded-card border border-dashed p-4 transition-colors ${over ? 'border-blue bg-mist' : 'border-line'}`}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}

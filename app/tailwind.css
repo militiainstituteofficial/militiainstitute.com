@@ -104,3 +104,47 @@
     to { transform: translateX(250%); }
   }
 }
+
+/* Admin radii: tighter than the public site (8px controls, 10px cards). :has() so portalled popovers and toasts inherit too. */
+:root:has(.admin-root) {
+  --radius-chip: 8px;
+  --radius-btn: 8px;
+  --radius-photo: 10px;
+  --radius-card: 10px;
+}
+
+/* Admin range slider: still a native input (keyboard, a11y), themed track and thumb. */
+.admin-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  --pct: 0%;
+}
+.admin-range:disabled { cursor: not-allowed; opacity: 0.6; }
+.admin-range:focus-visible { outline: 2px solid var(--p600); outline-offset: 2px; border-radius: 6px; }
+.admin-range::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: linear-gradient(to right, var(--p600) var(--pct), var(--border) var(--pct)); }
+.admin-range::-moz-range-track { height: 6px; border-radius: 9999px; background: var(--border); }
+.admin-range::-moz-range-progress { height: 6px; border-radius: 9999px; background: var(--p600); }
+.admin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: calc((6px - 1.5rem) / 2);
+  border-radius: 9999px;
+  border: 3px solid var(--p600);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+.admin-range::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 3px solid var(--p600);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
