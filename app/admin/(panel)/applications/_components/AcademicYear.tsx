@@ -5,7 +5,6 @@ import { sileo } from 'sileo';
 import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from '@/app/admin/(panel)/_components/ui/styles';
 import FieldError, { Req, RequiredNote, focusFirstInvalid } from '@/app/admin/(panel)/_components/ui/FieldError';
 import { isAcademicYear } from '@/app/lib/academicYear';
-import SectionCard from '@/app/admin/(panel)/_components/ui/SectionCard';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import { saveAcademicYear } from '@/app/admin/(panel)/applications/actions';
 
@@ -47,40 +46,36 @@ export default function AcademicYear({ value }: { value: string }) {
     }
   };
 
-  return (
-    <SectionCard id={`${uid}-t`} title="Current academic year" description="Change this at the start of each academic year.">
-      {editing ? (
-        <form onSubmit={save} noValidate className="grid gap-3">
-          <RequiredNote />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div className="min-w-0">
-            <label htmlFor={`${uid}-y`} className={LABEL}>Academic year<Req /></label>
-            <input
-              id={`${uid}-y`}
-              required
-              value={v}
-              onChange={(e) => setV(e.target.value)}
-              maxLength={7}
-              placeholder="2026-27"
-              aria-invalid={!!err || undefined}
-              aria-describedby={`${uid}-h${err ? ` ${uid}-e` : ''}`}
-              className={`${INPUT} sm:w-40 aria-invalid:border-error aria-invalid:bg-error-bg`}
-            />
-            <p id={`${uid}-h`} className="mt-1.5 text-sm text-body">Format: 2026-27</p>
-            <FieldError id={`${uid}-e`} text={err} />
-          </div>
-          <div className="flex gap-2 sm:pt-[26px] [&>button]:flex-1 sm:[&>button]:flex-none">
-            <button type="submit" disabled={busy} className={`${BTN_PRIMARY} disabled:opacity-70`}>{busy ? 'Saving…' : 'Save'}</button>
-            <button type="button" disabled={busy} onClick={() => setEditing(false)} className={BTN_SECONDARY}>Cancel</button>
-          </div>
-          </div>
-        </form>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-lg font-semibold text-ink">{value || 'Not set'}</p>
-          {canEdit && <button type="button" onClick={() => { setV(value); setErr(''); setEditing(true); }} className={BTN_SECONDARY}>Edit</button>}
+  return editing ? (
+    <form onSubmit={save} noValidate className="grid w-full gap-3 border-t border-line pt-4">
+      <RequiredNote />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="min-w-0">
+          <label htmlFor={`${uid}-y`} className={LABEL}>Academic year<Req /></label>
+          <input
+            id={`${uid}-y`}
+            required
+            value={v}
+            onChange={(e) => setV(e.target.value)}
+            maxLength={7}
+            placeholder="2026-27"
+            aria-invalid={!!err || undefined}
+            aria-describedby={`${uid}-h${err ? ` ${uid}-e` : ''}`}
+            className={`${INPUT} sm:w-40 aria-invalid:border-error aria-invalid:bg-error-bg`}
+          />
+          <p id={`${uid}-h`} className="mt-1.5 text-sm text-body">Format: 2026-27. Change this at the start of each academic year.</p>
+          <FieldError id={`${uid}-e`} text={err} />
         </div>
-      )}
-    </SectionCard>
+        <div className="flex gap-2 sm:pt-[26px] [&>button]:flex-1 sm:[&>button]:flex-none">
+          <button type="submit" disabled={busy} className={`${BTN_PRIMARY} disabled:opacity-70`}>{busy ? 'Saving…' : 'Save'}</button>
+          <button type="button" disabled={busy} onClick={() => setEditing(false)} className={BTN_SECONDARY}>Cancel</button>
+        </div>
+      </div>
+    </form>
+  ) : (
+    <div className="flex items-center gap-3">
+      <p className="text-sm text-body">Academic year <span className="font-semibold tabular-nums text-ink">{value || 'Not set'}</span></p>
+      {canEdit && <button type="button" onClick={() => { setV(value); setErr(''); setEditing(true); }} className={BTN_SECONDARY}>Edit</button>}
+    </div>
   );
 }

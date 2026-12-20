@@ -82,21 +82,32 @@ function Manage({ lead }: { lead: Lead }) {
 }
 
 const columns: Column<Lead>[] = [
-  { key: 'day', label: 'Date', mobile: 'meta', render: (l) => <span className="whitespace-nowrap tabular-nums">{l.day}</span> },
   {
     key: 'name',
-    label: 'Name',
+    label: 'Lead',
     mobile: 'primary',
     render: (l) => (
       <>
         <span className="block min-w-[7rem] break-words">{l.name}</span>
         <a href={`tel:+91${l.phone}`} className={`inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium tabular-nums text-blue hover:text-blue-deep sm:min-h-0 ${FOCUS}`}>{l.phone}</a>
+        <span className="block text-xs font-normal tabular-nums text-body">{l.day}</span>
+      </>
+    ),
+  },
+  {
+    key: 'course',
+    label: 'Course and place',
+    mobile: 'meta',
+    render: (l) => (
+      <>
+        <span className="block break-words sm:min-w-[8rem]">{l.course ?? '-'}</span>
+        <span className="block break-words text-body">{l.place}</span>
       </>
     ),
   },
   {
     key: 'kind',
-    label: 'Type / channel',
+    label: 'Type',
     mobile: 'meta',
     render: (l) => (
       <span className="flex flex-col items-start gap-1">
@@ -105,8 +116,6 @@ const columns: Column<Lead>[] = [
       </span>
     ),
   },
-  { key: 'course', label: 'Course', mobile: 'meta', render: (l) => <span className="block break-words sm:min-w-[8rem]">{l.course ?? '-'}</span> },
-  { key: 'place', label: 'District / town', mobile: 'meta', render: (l) => <span className="block break-words sm:min-w-[7rem]">{l.place}</span> },
   // Keyed by status so a revalidated value (e.g. changed by another admin) resets the local state.
   { key: 'status', label: 'Status', mobile: 'meta', render: (l) => <StatusSelect key={l.status} lead={l} /> },
   {
@@ -120,5 +129,5 @@ const manageColumn: Column<Lead> = { key: 'manage', label: 'Manage', align: 'rig
 
 export default function LeadsTable({ rows }: { rows: Lead[] }) {
   const isAdmin = useCanEdit('applications');
-  return <DataTable caption="Applications and enquiries" columns={isAdmin ? [...columns, manageColumn] : columns} rows={rows} rowKey={(l) => l.id} />;
+  return <DataTable caption="Applications and enquiries" columns={isAdmin ? [...columns, manageColumn] : columns} rows={rows} rowKey={(l) => l.id} breakpoint="lg" />;
 }
