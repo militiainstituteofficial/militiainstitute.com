@@ -8,6 +8,7 @@ import { MobileNavButton } from '@/app/admin/(panel)/_components/AdminMobileNav'
 import { istToday, rangeQuery, resolveRange } from '@/app/admin/(panel)/_data/range';
 import { usePanelPending } from '@/app/admin/(panel)/_components/PanelPending';
 import { BTN_SECONDARY, FOCUS } from '@/app/admin/(panel)/_components/ui/styles';
+import NavIcon, { Icon } from '@/app/admin/(panel)/_components/NavIcon';
 import ExportLink from '@/app/admin/(panel)/_components/ExportLink';
 import DatePicker from '@/app/admin/(panel)/_components/ui/DatePicker';
 
@@ -91,9 +92,7 @@ function ExportButton({ className }: { className: string }) {
   const report = pathname === '/admin' ? 'overview' : pathname.split('/').pop();
   return (
     <ExportLink href={`/admin/export?report=${report}&${rangeQuery(r)}`} className={`${BTN_SECONDARY} ${className}`}>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 2v8M4.5 6.75L8 10.25l3.5-3.5M2.5 13h11" />
-      </svg>
+      <Icon name="download" className="size-4" />
       <span className="sm:hidden">CSV</span>
       <span className="hidden sm:inline">Export CSV</span>
     </ExportLink>
@@ -155,7 +154,12 @@ export default function AdminHeader() {
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
       <div className="flex h-16 items-center gap-3">
         <MobileNavButton />
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {item && (
+            <span aria-hidden="true" className="hidden size-10 shrink-0 items-center justify-center rounded-btn bg-mist text-blue sm:flex">
+              <NavIcon href={item.href} />
+            </span>
+          )}
           <h1 className="truncate text-lg font-semibold tracking-tight text-ink lg:text-xl">{title}</h1>
         </div>
         {showRange && (

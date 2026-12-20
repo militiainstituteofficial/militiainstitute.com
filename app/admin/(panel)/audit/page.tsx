@@ -115,7 +115,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const group = groupP in GROUPS ? groupP : '';
 
   const me = await requireAdmin();
-  if (!me) return <EmptyState title="Only admins can see the audit log." hint="Ask an admin if you need access." />;
+  if (!me) return <EmptyState art="lock" title="Only admins can see the audit log." hint="Ask an admin if you need access." />;
 
   const actor = one(sp.actor) ?? '';
   const supabase = await createClient();
@@ -155,9 +155,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
       <SectionCard id="audit-title" title="Audit log" description="Kept for 2 years. Entries can't be edited or deleted.">
         {error ? (
-          <EmptyState title="Could not load the audit log" hint="Reload the page to try again." />
+          <EmptyState art="error" title="Could not load the audit log" hint="Reload the page to try again." />
         ) : rows.length === 0 ? (
-          <EmptyState title="No activity for this period" hint="Try a longer date range or clear the filters." />
+          <EmptyState art="document" title="No activity for this period" hint="Try a longer date range or clear the filters." />
         ) : (
           <>
             <DataTable

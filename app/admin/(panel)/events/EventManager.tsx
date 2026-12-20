@@ -49,7 +49,7 @@ export default function EventManager({ rows, tab }: { rows: EventRow[]; tab: 'up
         </div>
       )}
       {rows.length === 0 && !adding ? (
-        <EmptyState title={c.empty} hint={c.hint} />
+        <EmptyState art="calendar" title={c.empty} hint={c.hint} />
       ) : (
         <ul className="space-y-4">{rows.map((r) => <Item key={r.id} row={r} canEdit={canEdit} />)}</ul>
       )}

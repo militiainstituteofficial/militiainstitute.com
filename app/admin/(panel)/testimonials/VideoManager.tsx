@@ -44,9 +44,9 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
       )}
 
       {failed ? (
-        <EmptyState title="Could not load the videos" hint="Reload the page to try again." />
+        <EmptyState art="error" title="Could not load the videos" hint="Reload the page to try again." />
       ) : rows.length === 0 && !adding ? (
-        <EmptyState title="No video testimonials yet" hint="Add a student's YouTube Short to show it as a reel on the site." />
+        <EmptyState art="quote" title="No video testimonials yet" hint="Add a student's YouTube Short to show it as a reel on the site." />
       ) : (
         <ol className="space-y-4">
           {rows.map((r, i) => <Item key={r.id} row={r} label={`Video ${i + 1}`} index={i} count={rows.length} canEdit={canEdit} />)}
@@ -81,7 +81,7 @@ function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; la
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from YouTube */}
-        <img src={`https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`} alt="" className="h-20 w-[45px] shrink-0 rounded-[10px] bg-mist object-cover" />
+        <img src={`https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`} alt="" className="h-20 w-[45px] shrink-0 rounded-card bg-mist object-cover" />
         <div className="min-w-0 flex-1">
           <h3 id={`${id}-h`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold text-ink">
             {label}

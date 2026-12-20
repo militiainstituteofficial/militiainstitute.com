@@ -109,7 +109,7 @@ export default function AvatarField({ id, name, value, onChange, disabled, error
             </label>
           </div>
         ) : (
-          <span className="relative grid size-16 place-items-center overflow-hidden rounded-[10px] bg-mist text-2xl font-semibold text-blue">
+          <span className="relative grid size-16 place-items-center overflow-hidden rounded-card bg-mist text-2xl font-semibold text-blue">
             {current
               // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
               ? <img src={current} alt="" className="absolute inset-0 size-full object-cover" />

@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-4 text-sm font-semibold transition-colors ${FOCUS} ${tab === t.key ? 'border-blue text-blue-deep' : 'border-transparent text-body hover:text-ink'}`}
           >
             {t.label}
-            <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${tab === t.key ? 'bg-mist text-blue-deep' : 'bg-lab text-body'}`}>{t.count}</span>
+            <span className={`rounded-chip px-2 py-0.5 text-xs tabular-nums ${tab === t.key ? 'bg-mist text-blue-deep' : 'bg-lab text-body'}`}>{t.count}</span>
           </Link>
         ))}
       </nav>

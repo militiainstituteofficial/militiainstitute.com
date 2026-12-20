@@ -11,16 +11,16 @@ const USERS_CAP = 200;
 
 export default async function UsersPage() {
   const me = await requireAdmin();
-  if (!me) return <EmptyState title="Only admins can manage users." hint="Ask an admin if you need access changed." />;
+  if (!me) return <EmptyState art="lock" title="Only admins can manage users." hint="Ask an admin if you need access changed." />;
   if (!process.env.SUPABASE_SECRET_KEY)
-    return <EmptyState title="User management needs SUPABASE_SECRET_KEY on the server." hint="Add it to the server environment and restart." />;
+    return <EmptyState art="lock" title="User management needs SUPABASE_SECRET_KEY on the server." hint="Add it to the server environment and restart." />;
 
   const db = adminClient();
   const [{ data: list, error }, { data: admins }] = await Promise.all([
     db.auth.admin.listUsers({ perPage: USERS_CAP }),
     db.from('admins').select('*'),
   ]);
-  if (error) return <EmptyState title="Could not load users" hint="Reload the page to try again." />;
+  if (error) return <EmptyState art="error" title="Could not load users" hint="Reload the page to try again." />;
 
   const access = new Map((admins ?? []).map((a) => [a.user_id, a]));
   const capped = list.total > list.users.length;
