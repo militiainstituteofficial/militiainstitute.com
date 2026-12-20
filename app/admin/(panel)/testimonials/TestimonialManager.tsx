@@ -11,6 +11,7 @@ import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import AvatarField, { renderAvatar, type AvatarState } from '@/app/admin/(panel)/testimonials/AvatarField';
 import { deleteTestimonial, moveTestimonial, saveTestimonial, type TestimonialInput } from '@/app/admin/(panel)/testimonials/actions';
+import { useDragSort } from '@/app/admin/(panel)/testimonials/useDragSort';
 
 export type TestimonialRow = TestimonialInput & { id: string };
 type Errors = Partial<Record<'name' | 'role' | 'body' | 'rating' | 'photo', string>>;
@@ -34,6 +35,15 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
   const canEdit = useCanEdit('testimonials');
   const [adding, setAdding] = useState(false);
   const shown = rows.filter((r) => r.published).length;
+  const { list, over, dragProps } = useDragSort(rows, async (r, to) => {
+    try {
+      const res = await moveTestimonial(r.id, to);
+      if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: `Moved ${r.name} to position ${to + 1}` });
+    } catch {
+      sileo.error({ title: 'Could not move the testimonial. Check your connection and try again.' });
+    }
+  });
 
   return (
     <section aria-labelledby="testimonials-h" className="space-y-5">
@@ -41,7 +51,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
         <div className="min-w-0 max-w-2xl">
           <h2 id="testimonials-h" className="text-base font-semibold text-ink">Written testimonials</h2>
           <p className="mt-1 text-sm text-body">
-            {shown} of {rows.length} shown. The featured one appears as the large card; the rest scroll beside it in this order. Changes go live as soon as you save.
+            {shown} of {rows.length} shown. The featured one appears as the large card; the rest scroll beside it in this order. To reorder, drag a card by its handle or use the arrows. Changes go live as soon as you save.
           </p>
         </div>
         {canEdit && !adding && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>Add testimonial</button>}
@@ -58,21 +68,21 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
         <EmptyState art="quote" title="No testimonials yet" hint="The testimonials section is hidden on the home page until you add one." />
       ) : (
         <ol className="space-y-4">
-          {rows.map((r, i) => <Item key={r.id} row={r} index={i} count={rows.length} canEdit={canEdit} />)}
+          {list.map((r, i) => <Item key={r.id} row={r} index={i} count={list.length} canEdit={canEdit} drag={dragProps(i)} over={over === i} />)}
         </ol>
       )}
     </section>
   );
 }
 
-function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: number; count: number; canEdit: boolean }) {
+function Item({ row, index, count, canEdit, drag, over }: { row: TestimonialRow; index: number; count: number; canEdit: boolean; drag: object; over: boolean }) {
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const id = useId();
 
   const move = (dir: -1 | 1) => start(async () => {
     try {
-      const res = await moveTestimonial(row.id, dir);
+      const res = await moveTestimonial(row.id, index + dir);
       if ('error' in res) sileo.error({ title: res.error });
       else sileo.success({ title: `Moved ${row.name} ${dir < 0 ? 'up' : 'down'}` });
     } catch {
@@ -86,9 +96,15 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
   };
 
   return (
-    <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
+    <li {...(canEdit && !editing ? drag : {})} className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''} ${canEdit && !editing ? 'group cursor-grab transition-shadow hover:border-blue/40 hover:shadow-md active:cursor-grabbing' : ''} ${over ? 'ring-2 ring-blue' : ''}`} aria-labelledby={`${id}-h`}>
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
+        {canEdit && !editing && (
+          <span title="Drag to reorder" className="flex shrink-0 flex-col items-center gap-1 self-stretch rounded-btn px-1 pt-2.5 text-body/70 group-hover:text-blue pointer-coarse:hidden">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+            <span className="text-[11px] font-medium uppercase tracking-wide">Drag</span>
+          </span>
+        )}
         <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-card bg-mist text-lg font-semibold text-blue">
           {row.photo
             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail

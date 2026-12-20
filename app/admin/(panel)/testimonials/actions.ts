@@ -96,17 +96,17 @@ export async function deleteTestimonial(id: string): Promise<TestimonialResult> 
   return done();
 }
 
-/** Moves one testimonial up (-1) or down (1) and renumbers the list 0..n so positions never tie. */
-export async function moveTestimonial(id: string, dir: -1 | 1): Promise<TestimonialResult> {
+/** Moves one testimonial to index `to` and renumbers the list 0..n so positions never tie. */
+export async function moveTestimonial(id: string, to: number): Promise<TestimonialResult> {
   const me = await requireSection('testimonials');
   if (!me) return DENIED;
-  if (!UUID.test(id) || (dir !== -1 && dir !== 1)) return { error: 'Could not move this testimonial.' };
+  if (!UUID.test(id) || !Number.isInteger(to)) return { error: 'Could not move this testimonial.' };
   const db = adminClient();
   const { data: rows, error } = await db.from('testimonials').select('id, name').order('position').order('created_at');
   if (error || !rows) return { error: 'Could not move this testimonial.' };
-  const i = rows.findIndex((r) => r.id === id), j = i + dir;
-  if (i < 0 || j < 0 || j >= rows.length) return { ok: true };
-  [rows[i], rows[j]] = [rows[j], rows[i]];
+  const i = rows.findIndex((r) => r.id === id), j = to;
+  if (i < 0 || i === j || j < 0 || j >= rows.length) return { ok: true };
+  rows.splice(j, 0, ...rows.splice(i, 1));
   // ponytail: one update per row; fine for a handful of testimonials, use an RPC if this grows to hundreds.
   const results = await Promise.all(rows.map((r, n) => db.from('testimonials').update({ position: n }).eq('id', r.id)));
   if (results.some((r) => r.error)) return { error: 'Could not move this testimonial.' };

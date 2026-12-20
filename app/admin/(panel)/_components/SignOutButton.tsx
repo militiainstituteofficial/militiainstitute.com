@@ -46,9 +46,9 @@ export default function SignOutButton() {
         type="submit"
         disabled={busy}
         aria-busy={busy}
-        className={`flex min-h-11 w-full items-center gap-3 rounded-btn px-3 text-sm font-medium text-ink transition-colors duration-200 hover:bg-white hover:text-blue-deep disabled:opacity-60 lg:min-h-10 ${FOCUS}`}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-btn px-3 text-sm font-medium text-error transition-colors duration-200 hover:bg-error-bg disabled:opacity-60 lg:min-h-10 ${FOCUS}`}
       >
-        <Icon name="sign-out" className="size-5 text-body" />
+        <Icon name="sign-out" className="size-5" />
         {busy ? 'Signing out…' : 'Sign out'}
       </button>
     </form>

@@ -61,16 +61,16 @@ export async function deleteVideoTestimonial(id: string): Promise<VideoResult> {
   return done();
 }
 
-/** Moves one video up (-1) or down (1). */
-export async function moveVideoTestimonial(id: string, dir: -1 | 1): Promise<VideoResult> {
+/** Moves one video to index `to`. */
+export async function moveVideoTestimonial(id: string, to: number): Promise<VideoResult> {
   const me = await requireSection('testimonials');
   if (!me) return DENIED;
-  if (!UUID.test(id) || (dir !== -1 && dir !== 1)) return { error: 'Could not move this video.' };
+  if (!UUID.test(id) || !Number.isInteger(to)) return { error: 'Could not move this video.' };
   try {
     const list = await readVideoTestimonials();
-    const i = list.findIndex((v) => v.id === id), j = i + dir;
-    if (i < 0 || j < 0 || j >= list.length) return { ok: true };
-    [list[i], list[j]] = [list[j], list[i]];
+    const i = list.findIndex((v) => v.id === id), j = to;
+    if (i < 0 || i === j || j < 0 || j >= list.length) return { ok: true };
+    list.splice(j, 0, ...list.splice(i, 1));
     await writeVideoTestimonials(list);
     await logAudit(me, { action: 'testimonial.reorder', targetType: 'testimonial', targetId: id, targetLabel: `video ${list[j].videoId}`, details: { kind: 'video', to: j + 1 } });
   } catch (e) {
