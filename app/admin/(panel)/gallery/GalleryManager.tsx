@@ -63,9 +63,9 @@ export default function GalleryManager({ rows, failed }: { rows: GalleryRow[]; f
       )}
 
       {failed ? (
-        <EmptyState title="Could not load the photos" hint="Check your connection and reload the page. If it keeps happening, make sure supabase/gallery.sql has been run." />
+        <EmptyState art="error" title="Could not load the photos" hint="Check your connection and reload the page. If it keeps happening, make sure supabase/gallery.sql has been run." />
       ) : rows.length === 0 && !adding ? (
-        <EmptyState title="No photos yet" hint="The Gallery page shows “Photos coming soon” until you add one." />
+        <EmptyState art="photos" title="No photos yet" hint="The Gallery page shows “Photos coming soon” until you add one." />
       ) : (
         <>
           {canEdit && rows.length > 0 && (

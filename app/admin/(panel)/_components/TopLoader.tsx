@@ -77,7 +77,7 @@ function Bar() {
       className={`pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] transition-opacity duration-200 ${show ? 'opacity-100' : 'opacity-0'}`}
     >
       <div
-        className="h-full bg-blue shadow-[0_0_10px_var(--color-blue),0_0_4px_var(--color-blue)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+        className="h-full bg-blue motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
         style={{ width: `${w}%` }}
       />
     </div>

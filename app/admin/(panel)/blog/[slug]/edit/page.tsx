@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     requireSection('blog'),
     supabase.from('posts').select(POST_COLS).eq('slug', slug).maybeSingle(),
   ]);
-  if (!me) return <EmptyState title="You can't edit posts" hint="Ask an admin to change your access." />;
+  if (!me) return <EmptyState art="lock" title="You can't edit posts" hint="Ask an admin to change your access." />;
   if (!data) notFound();
   const post: PostRow = { ...data, status: data.status === 'published' ? 'published' : 'draft' };
   return <PostEditor key={post.slug} post={post} />;

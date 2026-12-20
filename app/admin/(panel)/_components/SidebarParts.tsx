@@ -16,19 +16,21 @@ export function SidebarBrand() {
 export function SidebarUser({ email, role }: { email: string; role: Role }) {
   return (
     <div className="shrink-0 border-t border-line p-3">
-      <div className="flex items-center gap-3 px-1 pb-3">
-        <div
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-btn bg-mist text-sm font-semibold text-blue-deep"
-        >
-          {(email[0] ?? '?').toUpperCase()}
+      <div className="rounded-card border border-line bg-lab p-2">
+        <div className="flex items-center gap-3 p-1.5 pb-2.5">
+          <div
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-btn bg-blue text-sm font-semibold text-white"
+          >
+            {(email[0] ?? '?').toUpperCase()}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-semibold text-ink" title={email}>{email}</div>
+            <span className="mt-0.5 inline-block rounded-chip bg-mist px-1.5 text-xs font-semibold text-blue-deep">{ROLE_LABELS[role]}</span>
+          </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-ink" title={email}>{email}</div>
-          <span className="mt-0.5 inline-block rounded-chip border border-line bg-lab px-1.5 text-xs font-medium text-body">{ROLE_LABELS[role]}</span>
-        </div>
+        <SignOutButton />
       </div>
-      <SignOutButton />
     </div>
   );
 }

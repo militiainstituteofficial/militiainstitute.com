@@ -14,7 +14,7 @@ export default async function Page() {
     .select(POST_COLS)
     .order('date', { ascending: false });
 
-  if (error) return <EmptyState title="Could not load posts" hint="Reload the page to try again." />;
+  if (error) return <EmptyState art="error" title="Could not load posts" hint="Reload the page to try again." />;
 
   // The body is only read to count words: it stays on the server.
   const posts: ListPost[] = (data ?? []).map(({ content, ...p }) => ({

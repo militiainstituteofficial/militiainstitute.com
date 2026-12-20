@@ -79,7 +79,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 
       <SectionCard id="leads-title" title="Applications and enquiries" description={capped ? `Showing the latest ${CAP}. Narrow the date range or filters to see older ones.` : undefined}>
         {error ? (
-          <EmptyState title="Could not load applications" hint="Reload the page to try again." />
+          <EmptyState art="error" title="Could not load applications" hint="Reload the page to try again." />
         ) : rows.length === 0 ? (
           <EmptyState title="No applications or enquiries for this period" hint="Try a longer date range or clear the filters." />
         ) : (

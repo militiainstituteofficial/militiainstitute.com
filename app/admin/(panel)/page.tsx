@@ -8,5 +8,5 @@ import type { Params } from '@/app/admin/(panel)/_data/range';
 export const metadata: Metadata = { title: 'Overview' };
 
 export default function Page({ searchParams }: { searchParams: Promise<Params> }) {
-  return <AnalyticsPage searchParams={searchParams} fallback={<OverviewSkeleton />} render={async (r) => <OverviewSection kpis={await getOverviewKpis(r)} range={r} />} />;
+  return <AnalyticsPage searchParams={searchParams} fallback={<OverviewSkeleton welcome />} render={async (r) => <OverviewSection kpis={await getOverviewKpis(r)} range={r} />} />;
 }

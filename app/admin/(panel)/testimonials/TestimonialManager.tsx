@@ -55,7 +55,7 @@ export default function TestimonialManager({ rows }: { rows: TestimonialRow[] })
       )}
 
       {rows.length === 0 && !adding ? (
-        <EmptyState title="No testimonials yet" hint="The testimonials section is hidden on the home page until you add one." />
+        <EmptyState art="quote" title="No testimonials yet" hint="The testimonials section is hidden on the home page until you add one." />
       ) : (
         <ol className="space-y-4">
           {rows.map((r, i) => <Item key={r.id} row={r} index={i} count={rows.length} canEdit={canEdit} />)}
@@ -89,7 +89,7 @@ function Item({ row, index, count, canEdit }: { row: TestimonialRow; index: numb
     <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
-        <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-mist text-lg font-semibold text-blue">
+        <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-card bg-mist text-lg font-semibold text-blue">
           {row.photo
             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
             ? <img src={row.photo} alt="" className="absolute inset-0 size-full object-cover" />

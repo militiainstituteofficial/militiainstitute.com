@@ -6,6 +6,7 @@ export default async function NoData() {
   const first = await getFirstEventDate();
   return (
     <EmptyState
+      art="chart"
       title="No visits recorded yet for this period"
       hint={first ? `Tracking started on ${fmtDay(first)}.` : 'Tracking starts once the site gets visits.'}
     />

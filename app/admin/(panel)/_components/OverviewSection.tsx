@@ -17,7 +17,9 @@ import StatusTag from '@/app/admin/(panel)/_components/ui/StatusTag';
 import { Pending } from '@/app/admin/(panel)/_components/ui/Skeleton';
 import { AttentionSkeleton, DropOffSkeleton, PrimaryKpisSkeleton, TopSourcesSkeleton, TrendsSkeleton } from '@/app/admin/(panel)/_components/PageSkeletons';
 import { LineChart } from '@/app/admin/(panel)/_components/ui/charts';
-import { LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
+import { CARD, LINK_BTN } from '@/app/admin/(panel)/_components/ui/styles';
+import { Icon } from '@/app/admin/(panel)/_components/NavIcon';
+import { Spot } from '@/app/admin/(panel)/_components/ui/Illustrations';
 
 const span = (v: number[]) => `from ${fmt(v[0] ?? 0)} to ${fmt(v.at(-1) ?? 0)}`;
 
@@ -38,20 +40,52 @@ const withVs = (vs: string) => (dd: DeltaData, count?: number) => ({
 
 const cap = (range: ResolvedRange) => `${range.label[0].toUpperCase()}${range.label.slice(1)}`;
 
+const count = (n: number, one: string, many: string) => (
+  <>
+    <span className="font-semibold tabular-nums text-ink">{fmt(n)}</span> {n === 1 ? one : many}
+  </>
+);
+
+/** Headline for the period in one sentence, with the two pages people open next. */
+function Welcome({ k, range }: { k: OverviewKpis; range: ResolvedRange }) {
+  return (
+    <section aria-labelledby="welcome-heading" className={`${CARD} flex items-center gap-6 p-5 sm:p-6`}>
+      <div className="min-w-0 flex-1">
+        <h2 id="welcome-heading" className="text-xl font-semibold tracking-tight text-ink">{cap(range)} at a glance</h2>
+        <p className="mt-1.5 max-w-[60ch] text-sm text-body">
+          {count(k.apps, 'application', 'applications')} and {count(k.enquiries, 'enquiry', 'enquiries')} from {count(k.visitors, 'visit', 'visits')}.
+        </p>
+        <div className="-ml-2 mt-2 flex flex-wrap gap-x-2">
+          <Link href="/admin/applications" className={`${LINK_BTN} group/l gap-1.5`}>
+            Review applications
+            <Icon name="arrow-right" className="size-4 transition-transform duration-200 group-hover/l:translate-x-1 motion-reduce:transition-none" />
+          </Link>
+          <Link href="/admin/funnel" className={`${LINK_BTN} group/l gap-1.5`}>
+            Open the funnel
+            <Icon name="arrow-right" className="size-4 transition-transform duration-200 group-hover/l:translate-x-1 motion-reduce:transition-none" />
+          </Link>
+        </div>
+      </div>
+      <Spot name="welcome" className="hidden w-44 shrink-0 sm:block" />
+    </section>
+  );
+}
+
 async function PrimaryKpis({ k, range }: { k: OverviewKpis; range: ResolvedRange }) {
   const d = await getOverviewDaily(range);
   const delta = withVs(k.vs);
   return (
     <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-      <KpiCard label="Applications" value={fmt(k.apps)} unit="forms" delta={delta(k.delta.apps, k.apps)} spark={d.chartApps} />
-      <KpiCard label="Enquiries" value={fmt(k.enquiries)} unit="messages" delta={delta(k.delta.enquiries, k.enquiries)} spark={d.chartEnquiries} />
+      <KpiCard icon="applications" label="Applications" value={fmt(k.apps)} unit="forms" delta={delta(k.delta.apps, k.apps)} spark={d.chartApps} />
+      <KpiCard icon="contact" label="Enquiries" value={fmt(k.enquiries)} unit="messages" delta={delta(k.delta.enquiries, k.enquiries)} spark={d.chartEnquiries} />
       <KpiCard
+        icon="target"
         label="Conversion rate"
         value={`${k.conversion.toFixed(2)}%`}
         info="Unique visitors who applied or enquired"
         delta={delta(k.delta.conversion)}
       />
-      <KpiCard label="Visits" value={fmt(k.visitors)} unit={`${fmt(k.unique)} unique visitors`} delta={delta(k.delta.visitors)} spark={d.chartVisitors} />
+      <KpiCard icon="visits" label="Visits" value={fmt(k.visitors)} unit={`${fmt(k.unique)} unique visitors`} delta={delta(k.delta.visitors)} spark={d.chartVisitors} />
     </div>
   );
 }
@@ -81,7 +115,10 @@ async function Attention({ k, range }: { k: OverviewKpis; range: ResolvedRange }
   return (
     <SectionCard id="attention-heading" title="Needs attention" className="col-span-2">
       {attention.length === 0 ? (
-        <p className="text-sm text-body">Nothing is down vs {vs}.</p>
+        <p className="flex items-center gap-2 text-sm text-body">
+          <Icon name="check" className="size-5 text-blue" />
+          Nothing is down vs {vs}.
+        </p>
       ) : (
         <ul className="divide-y divide-line">
           {attention.map((a) => (
@@ -165,14 +202,15 @@ export default function OverviewSection({ kpis: k, range }: { kpis: OverviewKpis
 
   return (
     <div className="space-y-5">
+      <Welcome k={k} range={range} />
       <h2 className="sr-only">Key results</h2>
       <Suspense fallback={<Pending><PrimaryKpisSkeleton /></Pending>}>
         <PrimaryKpis k={k} range={range} />
       </Suspense>
 
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-        <KpiCard size="compact" label="WhatsApp clicks" value={fmt(k.whatsapp)} unit="taps" delta={delta(k.delta.whatsapp, k.whatsapp)} />
-        <KpiCard size="compact" label="Call clicks" value={fmt(k.calls)} unit="calls" delta={delta(k.delta.calls, k.calls)} />
+        <KpiCard size="compact" icon="chat" label="WhatsApp clicks" value={fmt(k.whatsapp)} unit="taps" delta={delta(k.delta.whatsapp, k.whatsapp)} />
+        <KpiCard size="compact" icon="phone" label="Call clicks" value={fmt(k.calls)} unit="calls" delta={delta(k.delta.calls, k.calls)} />
         <Suspense fallback={<Pending><AttentionSkeleton /></Pending>}>
           <Attention k={k} range={range} />
         </Suspense>

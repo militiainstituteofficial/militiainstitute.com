@@ -44,9 +44,20 @@ export const PrimaryKpisSkeleton = () => (
   </div>
 );
 
-export function OverviewSkeleton() {
+/** `welcome` adds the overview's welcome card; the panel-wide loading.tsx leaves it off. */
+export function OverviewSkeleton({ welcome = false }: { welcome?: boolean }) {
   return (
     <SkeletonPage className={PAGE}>
+      {welcome && (
+      <div className={`${CARD} flex items-center gap-6 p-5 sm:p-6`}>
+        <div className="min-w-0 flex-1">
+          <Slot className="h-7"><Bar strong className="h-5 w-56 max-w-full" /></Slot>
+          <Slot className="mt-1.5 h-5"><Bar className="h-3.5 w-80 max-w-full" /></Slot>
+          <Slot className="mt-2 h-11"><Bar className="h-4 w-64 max-w-full" /></Slot>
+        </div>
+        <div className="hidden aspect-[4/3] w-44 shrink-0 sm:block" />
+      </div>
+      )}
       <PrimaryKpisSkeleton />
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         <KpiCardSkeleton size="compact" />

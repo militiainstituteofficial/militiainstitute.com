@@ -6,6 +6,7 @@ import AdminSidebar from '@/app/admin/(panel)/_components/AdminSidebar';
 import AdminHeader from '@/app/admin/(panel)/_components/AdminHeader';
 import AdminMobileNav, { AdminNavProvider } from '@/app/admin/(panel)/_components/AdminMobileNav';
 import TopLoader from '@/app/admin/(panel)/_components/TopLoader';
+import LiveRefresh from '@/app/admin/(panel)/_components/LiveRefresh';
 import { PanelMain, PendingProvider } from '@/app/admin/(panel)/_components/PanelPending';
 
 // Every panel page is per-user and checks the session first, so a static shell has nothing to show: let it block.
@@ -36,6 +37,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           </PendingProvider>
         </div>
         <AdminMobileNav />
+        <LiveRefresh />
       </div>
     </AdminNavProvider>
   );

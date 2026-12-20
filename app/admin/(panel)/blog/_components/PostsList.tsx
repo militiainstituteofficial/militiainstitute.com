@@ -75,6 +75,7 @@ export default function PostsList({ posts }: { posts: ListPost[] }) {
       </div>
       {rows.length === 0 ? (
         <EmptyState
+          art="document"
           title={posts.length === 0 ? 'No posts yet' : 'No posts match'}
           hint={posts.length === 0 ? 'Write your first career article or repair guide.' : 'Try a different search or filter.'}
         />

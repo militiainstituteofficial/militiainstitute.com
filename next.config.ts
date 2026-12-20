@@ -16,7 +16,9 @@ const config: NextConfig = {
   },
   // shortcut: this limit also applies to the public submitLead action, so anyone can post up to 9 MB there; add a per-action cap if abused.
   // Banner photo uploads go through a server action; the browser shrinks them to WebP first (2 MB cap in storage); a past event sends up to 4.
-  experimental: { serverActions: { bodySizeLimit: '9mb' } },
+  // staleTimes.dynamic: the browser reuses a visited dynamic page (the admin panel) for 60s instead of refetching it
+  // behind the skeleton. Any server action that calls revalidatePath/updateTag, and router.refresh() (sign in/out), clears it.
+  experimental: { serverActions: { bodySizeLimit: '9mb' }, staleTimes: { dynamic: 60 } },
   // 'use cache' + cacheTag/cacheLife for cached reads (app/lib/banners, posts, testimonials, home page).
   cacheComponents: true,
   partialPrefetching: true,

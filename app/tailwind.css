@@ -34,6 +34,14 @@
 
 /* One source of truth: colours, radii-free values and easing point at the custom properties in
    globals.css. `inline` keeps utilities as var(--p600) etc. instead of copying the value. */
+/* Radii are not inline: utilities read var(--radius-*), so the admin override below can retune them. */
+@theme {
+  --radius-chip: 6px;
+  --radius-btn: 12px;
+  --radius-photo: 16px;
+  --radius-card: 20px;
+}
+
 @theme inline {
   --font-sans: var(--font-outfit), system-ui, sans-serif;
 
@@ -49,11 +57,6 @@
   --color-amber: var(--star); /* rating stars only */
   --color-error: #b42318; /* form errors only: 6.5:1 on white, always paired with an icon and words */
   --color-error-bg: #fef3f2;
-
-  --radius-chip: 6px;
-  --radius-btn: 12px;
-  --radius-photo: 16px;
-  --radius-card: 20px;
 
   --shadow-card: var(--sh-sm);
   --shadow-pop: var(--sh-md);
@@ -105,7 +108,7 @@
   }
 }
 
-/* Admin radii: tighter than the public site (8px controls, 10px cards). :has() so portalled popovers and toasts inherit too. */
+/* Admin radii: tighter than the public site (8px buttons and chips, 10px cards and photos). :has() so portalled popovers and toasts inherit too. */
 :root:has(.admin-root) {
   --radius-chip: 8px;
   --radius-btn: 8px;

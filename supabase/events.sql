@@ -13,3 +13,5 @@ update public.event_listings set slug = id::text where slug is null;
 alter table public.event_listings alter column slug set not null;
 alter table public.event_listings add constraint event_listings_slug_key unique (slug);
 alter table public.event_listings add constraint event_listings_slug_format check (slug ~ '^[a-z0-9-]{1,140}$');
+-- This project does not auto-grant tables to the API roles; the RLS policy above still decides which rows.
+grant select on public.event_listings to anon, authenticated;

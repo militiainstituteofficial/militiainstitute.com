@@ -26,7 +26,7 @@ export default function Loading() {
           {[0, 1, 2].map((i) => (
             <li key={i} className={`${CARD} flex flex-col gap-4 p-4 sm:p-6 md:flex-row md:items-start`}>
               <div className="flex min-w-0 flex-1 items-start gap-4">
-                <Bar strong className="size-11 shrink-0 rounded-[10px]" />
+                <Bar strong className="size-11 shrink-0 rounded-card" />
                 <div className="min-w-0 flex-1">
                   <Bar strong className="my-1 h-4 w-40" />
                   <Bar className="my-[3px] h-3.5 w-56 max-w-full" />

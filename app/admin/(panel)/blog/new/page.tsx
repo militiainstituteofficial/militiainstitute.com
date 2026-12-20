@@ -7,6 +7,6 @@ export const metadata: Metadata = { title: 'New post' };
 
 export default async function Page() {
   const me = await requireSection('blog');
-  if (!me) return <EmptyState title="You can't write posts" hint="Ask an admin to change your access." />;
+  if (!me) return <EmptyState art="lock" title="You can't write posts" hint="Ask an admin to change your access." />;
   return <PostEditor />;
 }
