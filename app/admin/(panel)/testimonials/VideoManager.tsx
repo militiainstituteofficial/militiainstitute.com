@@ -11,6 +11,7 @@ import Switch from '@/app/admin/(panel)/_components/ui/Switch';
 import { useCanEdit } from '@/app/admin/(panel)/_components/RoleContext';
 import type { VideoTestimonial } from '@/app/lib/videoTestimonials';
 import { deleteVideoTestimonial, moveVideoTestimonial, saveVideoTestimonial, type VideoInput } from '@/app/admin/(panel)/testimonials/video-actions';
+import { useDragSort } from '@/app/admin/(panel)/testimonials/useDragSort';
 
 type Errors = Partial<Record<'link', string>>;
 
@@ -23,6 +24,15 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
   const canEdit = useCanEdit('testimonials');
   const [adding, setAdding] = useState(false);
   const shown = rows.filter((r) => r.published).length;
+  const { list, over, dragProps } = useDragSort(rows, async (r, to) => {
+    try {
+      const res = await moveVideoTestimonial(r.id, to);
+      if ('error' in res) sileo.error({ title: res.error });
+      else sileo.success({ title: `Moved the video to position ${to + 1}` });
+    } catch {
+      sileo.error({ title: 'Could not move the video. Check your connection and try again.' });
+    }
+  });
 
   return (
     <section aria-labelledby="videos-h" className="space-y-5">
@@ -30,7 +40,7 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
         <div className="min-w-0 max-w-2xl">
           <h2 id="videos-h" className="text-base font-semibold text-ink">Video testimonials</h2>
           <p className="mt-1 text-sm text-body">
-            {shown} of {rows.length} shown. Paste a student&rsquo;s YouTube Short or video; it plays as a reel on the home and testimonials pages in this order. Optional: with none shown, the reels are hidden.
+            {shown} of {rows.length} shown. Paste a student&rsquo;s YouTube Short or video; it plays as a reel on the home and testimonials pages in this order. To reorder, drag a card by its handle or use the arrows. Optional: with none shown, the reels are hidden.
           </p>
         </div>
         {canEdit && !adding && !failed && <button type="button" onClick={() => setAdding(true)} className={`${BTN_PRIMARY} w-full sm:w-auto`}>Add video</button>}
@@ -49,21 +59,21 @@ export default function VideoManager({ rows, failed }: { rows: VideoTestimonial[
         <EmptyState art="quote" title="No video testimonials yet" hint="Add a student's YouTube Short to show it as a reel on the site." />
       ) : (
         <ol className="space-y-4">
-          {rows.map((r, i) => <Item key={r.id} row={r} label={`Video ${i + 1}`} index={i} count={rows.length} canEdit={canEdit} />)}
+          {list.map((r, i) => <Item key={r.id} row={r} label={`Video ${i + 1}`} index={i} count={list.length} canEdit={canEdit} drag={dragProps(i)} over={over === i} />)}
         </ol>
       )}
     </section>
   );
 }
 
-function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; label: string; index: number; count: number; canEdit: boolean }) {
+function Item({ row, label, index, count, canEdit, drag, over }: { row: VideoTestimonial; label: string; index: number; count: number; canEdit: boolean; drag: object; over: boolean }) {
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const id = useId();
 
   const move = (dir: -1 | 1) => start(async () => {
     try {
-      const res = await moveVideoTestimonial(row.id, dir);
+      const res = await moveVideoTestimonial(row.id, index + dir);
       if ('error' in res) sileo.error({ title: res.error });
       else sileo.success({ title: `Moved ${label} ${dir < 0 ? 'up' : 'down'}` });
     } catch {
@@ -77,9 +87,15 @@ function Item({ row, label, index, count, canEdit }: { row: VideoTestimonial; la
   };
 
   return (
-    <li className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''}`} aria-labelledby={`${id}-h`}>
+    <li {...(canEdit && !editing ? drag : {})} className={`${CARD} p-4 sm:p-6 ${pending ? 'opacity-60' : ''} ${canEdit && !editing ? 'group cursor-grab transition-shadow hover:border-blue/40 hover:shadow-md active:cursor-grabbing' : ''} ${over ? 'ring-2 ring-blue' : ''}`} aria-labelledby={`${id}-h`}>
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
+        {canEdit && !editing && (
+          <span title="Drag to reorder" className="flex shrink-0 flex-col items-center gap-1 self-stretch rounded-btn px-1 pt-2.5 text-body/70 group-hover:text-blue pointer-coarse:hidden">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+            <span className="text-[11px] font-medium uppercase tracking-wide">Drag</span>
+          </span>
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from YouTube */}
         <img src={`https://i.ytimg.com/vi/${row.videoId}/hqdefault.jpg`} alt="" className="h-20 w-[45px] shrink-0 rounded-card bg-mist object-cover" />
         <div className="min-w-0 flex-1">
