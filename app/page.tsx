@@ -7,12 +7,16 @@ import Nav from '@/app/components/Nav';
 import Hero from '@/app/components/Hero';
 import Brands from '@/app/components/Brands';
 import CoursesOffered from '@/app/components/CoursesOffered';
+import Syllabus from '@/app/components/Syllabus';
+import HowToJoin from '@/app/components/HowToJoin';
 import Certifications from '@/app/components/Certifications';
 import PlacementPartners from '@/app/components/PlacementPartners';
 import Services from '@/app/components/Services';
 import Divisions from '@/app/components/Divisions';
 import StudentSuccess from '@/app/components/StudentSuccess';
 import Testimonials from '@/app/components/Testimonials';
+import Team from '@/app/components/Team';
+import Questions from '@/app/components/Questions';
 import EnquiryCta from '@/app/components/EnquiryCta';
 import Footer from '@/app/components/Footer';
 import FloatingWhatsApp from '@/app/components/FloatingWhatsApp';
@@ -21,6 +25,7 @@ import Toast from '@/app/components/Toast';
 import RevealObserver from '@/app/components/RevealObserver';
 import Parallax from '@/app/components/Parallax';
 import Magnetic from '@/app/components/Magnetic';
+import { homeFaq } from '@/app/courses/data';
 import { SITE, navLinks, org, orgNode } from '@/app/data';
 import { pageMeta } from '@/app/lib/meta';
 import { bannerBadge, isLive } from '@/app/lib/banners';
@@ -61,12 +66,16 @@ export default async function Page() {
         <Hero />
         <Brands />
         <CoursesOffered />
+        <Syllabus />
+        <HowToJoin />
         <Certifications />
         <StudentSuccess />
         <PlacementPartners />
         <Testimonials />
         <Divisions />
         <Services />
+        <Team />
+        <Questions items={homeFaq} />
         <EnquiryCta />
       </main>
       <Footer />
