@@ -18,7 +18,9 @@ export const generateStaticParams = eventStaticParams;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getEvent((await params).slug);
   if (!event) return {};
-  return pageMeta({ title: event.title, description: `${event.summary} Register on WhatsApp for ${event.title}.`, path: `/events/${event.slug}`, image: event.image.src });
+  const meta = pageMeta({ title: event.title, description: `${event.summary} Register on WhatsApp for ${event.title}.`, path: `/events/${event.slug}`, image: event.image.src });
+  // Ended events are thin pages; their photos and videos stay on /events, which is indexed.
+  return (await isPast(event.slug)) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 function AgendaRow({ time, title, text }: AgendaItem) {

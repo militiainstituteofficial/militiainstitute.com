@@ -11,10 +11,11 @@ import { APPLY, compareFacts, courses, enquiryHref, whyMilitia, type Course } fr
 import ScrollTimeline from '@/app/courses/ScrollTimeline';
 import { LevelBadge, itemListJsonLd } from '@/app/courses/ui';
 import { faqJsonLd, hours, img, org, tel } from '@/app/data';
+import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
-const title = 'Smartphone Engineering Course in Kerala';
-const description = 'Smartphone engineering and smartphone repairing course in Kerala at Militia, Mavelikara: chip-level training from Diploma to Master level.';
+const title = 'Mobile Repairing & Smartphone Engineering Course in Kerala';
+const description = 'Mobile repairing course in Kerala after 10th or Plus Two: smartphone engineering and chip-level training at Militia, Mavelikara, with placement assistance.';
 
 export const metadata = pageMeta({ title, description, path: '/courses', image: img.lab.src });
 
@@ -62,10 +63,11 @@ export default async function CoursesPage() {
     <Shell>
       <JsonLd data={itemListJsonLd(courses)} />
       <JsonLd data={faqJsonLd(faq)} />
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Courses', path: '/courses' }])} />
       <section data-place="course" aria-labelledby="courses-title" className="pt-10 pb-sec-top md:pt-16">
         <Wrap className="grid gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">
-            <h1 id="courses-title" className="split text-display text-balance text-ink"><span className="text-blue">Smartphone engineering</span> courses in Mavelikara</h1>
+            <h1 id="courses-title" className="split text-display text-balance text-ink"><span className="text-blue">Mobile repairing</span> and smartphone engineering courses in Kerala</h1>
             <p className="reveal mt-6 max-w-prose text-lead text-body">Our flagship AI Integrated Smartphone Engineering programme sits alongside our smartphone engineering course, a professional mobile technician course in Kerala with three diploma levels of chip-level mobile hardware and software training, taught in a lab attached to a working phone service centre in Mavelikara, Alappuzha, within easy reach of Kayamkulam, Chengannur, Haripad, Thiruvalla and Pathanamthitta. Tell us where you are starting from and we will point you to the right level.</p>
             <div id="hero-cta" className="reveal mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
               <PrimaryButton href={APPLY}>Apply now</PrimaryButton>

@@ -1,11 +1,12 @@
 import { Suspense } from 'react';
-import Shell from '@/app/components/Shell';
+import Shell, { JsonLd } from '@/app/components/Shell';
 import { Section, Wrap } from '@/app/components/ui';
 import Icon from '@/app/components/Icon';
 import ApplicationForm from '@/app/application/ApplicationForm';
 import { STEPS } from '@/app/application/data';
 import { courses } from '@/app/courses/data';
 import { org, tel, waLink } from '@/app/data';
+import { breadcrumbJsonLd } from '@/app/lib/breadcrumbs';
 import { pageMeta } from '@/app/lib/meta';
 
 export const metadata = pageMeta({
@@ -20,6 +21,7 @@ type SP = Promise<{ kind?: string | string[]; course?: string | string[] }>;
 export default function ApplicationPage({ searchParams }: { searchParams: SP }) {
   return (
     <Shell>
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Apply', path: '/application' }])} />
       <Suspense fallback={<Apply kind="application" />}>
         <FromParams searchParams={searchParams} />
       </Suspense>
