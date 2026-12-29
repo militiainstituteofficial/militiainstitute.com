@@ -192,6 +192,17 @@ export const courses: Course[] = [
   },
 ];
 
+// Home page FAQ: the shared answers, with duration and eligibility across courses. Applying is covered by HowToJoin.
+const homeAnswers: Record<string, string> = {
+  'How much does the course cost?': 'The fee depends on the course. Message us on WhatsApp or call, tell us which course you are interested in, and we will tell you the current fee.',
+  'Will I get a certificate?': 'Yes. The Diploma is a STED Council approved course; for the other courses, ask us which certificate you receive. The institute is an ESSC Training Provider (TP/498) and a STED Council Authorised Training Centre (486/ALY/17), certified by NCVET.',
+  'How long is the course?': 'The AI Integrated Smartphone Engineering programme runs for 9 months and the Diploma for 6 months. Ask us for the duration of the Advanced and Master Diplomas and for current batch details.',
+  'Who can join?': 'The AI Integrated Smartphone Engineering programme is open after 10th or Plus Two, and the Diploma after SSLC (10th). The Diploma suits complete beginners as well as working technicians.',
+};
+export const homeFaq: Faq[] = defaults.faq
+  .filter((f) => f.q !== 'How do I apply?')
+  .map((f) => ({ ...f, a: homeAnswers[f.q] ?? f.a }));
+
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 export const nextLevel = (c: Course) => (c.level ? courses.find((x) => x.level === c.level! + 1) : undefined);
 

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Shell, { JsonLd } from '@/app/components/Shell';
 import Icon from '@/app/components/Icon';
+import Team from '@/app/components/Team';
 import { CtaPanel, H2, IconTile, Photo, PrimaryButton, Section, TextLink, VisitDetails, Wrap } from '@/app/components/ui';
 import { keyFacts, principles } from '@/app/about/data';
 import { enquiryHref } from '@/app/courses/data';
@@ -212,23 +213,7 @@ export default function AboutPage() {
         </Wrap>
       </Section>
 
-      <Section className="bg-lab" aria-labelledby="trainers-title">
-        <Wrap className="grid gap-10 md:grid-cols-12 md:gap-16">
-          <div className="md:col-span-5">
-            <H2 id="trainers-title">Your trainers</H2>
-            <p className="reveal mt-4 max-w-prose text-lead text-body">Our trainers have experience at smartphone companies.</p>
-          </div>
-          {/* TODO real trainer profiles (names, roles, photos) once the client supplies them. Never invent names. */}
-          <ul className="reveal-group grid gap-4 sm:grid-cols-2 md:col-span-7">
-            {[1, 2].map((n) => (
-              <li key={n} className="reveal rounded-card border border-dashed border-line bg-white p-6">
-                <p className="font-semibold text-ink">[Trainer name]</p>
-                <p className="text-body">[Role and background]</p>
-              </li>
-            ))}
-          </ul>
-        </Wrap>
-      </Section>
+      <Team />
 
       <Section aria-labelledby="visit-title">
         <Wrap className="grid gap-10 md:grid-cols-12 md:gap-16">

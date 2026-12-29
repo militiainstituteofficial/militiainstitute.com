@@ -1,4 +1,4 @@
-import { hours } from '@/app/data';
+import { hours, type Img } from '@/app/data';
 
 export const keyFacts: { label: string; value: string }[] = [
   { label: 'Operating', value: 'Since 2017' },
@@ -14,4 +14,17 @@ export const principles: { title: string; text: string }[] = [
   { title: 'Real devices', text: 'You work on real phones from brands such as iPhone, Samsung, Xiaomi, Oppo, HTC and Nokia.' },
   { title: 'Working technicians', text: 'Your trainers have experience at smartphone companies, and the service centre shows how the job is done every day.' },
   { title: 'Support for your career', text: 'We offer placement assistance, and special training for entrepreneurs, including help with taking bank loans.' },
+];
+
+// Add a person: 800x1000 photo in /public/assets/team, then one line in directors or faculty.
+export const directors: { name: string; role: string; photo: Img }[] = [
+  { name: 'Bineesh Thomas', role: 'Managing Director', photo: { src: '/assets/team/bineesh-thomas.webp', width: 800, height: 1000, alt: 'Portrait of Bineesh Thomas' } },
+  { name: 'Binu K Balan', role: 'Director', photo: { src: '/assets/team/binu-k-balan.webp', width: 800, height: 1000, alt: 'Portrait of Binu K Balan' } },
+];
+
+// Most experienced first.
+export const faculty: { name: string; years: number; photo: Img }[] = [
+  { name: 'Hareesh M', years: 15, photo: { src: '/assets/team/hareesh-m.webp', width: 800, height: 1000, alt: 'Portrait of Hareesh M' } },
+  { name: 'Anoop S', years: 5, photo: { src: '/assets/team/anoop-s.webp', width: 800, height: 1000, alt: 'Portrait of Anoop S' } },
+  { name: 'Ann Mary William', years: 5, photo: { src: '/assets/team/ann-mary-william.webp', width: 800, height: 1000, alt: 'Portrait of Ann Mary William' } },
 ];
